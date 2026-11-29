@@ -54,6 +54,7 @@ export default function HumanizerWorkspace({ embedded = false, initialText = "",
   const [pages, setPages] = useState([]);
   const [pageIndex, setPageIndex] = useState(0);
   const [selection, setSelection] = useState({ start: 0, end: 0, text: "" });
+  const [rewriteStyle, setRewriteStyle] = useState("natural");
   const [suggestions, setSuggestions] = useState([]);
   const [accepted, setAccepted] = useState({});
   const [loading, setLoading] = useState(false);
@@ -221,7 +222,7 @@ export default function HumanizerWorkspace({ embedded = false, initialText = "",
       const request = requireAuthenticatedFetch();
       const response = await request(API_BASE + "/api/humanizer/suggest", {
         method: "POST",
-        body: JSON.stringify({ selected_text: selection.text, style: "natural" }),
+        body: JSON.stringify({ selected_text: selection.text, style: rewriteStyle }),
       });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok || !payload?.success) throw new Error(payload?.error?.message || "Could not generate suggestions.");
@@ -472,11 +473,26 @@ export default function HumanizerWorkspace({ embedded = false, initialText = "",
               <div className="p-4">
                 <textarea ref={editorRef} value={currentPage.text} onChange={(event) => { setManualTextEdited(true); setPages((previous) => previous.map((page,index) => index === pageIndex ? { ...page, text: event.target.value } : page)); }} onMouseUp={captureSelection} onKeyUp={captureSelection} onSelect={captureSelection} spellCheck className="min-h-[28rem] w-full resize-y rounded-xl border border-line bg-surface-2 p-4 font-serif text-sm leading-7 text-fg outline-none focus:border-accent focus:ring-2 focus:ring-accent/10" placeholder="Extracted page text appears here…" />
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-3"><span className="text-xs text-muted">{currentPage.text.length.toLocaleString()} characters · {currentPage.text.split(/\s+/).filter(Boolean).length} words</span><span className="text-xs text-muted">Selection: {selection.text.length} characters</span></div>
+                <div className="mt-4">
+                  <label htmlFor="humanizer-rewrite-style" className="mb-2 block text-xs font-semibold text-fg-secondary">Rewrite approach</label>
+                  <select id="humanizer-rewrite-style" value={rewriteStyle} onChange={(event) => { setRewriteStyle(event.target.value); setGeminiDraft(null); }}
+                    className="min-h-11 w-full rounded-xl border border-line bg-input px-3 py-2 text-sm text-fg outline-none focus:border-accent focus:ring-2 focus:ring-accent/10">
+                    <option value="natural">Strong natural rewrite · remove robotic wording</option>
+                    <option value="neutral">Neutralise · balanced and direct</option>
+                    <option value="conversational">Conversational · approachable</option>
+                    <option value="clear">Clear · plain and precise</option>
+                    <option value="concise">Concise · remove repetition and filler</option>
+                    <option value="professional">Professional · credible and direct</option>
+                    <option value="academic">Academic · precise and evidence-led</option>
+                    <option value="formal">Formal · polished and structured</option>
+                  </select>
+                  <p className="mt-2 text-[11px] leading-5 text-muted">The rewrite removes formulaic phrasing and repetitive structure while preserving facts, meaning, names, figures and citations. Always review the result.</p>
+                </div>
                 <div className="mt-4 grid gap-3 sm:grid-cols-2">
                   <button onClick={getSuggestions} disabled={loading || !selection.text.trim()} className="rounded-xl bg-accent px-5 py-3 text-sm font-semibold text-inverse hover:bg-accent-hover disabled:opacity-40">{loading ? "Processing…" : "Local suggestions"}</button>
-                  <button onClick={generateWithGemini} disabled={loading || !selection.text.trim()} className="rounded-xl border border-chart-3/30 bg-chart-3/5 px-5 py-3 text-sm font-semibold text-chart-3 hover:bg-chart-3/10 disabled:opacity-40"> {loading ? "Generating…" : "Produce with Gemini"}</button>
+                  <button onClick={generateWithGemini} disabled={loading || !selection.text.trim()} className="rounded-xl border border-chart-3/30 bg-chart-3/5 px-5 py-3 text-sm font-semibold text-chart-3 hover:bg-chart-3/10 disabled:opacity-40"> {loading ? "Rewriting…" : "Deep humanize"}</button>
                 </div>
-                <p className="mt-2 text-[11px] leading-5 text-muted">The Gemini action sends only this selected passage to the configured Gemini text model. It may use your Gemini API quota or incur provider charges. If Gemini is unavailable, no other model is substituted.</p>
+                <p className="mt-2 text-[11px] leading-5 text-muted">Deep humanize sends only this selected passage and chosen style to the configured Gemini text model. It may use your Gemini API quota or incur provider charges. If Gemini is unavailable, no other model is substituted.</p>
               </div>
             </div>
 
