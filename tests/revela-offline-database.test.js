@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { normalizeOfflineEvent } from "../src/services/revelaOfflineDatabase.js";
+import { mapOfflineDomainMutation } from "../src/services/offlineHubSync.js";
 
 test("normalizes a student create event for local outbox", () => {
   const event = normalizeOfflineEvent({
@@ -49,4 +50,56 @@ test("update events require a stable record identifier", () => {
     operation: "update",
     record: { full_name: "Brian" },
   }), /recordId is required/);
+});
+
+test("maps school fee writes to append-only offline events", () => {
+  const event = mapOfflineDomainMutation(
+    "https://api.revelacode.co.ke/api/jumuiya/elimu/fees",
+    "POST",
+    { student_id: "student-01", amount: 2500, term: "Term 1" },
+  );
+  assert.equal(event.module, "elimu");
+  assert.equal(event.entity, "fee");
+  assert.equal(event.operation, "append");
+});
+
+test("maps stock adjustments to product-scoped additive movements", () => {
+  const event = mapOfflineDomainMutation(
+    "https://api.revelacode.co.ke/api/jumuiya/biashara/inventory/product-01/adjust",
+    "POST",
+    { movement_type: "add", quantity: 5 },
+  );
+  assert.equal(event.module, "biashara");
+  assert.equal(event.entity, "inventory");
+  assert.equal(event.operation, "adjust");
+  assert.equal(event.record.product_id, "product-01");
+});
+
+test("maps farm soil tests with the parent farm identifier", () => {
+  const event = mapOfflineDomainMutation(
+    "https://api.revelacode.co.ke/api/jumuiya/shamba/farms/farm-01/soil-tests",
+    "POST",
+    { measured_ph: 5.8, method: "kit" },
+  );
+  assert.equal(event.module, "shamba");
+  assert.equal(event.entity, "soil_test");
+  assert.equal(event.record.farm_id, "farm-01");
+});
+
+test("does not make payment processing replayable offline", () => {
+  const event = mapOfflineDomainMutation(
+    "https://api.revelacode.co.ke/api/jumuiya/payments/daraja/charge",
+    "POST",
+    { amount: 2500, phone_number: "254700000000" },
+  );
+  assert.equal(event, null);
+});
+
+test("does not make school invitations replayable offline", () => {
+  const event = mapOfflineDomainMutation(
+    "https://api.revelacode.co.ke/api/jumuiya/elimu/staff/invite",
+    "POST",
+    { email: "teacher@example.com", role: "teacher" },
+  );
+  assert.equal(event, null);
 });
