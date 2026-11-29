@@ -241,7 +241,7 @@ export function shouldQueueOfflineMutation(url, method, body) {
 }
 
 export function createOfflineQueuedError() {
-  const error = new Error("No connection. Your change has been saved on this device and will sync automatically when you reconnect.");
+  const error = new Error("Saved ✓. This change will sync automatically when your connection returns.");
   error.name = "OfflineQueuedError";
   error.status = 0;
   error.code = "offline_queued";
