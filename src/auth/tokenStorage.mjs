@@ -111,11 +111,7 @@ export async function hydrateStoredTokens() {
     const native = await nativeSecureSessionCall("secureSessionGet", { key: TOKEN_VAULT_KEY });
     const parsed = native?.value ? JSON.parse(native.value) : null;
     const stored = parseTokenBundle(parsed);
-    if (stored) {
-      memoryTokens = stored;
-      removeLegacyLocalCredentials();
-      return true;
-    }
+    if (stored) memoryTokens = stored;
   } catch (error) {
     // Fail closed for native secure storage errors. Never migrate credentials
     // into a weaker browser store when the native vault is present but broken.
@@ -125,24 +121,26 @@ export async function hydrateStoredTokens() {
     }
   }
 
-  const sessionToken = tokenFromStorage(session);
-  const legacyToken = sessionToken || readLegacyLocalToken();
-  const legacyBundle = legacyToken ? {
-    accessToken: legacyToken,
-    refreshToken: safeGet(session, REFRESH_TOKEN_KEY) || safeGet(browserStorage("localStorage"), REFRESH_TOKEN_KEY),
-    tokenType: safeGet(session, TOKEN_TYPE_KEY) || safeGet(browserStorage("localStorage"), TOKEN_TYPE_KEY) || "Bearer",
-  } : null;
-  if (legacyBundle) {
-    memoryTokens = legacyBundle;
-    const nativeAvailable = Boolean(
-      typeof window !== "undefined" &&
-      (window.Capacitor?.Plugins?.RevelaLocalDatabase || window.__TAURI__?.core?.invoke)
-    );
-    if (nativeAvailable) await persistTokens(legacyBundle);
-    else {
-      safeSet(session, ACCESS_TOKEN_KEY, legacyBundle.accessToken);
-      safeSet(session, TOKEN_TYPE_KEY, legacyBundle.tokenType);
-      if (legacyBundle.refreshToken) safeSet(session, REFRESH_TOKEN_KEY, legacyBundle.refreshToken);
+  if (!memoryTokens.accessToken) {
+    const sessionToken = tokenFromStorage(session);
+    const legacyToken = sessionToken || readLegacyLocalToken();
+    const legacyBundle = legacyToken ? {
+      accessToken: legacyToken,
+      refreshToken: safeGet(session, REFRESH_TOKEN_KEY) || safeGet(browserStorage("localStorage"), REFRESH_TOKEN_KEY),
+      tokenType: safeGet(session, TOKEN_TYPE_KEY) || safeGet(browserStorage("localStorage"), TOKEN_TYPE_KEY) || "Bearer",
+    } : null;
+    if (legacyBundle) {
+      memoryTokens = legacyBundle;
+      const nativeAvailable = Boolean(
+        typeof window !== "undefined" &&
+        (window.Capacitor?.Plugins?.RevelaLocalDatabase || window.__TAURI__?.core?.invoke)
+      );
+      if (nativeAvailable) await persistTokens(legacyBundle);
+      else {
+        safeSet(session, ACCESS_TOKEN_KEY, legacyBundle.accessToken);
+        safeSet(session, TOKEN_TYPE_KEY, legacyBundle.tokenType);
+        if (legacyBundle.refreshToken) safeSet(session, REFRESH_TOKEN_KEY, legacyBundle.refreshToken);
+      }
     }
   }
   try {
