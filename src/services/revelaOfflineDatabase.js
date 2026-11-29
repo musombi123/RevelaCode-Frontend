@@ -56,6 +56,7 @@ export function normalizeOfflineEvent(input, defaults = {}) {
     record_id: recordId || eventId,
     record,
     scope,
+    business_id: clean(input.businessId ?? input.business_id, 180),
     device_id: deviceId,
     version,
     updated_at: updatedAt,
