@@ -7,8 +7,11 @@ on:
       - "src/services/revelaOfflineDatabase.js"
       - "src/ai/revelaAIClient.js"
       - "src/context/AuthContext.jsx"
+      - "src/auth/tokenStorage.mjs"
+      - "src/components/OfflineSyncStatus.jsx"
       - "src/services/offlineHubSync.js"
       - "tests/revela-offline-database.test.js"
+      - "tests/token-storage.test.mjs"
       - ".github/workflows/revela-offline-outbox-tests.yml"
   push:
     branches: [feat/sqlite-offline-outbox]
@@ -24,8 +27,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Run offline event contract tests
-        run: node --test tests/revela-offline-database.test.js
+      - name: Run offline event and secure-session contract tests
+        run: node --test tests/revela-offline-database.test.js tests/token-storage.test.mjs
       - name: Install locked frontend dependencies
         run: npm ci
       - name: Build frontend bundle
