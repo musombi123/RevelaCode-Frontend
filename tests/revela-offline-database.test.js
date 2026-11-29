@@ -103,3 +103,28 @@ test("does not make school invitations replayable offline", () => {
   );
   assert.equal(event, null);
 });
+
+test("ambiguous network outcomes are held for explicit reconciliation", () => {
+  const event = normalizeOfflineEvent({
+    scope: "user:123",
+    module: "biashara",
+    entity: "sale",
+    operation: "append",
+    record: { total: 850 },
+    eventId: "sale-uncertain-01",
+    syncStatus: "reconciliation_required",
+  });
+  assert.equal(event.sync_status, "reconciliation_required");
+});
+
+test("ordinary offline events remain eligible for automatic retry", () => {
+  const event = normalizeOfflineEvent({
+    scope: "user:123",
+    module: "elimu",
+    entity: "student",
+    operation: "create",
+    record: { full_name: "Brian Otieno" },
+    eventId: "student-offline-02",
+  });
+  assert.equal(event.sync_status, "pending");
+});
