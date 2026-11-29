@@ -68,7 +68,7 @@ async function nativeSecureSessionCall(method, payload = {}) {
 function tokenFromStorage(sessionStorageRef) {
   for (const key of [ACCESS_TOKEN_KEY, ...ACCESS_TOKEN_ALIASES]) {
     const value = safeGet(sessionStorageRef, key).trim();
-    if (value) return value.replace(/^Bearer\\s+/i, "");
+    if (value) return value.replace(/^Bearer\s+/i, "");
   }
   return "";
 }
@@ -77,14 +77,14 @@ function readLegacyLocalToken() {
   const local = browserStorage("localStorage");
   for (const key of [ACCESS_TOKEN_KEY, ...ACCESS_TOKEN_ALIASES]) {
     const value = safeGet(local, key).trim();
-    if (value) return value.replace(/^Bearer\\s+/i, "");
+    if (value) return value.replace(/^Bearer\s+/i, "");
   }
   return "";
 }
 
 function parseTokenBundle(value) {
   if (!value || typeof value !== "object") return null;
-  const accessToken = String(value.accessToken || value.access_token || "").trim().replace(/^Bearer\\s+/i, "");
+  const accessToken = String(value.accessToken || value.access_token || "").trim().replace(/^Bearer\s+/i, "");
   if (!accessToken) return null;
   return {
     accessToken,
