@@ -16,10 +16,12 @@ export const AUTH_SNAPSHOT_KEY = "revela_auth";
 const ACCESS_TOKEN_ALIASES = ["revelacode_access_token", "access_token", "token"];
 const TOKEN_VAULT_KEY = "tokens";
 const SNAPSHOT_VAULT_KEY = "auth_snapshot";
-const LEGACY_LOCAL_KEYS = [ACCESS_TOKEN_KEY, ...ACCESS_TOKEN_ALIASES, REFRESH_TOKEN_KEY, TOKEN_TYPE_KEY];
+const LICENSE_KEYS = ["revela_license", "revela_license_token"];
+const LEGACY_LOCAL_KEYS = [ACCESS_TOKEN_KEY, ...ACCESS_TOKEN_ALIASES, REFRESH_TOKEN_KEY, TOKEN_TYPE_KEY, ...LICENSE_KEYS];
 
 let memoryTokens = { accessToken: "", refreshToken: "", tokenType: "Bearer" };
 let memorySnapshot = null;
+let memoryLicense = "";
 
 function browserStorage(name) {
   try {
@@ -45,7 +47,6 @@ function safeRemove(storage, key) {
 function removeLegacyLocalCredentials() {
   const local = browserStorage("localStorage");
   for (const key of LEGACY_LOCAL_KEYS) safeRemove(local, key);
-  safeRemove(local, AUTH_SNAPSHOT_KEY);
 }
 
 async function nativeSecureSessionCall(method, payload = {}) {
@@ -142,6 +143,25 @@ export async function hydrateStoredTokens() {
       safeSet(session, ACCESS_TOKEN_KEY, legacyBundle.accessToken);
       safeSet(session, TOKEN_TYPE_KEY, legacyBundle.tokenType);
       if (legacyBundle.refreshToken) safeSet(session, REFRESH_TOKEN_KEY, legacyBundle.refreshToken);
+    }
+  }
+  try {
+    const nativeLicense = await nativeSecureSessionCall("secureSessionGet", { key: "license" });
+    memoryLicense = String(nativeLicense?.value || "");
+  } catch (error) {
+    if (typeof window !== "undefined" && (window.Capacitor?.Plugins?.RevelaLocalDatabase || window.__TAURI__?.core?.invoke)) {
+      throw error;
+    }
+  }
+  if (!memoryLicense) {
+    memoryLicense = LICENSE_KEYS.map((key) => safeGet(session, key) || safeGet(browserStorage("localStorage"), key)).find(Boolean) || "";
+    if (memoryLicense) {
+      try {
+        const native = await nativeSecureSessionCall("secureSessionSet", { key: "license", value: memoryLicense });
+        if (native === null) safeSet(session, "revela_license", memoryLicense);
+      } catch (error) {
+        console.warn("[RevelaCode auth] Could not migrate the license credential to secure storage.", error);
+      }
     }
   }
   removeLegacyLocalCredentials();
@@ -251,3 +271,27 @@ export async function clearAuthSnapshot() {
   safeRemove(browserStorage("sessionStorage"), AUTH_SNAPSHOT_KEY);
   safeRemove(browserStorage("localStorage"), AUTH_SNAPSHOT_KEY);
 }
+
+export function readLicenseToken() {
+  return memoryLicense || LICENSE_KEYS.map((key) => safeGet(browserStorage("sessionStorage"), key)).find(Boolean) || "";
+}
+
+export async function persistLicenseToken(value) {
+  memoryLicense = String(value || "").trim();
+  if (!memoryLicense) return false;
+  try {
+    const native = await nativeSecureSessionCall("secureSessionSet", { key: "license", value: memoryLicense });
+    if (native !== null) {
+      for (const key of LICENSE_KEYS) safeRemove(browserStorage("sessionStorage"), key);
+      for (const key of LICENSE_KEYS) safeRemove(browserStorage("localStorage"), key);
+      return native?.saved !== false;
+    }
+  } catch (error) {
+    console.warn("[RevelaCode auth] Could not store the license credential securely.", error);
+    return false;
+  }
+  const saved = safeSet(browserStorage("sessionStorage"), "revela_license", memoryLicense);
+  for (const key of LICENSE_KEYS) safeRemove(browserStorage("localStorage"), key);
+  return saved;
+}
+
