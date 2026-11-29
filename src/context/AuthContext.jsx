@@ -614,7 +614,7 @@ export function AuthProvider({
 
   const login =
     useCallback(
-      (payload) => {
+      async (payload) => {
         if (!payload) {
           throw new Error(
             "Authentication payload is missing."
