@@ -1,0 +1,32 @@
+name: RevelaCode local-first offline outbox
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/services/revelaOfflineDatabase.js"
+      - "src/ai/revelaAIClient.js"
+      - "src/context/AuthContext.jsx"
+      - "src/services/offlineHubSync.js"
+      - "tests/revela-offline-database.test.js"
+      - ".github/workflows/revela-offline-outbox-tests.yml"
+  push:
+    branches: [feat/sqlite-offline-outbox]
+
+permissions:
+  contents: read
+
+jobs:
+  offline-outbox:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run offline event contract tests
+        run: node --test tests/revela-offline-database.test.js
+      - name: Install locked frontend dependencies
+        run: npm ci
+      - name: Build frontend bundle
+        run: npm run build
