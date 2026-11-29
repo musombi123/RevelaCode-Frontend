@@ -11,6 +11,10 @@ import {
   retryFailedOfflineMutation,
   subscribeOfflineSync,
 } from "@/services/offlineHubSync.js";
+import {
+  getPendingOfflineCount,
+  syncWhenOnline,
+} from "@/services/revelaOfflineDatabase.js";
 
 export default function OfflineSyncStatus({ embedded = false } = {}) {
   const { user, authFetch, isAuthenticated } = useAuth();
@@ -33,17 +37,23 @@ export default function OfflineSyncStatus({ embedded = false } = {}) {
       setSyncing(true);
       try {
         await flushOfflineQueue({ scope, authFetch });
+        await syncWhenOnline({ scope, authFetch });
       } catch (error) {
         console.warn("[Offline workspace] Background sync will retry.", error);
       } finally {
         setSyncing(false);
       }
     }
-    const [nextQueue, nextActivity] = await Promise.all([
+    const [nextQueue, nextActivity, domainPending] = await Promise.all([
       getOfflineQueueStatus(scope),
       getRecentOfflineActivity(scope, 6),
+      getPendingOfflineCount(scope),
     ]);
-    setQueue(nextQueue);
+    setQueue({
+      ...nextQueue,
+      pending: Number(nextQueue.pending || 0) + Number(domainPending || 0),
+      total: Number(nextQueue.total || 0) + Number(domainPending || 0),
+    });
     setRecentActivity(nextActivity);
     setOffline(isBrowserOffline());
   }, [scope, authFetch]);
@@ -61,9 +71,12 @@ export default function OfflineSyncStatus({ embedded = false } = {}) {
   useEffect(() => {
     refresh();
     const unsubscribe = subscribeOfflineSync(refresh);
+    const onOnline = () => refresh();
+    window.addEventListener("online", onOnline);
     const ticker = window.setInterval(refresh, 20000);
     return () => {
       unsubscribe();
+      window.removeEventListener("online", onOnline);
       window.clearInterval(ticker);
     };
   }, [refresh]);
