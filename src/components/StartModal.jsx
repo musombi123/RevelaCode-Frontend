@@ -918,7 +918,7 @@ const completeLogin = async (data = {}) => {
       return null;
     }
 
-    const authResult = completeLogin(data);
+    const authResult = await completeLogin(data);
     completeWorkspaceAccess(authResult.role);
     return authResult;
   };
@@ -1016,7 +1016,7 @@ const completeLogin = async (data = {}) => {
       });
       setMfaChallengeToken("");
       setMfaCode("");
-      const authResult = completeLogin(data);
+      const authResult = await completeLogin(data);
       completeWorkspaceAccess(authResult.role);
     } catch (err) {
       setError(err?.message || "Authenticator verification failed.");
