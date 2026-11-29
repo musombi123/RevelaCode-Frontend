@@ -2895,3 +2895,107 @@ html[data-revelacode-native-app="true"] [data-app-scroll-root="true"] {
 html[data-revelacode-native-app="true"] [data-app-scroll-root="true"]::-webkit-scrollbar {
   display: none;
 }
+
+
+/* =========================================================
+   REVELACODE HOME — follow the shared application theme
+   The Home dashboard is intentionally branded, but its surfaces,
+   text and notification panels must still respect light/dark mode.
+========================================================= */
+html[data-theme="light"] .rc-home-one-screen {
+  color: #172033;
+  background:
+    radial-gradient(ellipse at 8% 4%, rgba(37, 99, 235, .09), transparent 34%),
+    radial-gradient(ellipse at 92% 5%, rgba(124, 58, 237, .08), transparent 32%),
+    linear-gradient(145deg, #f8fbff 0%, #f1f5fb 52%, #eef2fa 100%);
+  --home-panel: rgba(255,255,255,.92);
+  --home-border: rgba(100,116,139,.22);
+  --home-muted: #64748b;
+}
+html[data-theme="light"] .rc-home-glass {
+  border-color: rgba(100,116,139,.2);
+  background: linear-gradient(145deg, rgba(255,255,255,.96), rgba(245,248,253,.94));
+  box-shadow: 0 12px 30px rgba(15,23,42,.06), inset 0 1px 0 rgba(255,255,255,.9);
+}
+html[data-theme="light"] .rc-home-hero h1,
+html[data-theme="light"] .rc-home-hub-title,
+html[data-theme="light"] .rc-home-section-heading h2,
+html[data-theme="light"] .rc-home-stat strong {
+  color: #172033;
+}
+html[data-theme="light"] .rc-home-hero-copy > p,
+html[data-theme="light"] .rc-home-hub-description,
+html[data-theme="light"] .rc-home-hub-footer,
+html[data-theme="light"] .rc-home-stat-label,
+html[data-theme="light"] .rc-home-section-heading > div > span {
+  color: #64748b;
+}
+html[data-theme="light"] .rc-home-meta-chip,
+html[data-theme="light"] .rc-home-last-activity {
+  border-color: rgba(100,116,139,.22);
+  background: rgba(255,255,255,.78);
+  color: #475569;
+}
+html[data-theme="light"] .rc-home-last-activity > b { color: #1e40af; }
+html[data-theme="light"] .rc-home-notification-popover {
+  border-color: #dbe3ef;
+  background: #fff;
+  box-shadow: 0 20px 55px rgba(15,23,42,.16);
+}
+html[data-theme="light"] .rc-home-notification-popover h2 { color: #172033 !important; }
+html[data-theme="light"] .rc-home-notification-popover p,
+html[data-theme="light"] .rc-home-notification-popover span { color: #475569; }
+html[data-theme="light"] .rc-home-hub {
+  border-color: rgba(var(--hub-rgb),.3);
+  color: #172033;
+  background:
+    radial-gradient(ellipse at 100% 0%,rgba(var(--hub-rgb),.10),transparent 54%),
+    linear-gradient(150deg,#fff,#f5f8fd);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 5px 16px rgba(15,23,42,.045);
+}
+html[data-theme="light"] .rc-home-hub:hover {
+  box-shadow: 0 12px 28px rgba(var(--hub-rgb),.12), inset 0 1px 0 rgba(255,255,255,.95);
+}
+html[data-theme="light"] .rc-home-hub-title { color: #172033; }
+html[data-theme="light"] .rc-home-hub-description { color: #64748b; }
+html[data-theme="light"] .rc-home-hub-footer { color: #475569; }
+html[data-theme="light"] .rc-home-stat {
+  border-color: rgba(100,116,139,.18);
+  background: rgba(248,250,252,.92);
+}
+html[data-theme="light"] button.rc-home-stat:not(:disabled):hover {
+  border-color: rgba(59,130,246,.32);
+  background: #eff6ff;
+}
+html[data-theme="light"] .rc-home-humanizer {
+  border-color: rgba(139,92,246,.22);
+  background:
+    radial-gradient(ellipse at 0% 100%,rgba(124,58,237,.09),transparent 58%),
+    linear-gradient(130deg,#fff,#f5f3ff);
+}
+html[data-theme="light"] .rc-home-humanizer-copy h2 { color: #241b43; }
+html[data-theme="light"] .rc-home-humanizer-copy p { color: #64748b; }
+html[data-theme="light"] .rc-home-toast {
+  border-color: #dbe3ef;
+  color: #172033;
+  background: rgba(255,255,255,.98);
+  box-shadow: 0 18px 48px rgba(15,23,42,.16);
+}
+html[data-theme="light"] .rc-home-toast small { color: #64748b; }
+html[data-theme="light"] #revelacode-dashboard-content.rc-home-dashboard-content > section[aria-label="Recent notifications"] {
+  border-color: #dbe3ef;
+  background: rgba(255,255,255,.97);
+  color: #172033;
+  box-shadow: 0 18px 50px rgba(15,23,42,.14);
+}
+html[data-theme="light"] #revelacode-dashboard-content.rc-home-dashboard-content > section[aria-label="Recent notifications"] > div:first-child {
+  color: #172033;
+}
+@media (max-width: 1000px) {
+  html[data-theme="light"] .rc-home-one-screen {
+    background:
+      radial-gradient(ellipse at 8% 0%,rgba(37,99,235,.08),transparent 38%),
+      radial-gradient(ellipse at 92% 4%,rgba(124,58,237,.07),transparent 36%),
+      #f4f7fc;
+  }
+}
