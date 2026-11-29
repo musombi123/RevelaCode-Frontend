@@ -17,6 +17,8 @@ import {
 import { sanitizeSessionIdentity } from "@/auth/sessionIdentity.mjs";
 import { isAuthoritativeSessionCheck, isExplicitRevokedSessionResponse, isSameSessionCredential } from "@/auth/sessionRequests.mjs";
 import { resolveBackendBaseUrl } from "@/auth/backendUrl.mjs";
+import { flushOfflineQueue, offlineScopeForUser } from "@/services/offlineHubSync.js";
+import { syncWhenOnline } from "@/services/revelaOfflineDatabase.js";
 
 /* =========================================================
    CONTEXT
@@ -1228,6 +1230,40 @@ export function AuthProvider({
       !isGuest &&
       getAccessToken()
     );
+
+  // The authenticated application shell owns the offline-sync lifecycle.
+  // It runs once after session hydration, immediately on reconnect, and on a
+  // bounded interval while the app remains open. Local writes never depend on
+  // this coordinator; it only drains already committed local outbox events.
+  useEffect(() => {
+    if (!isAuthenticated || isGuest || typeof authFetch !== "function") return undefined;
+    const scope = offlineScopeForUser(user);
+    if (!scope) return undefined;
+    let active = true;
+    let running = false;
+
+    const runSync = async () => {
+      if (!active || running || (typeof navigator !== "undefined" && navigator.onLine === false)) return;
+      running = true;
+      try {
+        await flushOfflineQueue({ scope, authFetch });
+        if (active) await syncWhenOnline({ scope, authFetch, maxBatches: 20 });
+      } catch (error) {
+        console.warn("[RevelaCode offline sync] Queue remains safely stored for retry.", error);
+      } finally {
+        running = false;
+      }
+    };
+
+    runSync();
+    window.addEventListener("online", runSync);
+    const interval = window.setInterval(runSync, 20000);
+    return () => {
+      active = false;
+      window.removeEventListener("online", runSync);
+      window.clearInterval(interval);
+    };
+  }, [isAuthenticated, isGuest, user?.id, user?.user_id, authFetch]);
 
 
   /* =======================================================
