@@ -1,20 +1,25 @@
 /**
- * Browser JWT persistence for RevelaCode.
+ * Secure session storage for RevelaCode.
  *
- * Access tokens use "revela_jwt" as the canonical key. The older keys remain
- * mirrored for compatibility with existing frontend modules. Closing a modal
- * must never clear these values; call clearStoredTokens only from logout.
+ * Native Android and Tauri clients store auth tokens and the cached identity
+ * snapshot in their encrypted SQLite/SQLCipher secure-session vault. A normal
+ * browser keeps only a tab-scoped session copy. localStorage is read only once
+ * for migration of older installations, then legacy credential keys are
+ * removed.
  */
 
 export const ACCESS_TOKEN_KEY = "revela_jwt";
 export const REFRESH_TOKEN_KEY = "revela_refresh_token";
 export const TOKEN_TYPE_KEY = "revelacode_token_type";
+export const AUTH_SNAPSHOT_KEY = "revela_auth";
 
-const ACCESS_TOKEN_ALIASES = [
-  "revelacode_access_token",
-  "access_token",
-  "token",
-];
+const ACCESS_TOKEN_ALIASES = ["revelacode_access_token", "access_token", "token"];
+const TOKEN_VAULT_KEY = "tokens";
+const SNAPSHOT_VAULT_KEY = "auth_snapshot";
+const LEGACY_LOCAL_KEYS = [ACCESS_TOKEN_KEY, ...ACCESS_TOKEN_ALIASES, REFRESH_TOKEN_KEY, TOKEN_TYPE_KEY];
+
+let memoryTokens = { accessToken: "", refreshToken: "", tokenType: "Bearer" };
+let memorySnapshot = null;
 
 function browserStorage(name) {
   try {
@@ -25,100 +30,224 @@ function browserStorage(name) {
 }
 
 function safeGet(storage, key) {
-  try {
-    return storage?.getItem(key) || "";
-  } catch {
-    return "";
-  }
+  try { return storage?.getItem(key) || ""; } catch { return ""; }
 }
 
 function safeSet(storage, key, value) {
   if (!storage) return false;
-  try {
-    storage.setItem(key, value);
-    return true;
-  } catch {
-    return false;
-  }
+  try { storage.setItem(key, value); return true; } catch { return false; }
 }
 
 function safeRemove(storage, key) {
-  try {
-    storage?.removeItem(key);
-  } catch {
-    // Storage can be disabled by browser privacy settings.
-  }
+  try { storage?.removeItem(key); } catch { /* storage may be disabled */ }
 }
 
-export function readAccessToken(
-  localStorageRef = browserStorage("localStorage"),
-  sessionStorageRef = browserStorage("sessionStorage"),
-) {
-  for (const storage of [localStorageRef, sessionStorageRef]) {
-    for (const key of [ACCESS_TOKEN_KEY, ...ACCESS_TOKEN_ALIASES]) {
-      const value = safeGet(storage, key).trim();
-      if (value) return value.replace(/^Bearer\s+/i, "");
-    }
+function removeLegacyLocalCredentials() {
+  const local = browserStorage("localStorage");
+  for (const key of LEGACY_LOCAL_KEYS) safeRemove(local, key);
+  safeRemove(local, AUTH_SNAPSHOT_KEY);
+}
+
+async function nativeSecureSessionCall(method, payload = {}) {
+  if (typeof window === "undefined") return null;
+  const plugin = window.Capacitor?.Plugins?.RevelaLocalDatabase;
+  if (plugin && typeof plugin[method] === "function") return plugin[method](payload);
+  const invoke = window.__TAURI__?.core?.invoke;
+  if (typeof invoke !== "function") return null;
+  const commands = {
+    secureSessionGet: "offline_secure_session_get",
+    secureSessionSet: "offline_secure_session_set",
+    secureSessionDelete: "offline_secure_session_delete",
+  };
+  const command = commands[method];
+  if (!command) throw new Error("Unsupported secure-session operation.");
+  return invoke(command, payload);
+}
+
+function tokenFromStorage(sessionStorageRef) {
+  for (const key of [ACCESS_TOKEN_KEY, ...ACCESS_TOKEN_ALIASES]) {
+    const value = safeGet(sessionStorageRef, key).trim();
+    if (value) return value.replace(/^Bearer\\s+/i, "");
   }
   return "";
 }
 
-export function readRefreshToken(
-  localStorageRef = browserStorage("localStorage"),
-  sessionStorageRef = browserStorage("sessionStorage"),
-) {
-  return (
-    safeGet(localStorageRef, REFRESH_TOKEN_KEY).trim() ||
-    safeGet(sessionStorageRef, REFRESH_TOKEN_KEY).trim()
-  );
+function readLegacyLocalToken() {
+  const local = browserStorage("localStorage");
+  for (const key of [ACCESS_TOKEN_KEY, ...ACCESS_TOKEN_ALIASES]) {
+    const value = safeGet(local, key).trim();
+    if (value) return value.replace(/^Bearer\\s+/i, "");
+  }
+  return "";
 }
 
-export function readTokenType(
-  localStorageRef = browserStorage("localStorage"),
-  sessionStorageRef = browserStorage("sessionStorage"),
-) {
-  return (
-    safeGet(localStorageRef, TOKEN_TYPE_KEY).trim() ||
-    safeGet(sessionStorageRef, TOKEN_TYPE_KEY).trim() ||
-    "Bearer"
-  );
+function parseTokenBundle(value) {
+  if (!value || typeof value !== "object") return null;
+  const accessToken = String(value.accessToken || value.access_token || "").trim().replace(/^Bearer\\s+/i, "");
+  if (!accessToken) return null;
+  return {
+    accessToken,
+    refreshToken: String(value.refreshToken || value.refresh_token || "").trim(),
+    tokenType: String(value.tokenType || value.token_type || "Bearer").trim() || "Bearer",
+  };
 }
 
-export function persistTokens(
+export function readAccessToken(_legacyLocalStorageRef = null, sessionStorageRef = browserStorage("sessionStorage")) {
+  return memoryTokens.accessToken || tokenFromStorage(sessionStorageRef);
+}
+
+export function readRefreshToken(_legacyLocalStorageRef = null, sessionStorageRef = browserStorage("sessionStorage")) {
+  return memoryTokens.refreshToken || safeGet(sessionStorageRef, REFRESH_TOKEN_KEY).trim();
+}
+
+export function readTokenType(_legacyLocalStorageRef = null, sessionStorageRef = browserStorage("sessionStorage")) {
+  return memoryTokens.tokenType || safeGet(sessionStorageRef, TOKEN_TYPE_KEY).trim() || "Bearer";
+}
+
+export async function hydrateStoredTokens() {
+  const session = browserStorage("sessionStorage");
+  try {
+    const native = await nativeSecureSessionCall("secureSessionGet", { key: TOKEN_VAULT_KEY });
+    const parsed = native?.value ? JSON.parse(native.value) : null;
+    const stored = parseTokenBundle(parsed);
+    if (stored) {
+      memoryTokens = stored;
+      removeLegacyLocalCredentials();
+      return true;
+    }
+  } catch (error) {
+    // Fail closed for native secure storage errors. Never migrate credentials
+    // into a weaker browser store when the native vault is present but broken.
+    if (typeof window !== "undefined" && (window.Capacitor?.Plugins?.RevelaLocalDatabase || window.__TAURI__?.core?.invoke)) {
+      console.error("[RevelaCode auth] Secure token vault could not be opened.", error);
+      throw error;
+    }
+  }
+
+  const sessionToken = tokenFromStorage(session);
+  const legacyToken = sessionToken || readLegacyLocalToken();
+  const legacyBundle = legacyToken ? {
+    accessToken: legacyToken,
+    refreshToken: safeGet(session, REFRESH_TOKEN_KEY) || safeGet(browserStorage("localStorage"), REFRESH_TOKEN_KEY),
+    tokenType: safeGet(session, TOKEN_TYPE_KEY) || safeGet(browserStorage("localStorage"), TOKEN_TYPE_KEY) || "Bearer",
+  } : null;
+  if (legacyBundle) {
+    memoryTokens = legacyBundle;
+    const nativeAvailable = Boolean(
+      typeof window !== "undefined" &&
+      (window.Capacitor?.Plugins?.RevelaLocalDatabase || window.__TAURI__?.core?.invoke)
+    );
+    if (nativeAvailable) await persistTokens(legacyBundle);
+    else {
+      safeSet(session, ACCESS_TOKEN_KEY, legacyBundle.accessToken);
+      safeSet(session, TOKEN_TYPE_KEY, legacyBundle.tokenType);
+      if (legacyBundle.refreshToken) safeSet(session, REFRESH_TOKEN_KEY, legacyBundle.refreshToken);
+    }
+  }
+  removeLegacyLocalCredentials();
+  return Boolean(memoryTokens.accessToken);
+}
+
+export async function persistTokens(
   { accessToken, tokenType = "Bearer", refreshToken = "" } = {},
-  localStorageRef = browserStorage("localStorage"),
+  _legacyLocalStorageRef = null,
   sessionStorageRef = browserStorage("sessionStorage"),
 ) {
-  const token = String(accessToken || "").trim().replace(/^Bearer\s+/i, "");
-  if (!token) return false;
+  const bundle = parseTokenBundle({ accessToken, tokenType, refreshToken });
+  if (!bundle) return false;
+  memoryTokens = bundle;
+  const serialized = JSON.stringify(bundle);
 
-  const normalizedType = String(tokenType || "Bearer").trim() || "Bearer";
-  const localSaved = safeSet(localStorageRef, ACCESS_TOKEN_KEY, token);
-
-  for (const key of ACCESS_TOKEN_ALIASES) {
-    safeSet(localStorageRef, key, token);
-  }
-  safeSet(localStorageRef, TOKEN_TYPE_KEY, normalizedType);
-  if (refreshToken) {
-    safeSet(localStorageRef, REFRESH_TOKEN_KEY, String(refreshToken).trim());
-  }
-
-  // Fall back to session storage when localStorage is blocked.
-  if (!localSaved) {
-    safeSet(sessionStorageRef, ACCESS_TOKEN_KEY, token);
-    safeSet(sessionStorageRef, TOKEN_TYPE_KEY, normalizedType);
-    if (refreshToken) safeSet(sessionStorageRef, REFRESH_TOKEN_KEY, String(refreshToken).trim());
+  try {
+    const native = await nativeSecureSessionCall("secureSessionSet", { key: TOKEN_VAULT_KEY, value: serialized });
+    if (native !== null) {
+      removeLegacyLocalCredentials();
+      for (const key of LEGACY_LOCAL_KEYS) safeRemove(sessionStorageRef, key);
+      return native?.saved !== false;
+    }
+  } catch (error) {
+    console.error("[RevelaCode auth] Could not persist tokens in the native encrypted vault.", error);
+    return false;
   }
 
-  return localSaved || Boolean(safeGet(sessionStorageRef, ACCESS_TOKEN_KEY));
+  const saved = safeSet(sessionStorageRef, ACCESS_TOKEN_KEY, bundle.accessToken)
+    && safeSet(sessionStorageRef, TOKEN_TYPE_KEY, bundle.tokenType);
+  if (bundle.refreshToken) safeSet(sessionStorageRef, REFRESH_TOKEN_KEY, bundle.refreshToken);
+  removeLegacyLocalCredentials();
+  return saved;
 }
 
-export function clearStoredTokens(
-  localStorageRef = browserStorage("localStorage"),
+export async function clearStoredTokens(
+  _legacyLocalStorageRef = null,
   sessionStorageRef = browserStorage("sessionStorage"),
 ) {
-  const keys = [ACCESS_TOKEN_KEY, ...ACCESS_TOKEN_ALIASES, TOKEN_TYPE_KEY, REFRESH_TOKEN_KEY];
-  for (const storage of [localStorageRef, sessionStorageRef]) {
-    for (const key of keys) safeRemove(storage, key);
+  memoryTokens = { accessToken: "", refreshToken: "", tokenType: "Bearer" };
+  try {
+    await nativeSecureSessionCall("secureSessionDelete", { key: TOKEN_VAULT_KEY });
+  } catch (error) {
+    console.warn("[RevelaCode auth] Could not clear the native token vault.", error);
   }
+  for (const key of LEGACY_LOCAL_KEYS) safeRemove(sessionStorageRef, key);
+  removeLegacyLocalCredentials();
+}
+
+export async function persistAuthSnapshot(snapshot) {
+  const serialized = JSON.stringify(snapshot || null);
+  if (serialized.length > 32768) throw new Error("Cached identity snapshot exceeds 32 KB.");
+  memorySnapshot = snapshot || null;
+  try {
+    const native = await nativeSecureSessionCall("secureSessionSet", { key: SNAPSHOT_VAULT_KEY, value: serialized });
+    if (native !== null) {
+      safeRemove(browserStorage("localStorage"), AUTH_SNAPSHOT_KEY);
+      safeRemove(browserStorage("sessionStorage"), AUTH_SNAPSHOT_KEY);
+      return native?.saved !== false;
+    }
+  } catch (error) {
+    console.error("[RevelaCode auth] Could not persist identity snapshot in the native vault.", error);
+    return false;
+  }
+  const saved = safeSet(browserStorage("sessionStorage"), AUTH_SNAPSHOT_KEY, serialized);
+  safeRemove(browserStorage("localStorage"), AUTH_SNAPSHOT_KEY);
+  return saved;
+}
+
+export async function restoreAuthSnapshot() {
+  try {
+    const native = await nativeSecureSessionCall("secureSessionGet", { key: SNAPSHOT_VAULT_KEY });
+    if (native?.value) {
+      memorySnapshot = JSON.parse(native.value);
+      safeRemove(browserStorage("localStorage"), AUTH_SNAPSHOT_KEY);
+      return memorySnapshot;
+    }
+  } catch (error) {
+    if (typeof window !== "undefined" && (window.Capacitor?.Plugins?.RevelaLocalDatabase || window.__TAURI__?.core?.invoke)) {
+      console.error("[RevelaCode auth] Secure identity vault could not be opened.", error);
+      throw error;
+    }
+  }
+
+  const session = browserStorage("sessionStorage");
+  const stored = safeGet(session, AUTH_SNAPSHOT_KEY) || safeGet(browserStorage("localStorage"), AUTH_SNAPSHOT_KEY);
+  if (!stored) return null;
+  try {
+    memorySnapshot = JSON.parse(stored);
+  } catch {
+    memorySnapshot = null;
+  }
+  if (memorySnapshot && !safeGet(session, AUTH_SNAPSHOT_KEY)) {
+    await persistAuthSnapshot(memorySnapshot);
+  }
+  safeRemove(browserStorage("localStorage"), AUTH_SNAPSHOT_KEY);
+  return memorySnapshot;
+}
+
+export async function clearAuthSnapshot() {
+  memorySnapshot = null;
+  try {
+    await nativeSecureSessionCall("secureSessionDelete", { key: SNAPSHOT_VAULT_KEY });
+  } catch (error) {
+    console.warn("[RevelaCode auth] Could not clear cached identity snapshot.", error);
+  }
+  safeRemove(browserStorage("sessionStorage"), AUTH_SNAPSHOT_KEY);
+  safeRemove(browserStorage("localStorage"), AUTH_SNAPSHOT_KEY);
 }
