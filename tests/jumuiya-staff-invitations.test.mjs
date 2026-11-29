@@ -69,6 +69,11 @@ test("Elimu invitation links preserve login context and open through Android App
   assert.match(routes, /isVerifiedElimuInvitationLink/);
   assert.match(routes, /navigate\(localPath, \{ replace: true \}\)/);
   assert.match(login, /window\.location\.pathname === "\/elimu-invitation"/);
+  const callback = read("src/pages/OAuthCallbackPage.jsx");
+  assert.match(login, /sessionStorage\.setItem\("revelacode\.oauth\.return_to"/);
+  assert.match(callback, /consumeElimuInvitationReturnPath/);
+  assert.match(callback, /target\.pathname !== "\/elimu-invitation"/);
+  assert.match(callback, /navigate\(invitationReturnPath, \{ replace: true \}\)/);
   assert.match(invitation, /acceptStaffInvitation/);
   assert.match(invitation, /identityMatchesInvitation/);
 });
