@@ -891,18 +891,10 @@ const completeLogin = async (data = {}) => {
   // =======================================================
 
   const processLoginResponse = async (data = {}) => {
-    if (data?.mfa_required) {
-      if (!data.challenge_token) {
-        throw new Error("The backend did not provide an MFA challenge.");
-      }
-      setMfaChallengeToken(data.challenge_token);
-      setMfaCode("");
-      setMfaSetupData(null);
-      setStep("mfa");
-      setMessage("Enter the current code from your authenticator app. Recovery codes also work here.");
-      return null;
-    }
-
+    // Enrollment challenges are purpose-limited and must be handled before
+    // ordinary MFA login challenges. The backend can set both flags for a
+    // privileged account that has not enrolled yet; sending that token to
+    // /login-verify would be rejected because its purpose is mfa_enrollment.
     if (data?.mfa_setup_required) {
       if (!data.challenge_token) {
         throw new Error("The backend did not provide an enrollment challenge.");
@@ -915,6 +907,18 @@ const completeLogin = async (data = {}) => {
       setMfaSetupData(setup);
       setStep("mfa-setup");
       setMessage("Complete authenticator enrollment to finish this sign-in.");
+      return null;
+    }
+
+    if (data?.mfa_required) {
+      if (!data.challenge_token) {
+        throw new Error("The backend did not provide an MFA challenge.");
+      }
+      setMfaChallengeToken(data.challenge_token);
+      setMfaCode("");
+      setMfaSetupData(null);
+      setStep("mfa");
+      setMessage("Enter the current code from your authenticator app. Recovery codes also work here.");
       return null;
     }
 
