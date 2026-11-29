@@ -1,5 +1,5 @@
 const DB_NAME = "revelacode-domain-offline-v1";
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 const MAX_BATCH_SIZE = 100;
 
 const ENTITY_TABLE = Object.freeze({
@@ -90,6 +90,7 @@ async function nativeCall(method, payload = {}) {
       kvPut: "offline_kv_put",
       kvDelete: "offline_kv_delete",
       kvList: "offline_kv_list",
+      getDeviceId: "offline_device_id",
     };
     const command = commands[method];
     if (!command) throw new Error("Unsupported desktop database method.");
@@ -111,6 +112,7 @@ function openBrowserDatabase() {
         queue.createIndex("scope_status_created", ["scope", "status", "created_at"], { unique: false });
       }
       if (!db.objectStoreNames.contains("record_history")) db.createObjectStore("record_history", { keyPath: "id", autoIncrement: true });
+      if (!db.objectStoreNames.contains("local_meta")) db.createObjectStore("local_meta", { keyPath: "key" });
     };
     request.onsuccess = () => {
       const db = request.result;
@@ -163,8 +165,37 @@ async function saveInBrowser(event) {
   });
 }
 
+async function resolveDeviceId() {
+  const nativeDevice = await nativeCall("getDeviceId");
+  const supplied = clean(nativeDevice?.deviceId || nativeDevice?.device_id, 160);
+  if (supplied) return supplied;
+
+  const nativeStored = await nativeCall("kvGet", { storeName: "device", key: "installation" });
+  const nativeValue = nativeStored?.value ?? nativeStored;
+  const nativeId = clean(nativeValue?.device_id || nativeValue?.deviceId, 160);
+  if (nativeId) return nativeId;
+
+  const db = await openBrowserDatabase();
+  const stored = await new Promise((resolve, reject) => {
+    const request = db.transaction("local_meta", "readonly").objectStore("local_meta").get("device_id");
+    request.onsuccess = () => resolve(request.result?.value || "");
+    request.onerror = () => reject(request.error || new Error("Could not read the installation ID."));
+  });
+  if (clean(stored, 160)) return clean(stored, 160);
+
+  const id = uuid();
+  await new Promise((resolve, reject) => {
+    const tx = db.transaction("local_meta", "readwrite");
+    tx.objectStore("local_meta").put({ key: "device_id", value: id });
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error || new Error("Could not persist the installation ID."));
+  });
+  return id;
+}
+
 export async function saveLocally(input, defaults = {}) {
-  const event = normalizeOfflineEvent(input, defaults);
+  const deviceId = clean(defaults.deviceId || defaults.device_id, 160) || await resolveDeviceId();
+  const event = normalizeOfflineEvent(input, { ...defaults, deviceId });
   const native = await nativeCall("saveRecord", { event });
   const saved = native ?? await saveInBrowser(event);
   return {
@@ -270,10 +301,11 @@ export async function syncWhenOnline({ scope, authFetch, deviceId, limit = MAX_B
   if (!items.length) return { online: true, synced: 0, pending: 0, failed: 0 };
 
   try {
+    const installationId = clean(deviceId, 160) || await resolveDeviceId();
     const response = await authFetch("/api/jumuiya/sync/batch", {
       method: "POST",
       headers: { Accept: "application/json", "Content-Type": "application/json" },
-      body: JSON.stringify({ device_id: clean(deviceId, 160) || "device-unregistered", items }),
+      body: JSON.stringify({ device_id: installationId, items }),
     });
     if (!response?.ok) {
       return {
