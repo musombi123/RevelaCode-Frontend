@@ -184,6 +184,17 @@ test("guest navigation excludes identity, settings, security, and payment areas"
   assert.match(dashboardConfig, /dashboard\.restricted/);
 });
 
+test("MFA enrollment challenges are routed before ordinary authenticator login challenges", () => {
+  const handler = startModal.slice(
+    startModal.indexOf("const processLoginResponse = async"),
+    startModal.indexOf("const handlePasskeySignIn = async"),
+  );
+  assert.ok(handler.indexOf("if (data?.mfa_setup_required)") >= 0);
+  assert.ok(handler.indexOf("if (data?.mfa_required)") > handler.indexOf("if (data?.mfa_setup_required)"));
+  assert.ok(handler.includes('apiPost("/api/auth/mfa/setup"'));
+  assert.ok(handler.includes('setStep("mfa")'));
+});
+
 test("optional two-step verification is manageable from Settings", () => {
   assert.match(preferences, /MfaSettings/);
   assert.match(mfaSettings, /Enable two-step verification/);
