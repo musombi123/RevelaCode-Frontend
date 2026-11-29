@@ -83,6 +83,7 @@ async function nativeCall(method, payload = {}) {
     const commands = {
       saveRecord: "offline_save_record",
       pendingBatch: "offline_pending_sync_batch",
+      pendingCount: "offline_pending_sync_count",
       acknowledgeBatch: "offline_acknowledge_sync_batch",
       failBatch: "offline_fail_sync_batch",
       listRecords: "offline_list_records",
@@ -270,8 +271,16 @@ async function failEvents(scope, failed) {
 }
 
 export async function getPendingOfflineCount(scope) {
-  const events = await pendingEvents(scope, MAX_BATCH_SIZE);
-  return events.length;
+  const owner = clean(scope, 180);
+  if (!owner) return 0;
+  const native = await nativeCall("pendingCount", { scope: owner });
+  if (native !== null) return Number(native?.count ?? native ?? 0) || 0;
+  const db = await openBrowserDatabase();
+  return new Promise((resolve, reject) => {
+    const request = db.transaction("sync_queue", "readonly").objectStore("sync_queue").getAll();
+    request.onsuccess = () => resolve((request.result || []).filter((item) => item.scope === owner && item.status === "pending").length);
+    request.onerror = () => reject(request.error || new Error("Could not count queued offline events."));
+  });
 }
 
 export async function listLocalRecords({ scope, entity, limit = 500 } = {}) {
@@ -290,59 +299,74 @@ export async function listLocalRecords({ scope, entity, limit = 500 } = {}) {
   });
 }
 
-export async function syncWhenOnline({ scope, authFetch, deviceId, limit = MAX_BATCH_SIZE } = {}) {
+export async function syncWhenOnline({ scope, authFetch, deviceId, limit = MAX_BATCH_SIZE, maxBatches = 20 } = {}) {
   const owner = clean(scope, 180);
   if (!owner) throw new TypeError("An authenticated user/tenant scope is required.");
   if (typeof authFetch !== "function") throw new TypeError("authFetch is required.");
   if (typeof navigator !== "undefined" && navigator.onLine === false) {
     return { online: false, savedLocally: true, synced: 0, pending: await getPendingOfflineCount(owner) };
   }
-  const items = await pendingEvents(owner, limit);
-  if (!items.length) return { online: true, synced: 0, pending: 0, failed: 0 };
 
+  let totalSynced = 0;
+  let totalFailed = 0;
+  let totalProcessing = 0;
+  let batches = 0;
+  let installationId = clean(deviceId, 160);
   try {
-    const installationId = clean(deviceId, 160) || await resolveDeviceId();
-    const response = await authFetch("/api/jumuiya/sync/batch", {
-      method: "POST",
-      headers: { Accept: "application/json", "Content-Type": "application/json" },
-      body: JSON.stringify({ device_id: installationId, items }),
-    });
-    if (!response?.ok) {
-      return {
-        online: true,
-        synced: 0,
-        pending: await getPendingOfflineCount(owner),
-        failed: 0,
-        httpStatus: response?.status || 0,
-      };
+    if (!installationId) installationId = await resolveDeviceId();
+    while (batches < Math.max(1, Math.min(100, Number(maxBatches) || 20))) {
+      if (typeof navigator !== "undefined" && navigator.onLine === false) break;
+      const items = await pendingEvents(owner, limit);
+      if (!items.length) break;
+      const response = await authFetch("/api/jumuiya/sync/batch", {
+        method: "POST",
+        headers: { Accept: "application/json", "Content-Type": "application/json" },
+        body: JSON.stringify({ device_id: installationId, items }),
+      });
+      if (!response?.ok) {
+        return {
+          online: true,
+          synced: totalSynced,
+          pending: await getPendingOfflineCount(owner),
+          failed: totalFailed,
+          httpStatus: response?.status || 0,
+          batches,
+        };
+      }
+      const body = await response.json();
+      const payload = body?.data ?? body?.result ?? body;
+      const results = Array.isArray(payload?.results) ? payload.results : [];
+      const acknowledged = results.filter((item) => item.status === "completed").map((item) => item.event_id).filter(Boolean);
+      const rejected = results.filter((item) => item.status === "failed" || item.status === "rejected");
+      await acknowledgeEvents(owner, acknowledged);
+      await failEvents(owner, rejected);
+      totalSynced += acknowledged.length;
+      totalFailed += rejected.length;
+      totalProcessing += results.filter((item) => item.status === "processing").length;
+      batches += 1;
+      // Stop rather than spin on a processing/unknown receipt or malformed response.
+      if (!acknowledged.length && !rejected.length) break;
+      if (results.length < items.length) break;
     }
-    const body = await response.json();
-    const payload = body?.data ?? body?.result ?? body;
-    const results = Array.isArray(payload?.results) ? payload.results : [];
-    const acknowledged = results.filter((item) => item.status === "completed").map((item) => item.event_id).filter(Boolean);
-    const rejected = results.filter((item) => item.status === "failed" || item.status === "rejected");
-    await acknowledgeEvents(owner, acknowledged);
-    await failEvents(owner, rejected);
     return {
-      online: true,
-      synced: acknowledged.length,
+      online: !(typeof navigator !== "undefined" && navigator.onLine === false),
+      savedLocally: true,
+      synced: totalSynced,
       pending: await getPendingOfflineCount(owner),
-      failed: rejected.length,
-      processing: results.filter((item) => item.status === "processing").length,
-      results,
+      failed: totalFailed,
+      processing: totalProcessing,
+      batches,
     };
   } catch (error) {
     // Connectivity failure is a sync state, not a failed local save.
     return {
       online: false,
       savedLocally: true,
-      synced: 0,
+      synced: totalSynced,
       pending: await getPendingOfflineCount(owner),
+      failed: totalFailed,
+      batches,
       error: clean(error?.message || "Network unavailable.", 300),
     };
   }
-}
-
-export function isNativeSqliteAvailable() {
-  return Boolean(getCapacitorPlugin()?.saveRecord || getTauriInvoke());
 }
