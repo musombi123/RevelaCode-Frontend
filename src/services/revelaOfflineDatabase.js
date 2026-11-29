@@ -99,8 +99,6 @@ async function nativeCall(method, payload = {}) {
       kvDelete: "offline_kv_delete",
       kvList: "offline_kv_list",
       getDeviceId: "offline_device_id",
-      reconciliationList: "offline_reconciliation_list",
-      approveReconciliation: "offline_approve_reconciliation",
     };
     const command = commands[method];
     if (!command) throw new Error("Unsupported desktop database method.");
