@@ -4,6 +4,21 @@ import { AlertCircle, CheckCircle2, Loader2, ShieldCheck } from "lucide-react";
 import { useAuth } from "@/context/AuthContext.jsx";
 import { resolveAdminBackendUrl } from "@/services/adminApi.jsx";
 
+const OAUTH_RETURN_TO_KEY = "revelacode.oauth.return_to";
+
+function consumeElimuInvitationReturnPath() {
+  try {
+    const value = window.sessionStorage.getItem(OAUTH_RETURN_TO_KEY);
+    window.sessionStorage.removeItem(OAUTH_RETURN_TO_KEY);
+    if (!value) return "";
+    const target = new URL(value, window.location.origin);
+    if (target.origin !== window.location.origin || target.pathname !== "/elimu-invitation" || !target.searchParams.get("token")) return "";
+    return target.pathname + target.search + target.hash;
+  } catch {
+    return "";
+  }
+}
+
 const PROVIDER_LABELS = {
   google: "Google",
   microsoft: "Microsoft",
@@ -27,6 +42,11 @@ export default function OAuthCallbackPage() {
     setStatus("success");
     setMessage("Your RevelaCode session is ready. Redirecting…");
     window.setTimeout(() => {
+      const invitationReturnPath = consumeElimuInvitationReturnPath();
+      if (invitationReturnPath) {
+        navigate(invitationReturnPath, { replace: true });
+        return;
+      }
       if (role === "admin" || role === "platform_admin" || role === "super_admin" || role === "revelacode_admin") {
         navigate("/admin/dashboard", { replace: true });
       } else if (["support", "support_agent", "support_admin"].includes(role)) {
