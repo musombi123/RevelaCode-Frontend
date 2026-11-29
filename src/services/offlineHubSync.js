@@ -1,3 +1,5 @@
+import { saveLocally } from "@/services/revelaOfflineDatabase.js";
+
 const DB_NAME = "revelacode-offline-workspace-v1";
 const DB_VERSION = 1;
 const CACHE_TTL = 14 * 24 * 60 * 60 * 1000;
@@ -269,9 +271,59 @@ export async function writeCachedApiResponse(scope, url, payload) {
   return saved;
 }
 
+export function mapOfflineDomainMutation(url, method, body) {
+  const verb = String(method || "GET").toUpperCase();
+  if (!["POST", "PUT", "PATCH"].includes(verb) || !body || typeof body !== "object" || Array.isArray(body)) return null;
+  if (hasSensitivePayload(body) || (typeof FormData !== "undefined" && body instanceof FormData)) return null;
+
+  let path = "";
+  try {
+    path = new URL(url, typeof window !== "undefined" ? window.location.origin : "https://localhost").pathname.replace(/\\/+$/, "");
+  } catch {
+    return null;
+  }
+
+  const match = (pattern) => pattern.exec(path);
+  const rules = [
+    { pattern: /^\\/api\\/jumuiya\\/elimu\\/students$/, methods: ["POST"], module: "elimu", entity: "student", operation: "create" },
+    { pattern: /^\\/api\\/jumuiya\\/elimu\\/students\\/([^/]+)$/, methods: ["PUT", "PATCH"], module: "elimu", entity: "student", operation: "update", id: 1 },
+    { pattern: /^\\/api\\/jumuiya\\/elimu\\/fees$/, methods: ["POST"], module: "elimu", entity: "fee", operation: "append" },
+    { pattern: /^\\/api\\/jumuiya\\/elimu\\/attendance$/, methods: ["POST"], module: "elimu", entity: "attendance", operation: "append" },
+    { pattern: /^\\/api\\/jumuiya\\/elimu\\/assessments$/, methods: ["POST"], module: "elimu", entity: "assessment", operation: "append" },
+    { pattern: /^\\/api\\/jumuiya\\/biashara\\/products$/, methods: ["POST"], module: "biashara", entity: "product", operation: "create" },
+    { pattern: /^\\/api\\/jumuiya\\/biashara\\/products\\/([^/]+)$/, methods: ["PUT", "PATCH"], module: "biashara", entity: "product", operation: "update", id: 1 },
+    { pattern: /^\\/api\\/jumuiya\\/biashara\\/inventory\\/([^/]+)\\/adjust$/, methods: ["POST"], module: "biashara", entity: "inventory", operation: "adjust", productId: 1 },
+    { pattern: /^\\/api\\/jumuiya\\/biashara\\/sales$/, methods: ["POST"], module: "biashara", entity: "sale", operation: "append" },
+    { pattern: /^\\/api\\/jumuiya\\/biashara\\/expenses$/, methods: ["POST"], module: "biashara", entity: "expense", operation: "append" },
+    { pattern: /^\\/api\\/jumuiya\\/shamba\\/farms\\/([^/]+)\\/crops$/, methods: ["POST"], module: "shamba", entity: "crop", operation: "create", farmId: 1 },
+    { pattern: /^\\/api\\/jumuiya\\/shamba\\/farms\\/([^/]+)\\/activities$/, methods: ["POST"], module: "shamba", entity: "activity", operation: "append", farmId: 1 },
+    { pattern: /^\\/api\\/jumuiya\\/shamba\\/farms\\/([^/]+)\\/soil-tests$/, methods: ["POST"], module: "shamba", entity: "soil_test", operation: "append", farmId: 1 },
+    { pattern: /^\\/api\\/jumuiya\\/shamba\\/farms\\/([^/]+)\\/harvests$/, methods: ["POST"], module: "shamba", entity: "harvest", operation: "append", farmId: 1 },
+  ];
+
+  for (const rule of rules) {
+    const found = match(rule.pattern);
+    if (!found || !rule.methods.includes(verb)) continue;
+    const record = { ...body };
+    const recordId = rule.id ? decodeURIComponent(found[rule.id]) : "";
+    if (rule.productId) record.product_id = decodeURIComponent(found[rule.productId]);
+    if (rule.farmId) record.farm_id = decodeURIComponent(found[rule.farmId]);
+    return {
+      module: rule.module,
+      entity: rule.entity,
+      operation: rule.operation,
+      recordId,
+      record,
+    };
+  }
+  return null;
+}
+
 export async function queueOfflineMutation({ scope, url, method, body, headers = {} }) {
   const owner = safeScope(scope);
-  if (!owner || !shouldQueueOfflineMutation(url, method, body)) return false;
+  if (!owner) return false;
+  const domainEvent = mapOfflineDomainMutation(url, method, body);
+  if (!domainEvent && !shouldQueueOfflineMutation(url, method, body)) return false;
   let serializedBody;
   try { serializedBody = JSON.stringify(body); }
   catch { return false; }
@@ -282,6 +334,33 @@ export async function queueOfflineMutation({ scope, url, method, body, headers =
     : typeof crypto !== "undefined" && crypto.randomUUID
       ? crypto.randomUUID()
       : "offline-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+
+  if (domainEvent) {
+    try {
+      const saved = await saveLocally({
+        ...domainEvent,
+        scope: owner,
+        eventId: id,
+        deviceId: readHeader(headers, "X-Device-ID") || "",
+        businessId: readHeader(headers, "X-Business-ID") || "",
+      });
+      if (!saved?.saved) return false;
+      await storePut(ACTIVITY_STORE, {
+        id: "activity:" + id,
+        scope: owner,
+        kind: "offline_change_queued",
+        title: "Change saved for sync",
+        detail: domainEvent.module + " " + domainEvent.entity + " saved locally",
+        createdAt: Date.now(),
+      });
+      emitChange();
+      return true;
+    } catch (error) {
+      console.error("[Offline workspace] SQLite domain event could not be saved.", error);
+      return false;
+    }
+  }
+
   const item = {
     id,
     key: id,
