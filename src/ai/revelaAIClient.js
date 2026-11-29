@@ -5,7 +5,8 @@
  * documents/images and authenticated voice transcripts use the existing
  * backend /ai pipeline, which coordinates configured providers.
  */
-import { BACKEND_ORIGIN, REVELAAI_ORIGIN } from "@/config/serviceOrigins.js";
+import { REVELAAI_ORIGIN } from "@/config/serviceOrigins.js";
+import { BACKEND_ORIGIN } from "@/config/serviceOrigins.js";
 
 const API_BASE = REVELAAI_ORIGIN;
 
