@@ -686,47 +686,38 @@ export function AuthProvider({
         }
 
         /*
-         * Update React state.
+         * Persist credentials and identity before exposing an authenticated
+         * React state. A partial secure-vault write must never leave the app
+         * looking logged in without a restorable session.
          */
-        setUser(
-          normalizedUser
-        );
+        const tokenStored = await persistToken(accessToken, tokenType, refreshToken);
+        if (!tokenStored) {
+          throw new Error("Access token could not be persisted in secure session storage.");
+        }
 
-        setIsGuest(false);
-        setHasStarted(true);
-
-        /*
-         * Persist identity.
-         */
         const identityStored = await persistAuthSnapshot({
           user: normalizedUser,
           isGuest: false,
         });
         if (!identityStored) {
+          await clearToken();
+          await clearAuthSnapshot();
           throw new Error("Authentication succeeded, but the secure identity snapshot could not be stored.");
         }
 
-        /*
-         * Persist JWT.
-         */
-        const tokenStored = await persistToken(accessToken, tokenType, refreshToken);
-
-        if (!tokenStored) {
-          throw new Error(
-            "Access token could not be persisted in secure session storage."
-          );
-        }
-
-        /*
-         * Verify persistence immediately.
-         */
         const storedToken = readAccessToken();
-
         if (!storedToken) {
-          throw new Error(
-            "Access token could not be read back from secure session storage."
-          );
+          await clearToken();
+          await clearAuthSnapshot();
+          throw new Error("Access token could not be read back from secure session storage.");
         }
+
+        /*
+         * Commit authenticated UI state only after both vault writes succeed.
+         */
+        setUser(normalizedUser);
+        setIsGuest(false);
+        setHasStarted(true);
 
         /*
          * Helpful development logging.
