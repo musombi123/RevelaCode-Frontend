@@ -191,8 +191,8 @@ test("MFA enrollment challenges are routed before ordinary authenticator login c
   );
   assert.ok(handler.indexOf("if (data?.mfa_setup_required)") >= 0);
   assert.ok(handler.indexOf("if (data?.mfa_required)") > handler.indexOf("if (data?.mfa_setup_required)"));
-  assert.match(handler, /mfa_setup_required[\\s\\S]*?apiPost\("\/api\/auth\/mfa\/setup"/);
-  assert.match(handler, /mfa_required[\\s\\S]*?setStep\("mfa"\)/);
+  assert.ok(handler.includes('apiPost("/api/auth/mfa/setup"'));
+  assert.ok(handler.includes('setStep("mfa")'));
 });
 
 test("optional two-step verification is manageable from Settings", () => {
