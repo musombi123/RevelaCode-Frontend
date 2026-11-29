@@ -47,6 +47,9 @@ export function normalizeOfflineEvent(input, defaults = {}) {
   const eventId = clean(input.eventId ?? input.event_id, 160) || uuid();
   if (!/^[A-Za-z0-9._:-]{1,160}$/.test(eventId)) throw new TypeError("eventId is invalid.");
   const deviceId = clean(input.deviceId ?? input.device_id ?? defaults.deviceId, 160) || defaults.deviceId || "device-unregistered";
+  const initialStatus = input.syncStatus === "reconciliation_required" || input.sync_status === "reconciliation_required"
+    ? "reconciliation_required"
+    : "pending";
   const table = ENTITY_TABLE[entity] || "records";
   return {
     event_id: eventId,
@@ -57,6 +60,7 @@ export function normalizeOfflineEvent(input, defaults = {}) {
     record,
     scope,
     business_id: clean(input.businessId ?? input.business_id, 180),
+    sync_status: initialStatus,
     device_id: deviceId,
     version,
     updated_at: updatedAt,
@@ -160,7 +164,7 @@ async function saveInBrowser(event) {
         if (!existing || event.version >= Number(existing.version || 0)) records.put({ key, ...event });
       };
     }
-    queue.add({ ...event, status: "pending", attempts: 0, last_error: "" });
+    queue.add({ ...event, status: event.sync_status || "pending", attempts: 0, last_error: "" });
     tx.oncomplete = () => resolve({ event_id: event.event_id, status: "pending" });
     tx.onerror = () => reject(tx.error || new Error("The local save transaction failed."));
     tx.onabort = () => reject(tx.error || new Error("The local save transaction was aborted."));
@@ -225,6 +229,53 @@ async function pendingEvents(scope, limit = MAX_BATCH_SIZE) {
       .slice(0, bounded)
       .map(({ table, scope: _scope, created_at: _createdAt, status: _status, attempts: _attempts, last_error: _error, ...event }) => event));
     request.onerror = () => reject(request.error || new Error("Could not read the sync queue."));
+  });
+}
+
+export async function getOfflineReconciliationEvents(scope, limit = 20) {
+  const owner = clean(scope, 180);
+  if (!owner) return [];
+  const bounded = Math.max(1, Math.min(100, Number(limit) || 20));
+  const native = await nativeCall("reconciliationList", { scope: owner, limit: bounded });
+  if (native) return Array.isArray(native.items) ? native.items : [];
+  const db = await openBrowserDatabase();
+  return new Promise((resolve, reject) => {
+    const request = db.transaction("sync_queue", "readonly").objectStore("sync_queue").getAll();
+    request.onsuccess = () => resolve((request.result || [])
+      .filter((item) => item.scope === owner && item.status === "reconciliation_required")
+      .sort((a, b) => Number(a.created_at || 0) - Number(b.created_at || 0))
+      .slice(0, bounded)
+      .map((item) => ({
+        event_id: item.event_id,
+        module: item.module,
+        entity: item.entity,
+        record_id: item.record_id,
+        created_at: item.created_at,
+        last_error: item.last_error || "The previous request may have reached the server.",
+      })));
+    request.onerror = () => reject(request.error || new Error("Could not read events requiring reconciliation."));
+  });
+}
+
+export async function approveOfflineReconciliationEvent(scope, eventId) {
+  const owner = clean(scope, 180);
+  const id = clean(eventId, 160);
+  if (!owner || !id) throw new TypeError("Scope and event ID are required.");
+  const native = await nativeCall("approveReconciliation", { scope: owner, eventId: id });
+  if (native) return native?.approved === true;
+  const db = await openBrowserDatabase();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction("sync_queue", "readwrite");
+    const store = tx.objectStore("sync_queue");
+    const request = store.get(id);
+    request.onsuccess = () => {
+      const item = request.result;
+      if (item?.scope === owner && item.status === "reconciliation_required") {
+        store.put({ ...item, status: "pending", last_error: "", attempts: Number(item.attempts || 0) });
+      }
+    };
+    tx.oncomplete = () => resolve(true);
+    tx.onerror = () => reject(tx.error || new Error("Could not approve the offline retry."));
   });
 }
 
