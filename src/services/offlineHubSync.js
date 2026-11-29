@@ -278,45 +278,51 @@ export function mapOfflineDomainMutation(url, method, body) {
 
   let path = "";
   try {
-    path = new URL(url, typeof window !== "undefined" ? window.location.origin : "https://localhost").pathname.replace(/\\/+$/, "");
+    path = new URL(url, typeof window !== "undefined" ? window.location.origin : "https://localhost").pathname;
   } catch {
     return null;
   }
+  const segments = path.split("/").filter(Boolean);
+  if (segments[0] !== "api" || segments[1] !== "jumuiya") return null;
+  const module = segments[2];
+  const rest = segments.slice(3);
+  const record = { ...body };
+  let event = null;
 
-  const match = (pattern) => pattern.exec(path);
-  const rules = [
-    { pattern: /^\\/api\\/jumuiya\\/elimu\\/students$/, methods: ["POST"], module: "elimu", entity: "student", operation: "create" },
-    { pattern: /^\\/api\\/jumuiya\\/elimu\\/students\\/([^/]+)$/, methods: ["PUT", "PATCH"], module: "elimu", entity: "student", operation: "update", id: 1 },
-    { pattern: /^\\/api\\/jumuiya\\/elimu\\/fees$/, methods: ["POST"], module: "elimu", entity: "fee", operation: "append" },
-    { pattern: /^\\/api\\/jumuiya\\/elimu\\/attendance$/, methods: ["POST"], module: "elimu", entity: "attendance", operation: "append" },
-    { pattern: /^\\/api\\/jumuiya\\/elimu\\/assessments$/, methods: ["POST"], module: "elimu", entity: "assessment", operation: "append" },
-    { pattern: /^\\/api\\/jumuiya\\/biashara\\/products$/, methods: ["POST"], module: "biashara", entity: "product", operation: "create" },
-    { pattern: /^\\/api\\/jumuiya\\/biashara\\/products\\/([^/]+)$/, methods: ["PUT", "PATCH"], module: "biashara", entity: "product", operation: "update", id: 1 },
-    { pattern: /^\\/api\\/jumuiya\\/biashara\\/inventory\\/([^/]+)\\/adjust$/, methods: ["POST"], module: "biashara", entity: "inventory", operation: "adjust", productId: 1 },
-    { pattern: /^\\/api\\/jumuiya\\/biashara\\/sales$/, methods: ["POST"], module: "biashara", entity: "sale", operation: "append" },
-    { pattern: /^\\/api\\/jumuiya\\/biashara\\/expenses$/, methods: ["POST"], module: "biashara", entity: "expense", operation: "append" },
-    { pattern: /^\\/api\\/jumuiya\\/shamba\\/farms\\/([^/]+)\\/crops$/, methods: ["POST"], module: "shamba", entity: "crop", operation: "create", farmId: 1 },
-    { pattern: /^\\/api\\/jumuiya\\/shamba\\/farms\\/([^/]+)\\/activities$/, methods: ["POST"], module: "shamba", entity: "activity", operation: "append", farmId: 1 },
-    { pattern: /^\\/api\\/jumuiya\\/shamba\\/farms\\/([^/]+)\\/soil-tests$/, methods: ["POST"], module: "shamba", entity: "soil_test", operation: "append", farmId: 1 },
-    { pattern: /^\\/api\\/jumuiya\\/shamba\\/farms\\/([^/]+)\\/harvests$/, methods: ["POST"], module: "shamba", entity: "harvest", operation: "append", farmId: 1 },
-  ];
-
-  for (const rule of rules) {
-    const found = match(rule.pattern);
-    if (!found || !rule.methods.includes(verb)) continue;
-    const record = { ...body };
-    const recordId = rule.id ? decodeURIComponent(found[rule.id]) : "";
-    if (rule.productId) record.product_id = decodeURIComponent(found[rule.productId]);
-    if (rule.farmId) record.farm_id = decodeURIComponent(found[rule.farmId]);
-    return {
-      module: rule.module,
-      entity: rule.entity,
-      operation: rule.operation,
-      recordId,
-      record,
-    };
+  if (module === "elimu") {
+    if (rest.length === 1 && rest[0] === "students" && verb === "POST") {
+      event = { module: "elimu", entity: "student", operation: "create" };
+    } else if (rest.length === 2 && rest[0] === "students" && ["PUT", "PATCH"].includes(verb)) {
+      event = { module: "elimu", entity: "student", operation: "update", recordId: decodeURIComponent(rest[1]) };
+    } else if (rest.length === 1 && rest[0] === "fees" && verb === "POST") {
+      event = { module: "elimu", entity: "fee", operation: "append" };
+    } else if (rest.length === 1 && rest[0] === "attendance" && verb === "POST") {
+      event = { module: "elimu", entity: "attendance", operation: "append" };
+    } else if (rest.length === 1 && rest[0] === "assessments" && verb === "POST") {
+      event = { module: "elimu", entity: "assessment", operation: "append" };
+    }
+  } else if (module === "biashara") {
+    if (rest.length === 1 && rest[0] === "products" && verb === "POST") {
+      event = { module: "biashara", entity: "product", operation: "create" };
+    } else if (rest.length === 2 && rest[0] === "products" && ["PUT", "PATCH"].includes(verb)) {
+      event = { module: "biashara", entity: "product", operation: "update", recordId: decodeURIComponent(rest[1]) };
+    } else if (rest.length === 3 && rest[0] === "inventory" && rest[2] === "adjust" && verb === "POST") {
+      event = { module: "biashara", entity: "inventory", operation: "adjust" };
+      record.product_id = decodeURIComponent(rest[1]);
+    } else if (rest.length === 1 && rest[0] === "sales" && verb === "POST") {
+      event = { module: "biashara", entity: "sale", operation: "append" };
+    } else if (rest.length === 1 && rest[0] === "expenses" && verb === "POST") {
+      event = { module: "biashara", entity: "expense", operation: "append" };
+    }
+  } else if (module === "shamba" && rest.length === 3 && rest[0] === "farms" && verb === "POST") {
+    record.farm_id = decodeURIComponent(rest[1]);
+    if (rest[2] === "crops") event = { module: "shamba", entity: "crop", operation: "create" };
+    if (rest[2] === "activities") event = { module: "shamba", entity: "activity", operation: "append" };
+    if (rest[2] === "soil-tests") event = { module: "shamba", entity: "soil_test", operation: "append" };
+    if (rest[2] === "harvests") event = { module: "shamba", entity: "harvest", operation: "append" };
   }
-  return null;
+
+  return event ? { ...event, record, recordId: event.recordId || "" } : null;
 }
 
 export async function queueOfflineMutation({ scope, url, method, body, headers = {} }) {
