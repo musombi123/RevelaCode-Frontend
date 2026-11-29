@@ -13,6 +13,10 @@ import {
   readTokenType as readStoredTokenType,
   persistTokens,
   clearStoredTokens,
+  hydrateStoredTokens,
+  restoreAuthSnapshot,
+  persistAuthSnapshot,
+  clearAuthSnapshot,
 } from "@/auth/tokenStorage.mjs";
 import { sanitizeSessionIdentity } from "@/auth/sessionIdentity.mjs";
 import { isAuthoritativeSessionCheck, isExplicitRevokedSessionResponse, isSameSessionCredential } from "@/auth/sessionRequests.mjs";
@@ -26,26 +30,6 @@ import { syncWhenOnline } from "@/services/revelaOfflineDatabase.js";
 
 const AuthContext =
   createContext(null);
-
-const STORAGE_KEY =
-  "revela_auth";
-
-const TOKEN_KEY =
-  "revela_jwt";
-
-const TOKEN_TYPE_KEY =
-  "revelacode_token_type";
-
-/*
- * Compatibility keys used by older
- * RevelaCode frontend code.
- */
-const LEGACY_TOKEN_KEY =
-  "access_token";
-
-const LEGACY_TOKEN_ALIAS =
-  "token";
-
 
 
 /* =========================================================
@@ -100,15 +84,15 @@ export function AuthProvider({
 
   const persistToken =
     useCallback(
-      (accessToken, tokenType = "Bearer", refreshToken = "") =>
+      async (accessToken, tokenType = "Bearer", refreshToken = "") =>
         persistTokens({ accessToken, tokenType, refreshToken }),
       []
     );
 
 
   const clearToken =
-    useCallback(() => {
-      clearStoredTokens();
+    useCallback(async () => {
+      await clearStoredTokens();
     }, []);
 
 
@@ -121,25 +105,15 @@ export function AuthProvider({
 
     const restoreSession = async () => {
       try {
-        const stored = localStorage.getItem(STORAGE_KEY);
+        await hydrateStoredTokens();
+        const stored = await restoreAuthSnapshot();
         const storedToken = readAccessToken();
         let cachedIsGuest = false;
 
-        if (stored) {
-          try {
-            const parsed = JSON.parse(stored);
-            cachedIsGuest = Boolean(parsed?.isGuest);
-            if (parsed?.user) {
-              setUser(sanitizeSessionIdentity(parsed.user));
-            }
-            setIsGuest(cachedIsGuest);
-          } catch (error) {
-            console.warn("Invalid stored authentication session. Clearing it.", error);
-            localStorage.removeItem(STORAGE_KEY);
-            clearStoredTokens();
-            setUser(null);
-            setIsGuest(false);
-          }
+        if (stored && typeof stored === "object") {
+          cachedIsGuest = Boolean(stored.isGuest);
+          if (stored.user) setUser(sanitizeSessionIdentity(stored.user));
+          setIsGuest(cachedIsGuest);
         }
 
         // A cached profile/JWT is not proof that the session is still valid.
@@ -172,8 +146,8 @@ export function AuthProvider({
                 });
               }
               if (response.status === 401 && active && credentialIsStillCurrent) {
-                clearStoredTokens();
-                localStorage.removeItem(STORAGE_KEY);
+                await clearStoredTokens();
+                await clearAuthSnapshot();
                 setUser(null);
                 setIsGuest(false);
               } else if (response.ok && active && credentialIsStillCurrent) {
@@ -191,10 +165,10 @@ export function AuthProvider({
                   const verifiedUser = sanitizeSessionIdentity(profile);
                   setUser(verifiedUser);
                   setIsGuest(false);
-                  localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                  await persistAuthSnapshot({
                     user: verifiedUser,
                     isGuest: false,
-                  }));
+                  });
                 }
               }
             } catch (verificationError) {
@@ -723,49 +697,29 @@ export function AuthProvider({
         /*
          * Persist identity.
          */
-        try {
-          localStorage.setItem(
-            STORAGE_KEY,
-            JSON.stringify({
-              user:
-                normalizedUser,
-              isGuest: false,
-            })
-          );
-        } catch (error) {
-          console.error(
-            "Failed to persist user identity:",
-            error
-          );
-
-          throw new Error(
-            "Authentication succeeded, but the user session could not be stored."
-          );
+        const identityStored = await persistAuthSnapshot({
+          user: normalizedUser,
+          isGuest: false,
+        });
+        if (!identityStored) {
+          throw new Error("Authentication succeeded, but the secure identity snapshot could not be stored.");
         }
 
         /*
          * Persist JWT.
          */
-        const tokenStored =
-          persistToken(
-            accessToken,
-            tokenType,
-            refreshToken
-          );
+        const tokenStored = await persistToken(accessToken, tokenType, refreshToken);
 
         if (!tokenStored) {
           throw new Error(
-            "Access token could not be persisted in localStorage."
+            "Access token could not be persisted in secure session storage."
           );
         }
 
         /*
          * Verify persistence immediately.
          */
-        const storedToken =
-          localStorage.getItem(
-            TOKEN_KEY
-          );
+        const storedToken = readAccessToken();
 
         if (!storedToken) {
           throw new Error(
@@ -814,10 +768,7 @@ export function AuthProvider({
             storedToken,
 
           tokenType:
-            localStorage.getItem(
-              TOKEN_TYPE_KEY
-            ) ||
-            "Bearer",
+            readTokenType(),
         };
       },
       [
@@ -844,14 +795,8 @@ export function AuthProvider({
     setIsGuest(false);
     setHasStarted(true);
 
-    try {
-      localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify({ user: normalized, isGuest: false }),
-      );
-    } catch (error) {
-      console.warn("Could not persist the backend-verified account profile.", error);
-    }
+    persistAuthSnapshot({ user: normalized, isGuest: false })
+      .catch((error) => console.warn("Could not persist the backend-verified account profile.", error));
 
     return normalized;
   }, [normalizeUser]);
