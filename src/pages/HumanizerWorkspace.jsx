@@ -245,7 +245,7 @@ export default function HumanizerWorkspace({ embedded = false, initialText = "",
       const request = requireAuthenticatedFetch();
       const response = await request(API_BASE + "/api/humanizer/generate", {
         method: "POST",
-        body: JSON.stringify({ selected_text: selection.text, style: "natural" }),
+        body: JSON.stringify({ selected_text: selection.text, style: rewriteStyle }),
       });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok || !payload?.success) throw new Error(payload?.error?.message || "Gemini could not produce this passage.");
