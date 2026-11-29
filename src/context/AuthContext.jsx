@@ -723,7 +723,7 @@ export function AuthProvider({
 
         if (!storedToken) {
           throw new Error(
-            "Access token could not be persisted in localStorage."
+            "Access token could not be read back from secure session storage."
           );
         }
 
@@ -807,7 +807,7 @@ export function AuthProvider({
   ======================================================= */
 
   const guestMode =
-    useCallback(() => {
+    useCallback(async () => {
       const guestUser = {
         id: "guest",
 
@@ -866,25 +866,12 @@ export function AuthProvider({
        * Guests must never retain
        * an authenticated JWT.
        */
-      clearToken();
-
-      try {
-        localStorage.setItem(
-          STORAGE_KEY,
-          JSON.stringify({
-            user:
-              guestUser,
-
-            isGuest:
-              true,
-          })
-        );
-      } catch (error) {
-        console.error(
-          "Failed to persist guest session:",
-          error
-        );
-      }
+      await clearToken();
+      const stored = await persistAuthSnapshot({
+        user: guestUser,
+        isGuest: true,
+      });
+      if (!stored) console.warn("Guest identity could not be cached in secure session storage.");
     }, [
       clearToken,
     ]);
@@ -895,22 +882,15 @@ export function AuthProvider({
   ======================================================= */
 
   const logout =
-    useCallback(() => {
+    useCallback(async () => {
       setUser(null);
 
       setIsGuest(false);
 
       setHasStarted(false);
 
-      try {
-        localStorage.removeItem(
-          STORAGE_KEY
-        );
-      } catch {
-        // Ignore.
-      }
-
-      clearToken();
+      await clearAuthSnapshot();
+      await clearToken();
     }, [
       clearToken,
     ]);
@@ -1056,7 +1036,7 @@ export function AuthProvider({
                   refreshData?.refreshToken ||
                   refreshToken;
 
-                persistToken(nextToken, nextTokenType, nextRefreshToken);
+                await persistToken(nextToken, nextTokenType, nextRefreshToken);
 
                 const retryHeaders = new Headers(options.headers || {});
                 if (
@@ -1142,12 +1122,8 @@ export function AuthProvider({
             credentialUsed,
           );
           if (primarySessionRejected && credentialIsStillCurrent) {
-            clearToken();
-            try {
-              localStorage.removeItem(STORAGE_KEY);
-            } catch {
-              // Ignore blocked storage.
-            }
+            await clearToken();
+            await clearAuthSnapshot();
             setUser(null);
             setIsGuest(false);
             setHasStarted(false);
