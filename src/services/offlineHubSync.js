@@ -240,12 +240,17 @@ export function shouldQueueOfflineMutation(url, method, body) {
   return (allowed || profileWrite || historyWrite) && Boolean(path);
 }
 
-export function createOfflineQueuedError() {
-  const error = new Error("Saved ✓. This change will sync automatically when your connection returns.");
+export function createOfflineQueuedError({ needsReview = false } = {}) {
+  const error = new Error(
+    needsReview
+      ? "Saved ✓ on this device. The connection ended before the server confirmed the result. Verify the record first, then approve a retry to prevent duplicates."
+      : "Saved ✓. This change will sync automatically when your connection returns.",
+  );
   error.name = "OfflineQueuedError";
   error.status = 0;
-  error.code = "offline_queued";
+  error.code = needsReview ? "offline_reconciliation_required" : "offline_queued";
   error.queued = true;
+  error.needsReview = needsReview;
   return error;
 }
 
@@ -325,7 +330,7 @@ export function mapOfflineDomainMutation(url, method, body) {
   return event ? { ...event, record, recordId: event.recordId || "" } : null;
 }
 
-export async function queueOfflineMutation({ scope, url, method, body, headers = {} }) {
+export async function queueOfflineMutation({ scope, url, method, body, headers = {}, deliveryUncertain = false }) {
   const owner = safeScope(scope);
   if (!owner) return false;
   const domainEvent = mapOfflineDomainMutation(url, method, body);
@@ -349,14 +354,17 @@ export async function queueOfflineMutation({ scope, url, method, body, headers =
         eventId: id,
         deviceId: readHeader(headers, "X-Device-ID") || "",
         businessId: readHeader(headers, "X-Business-ID") || "",
+        syncStatus: deliveryUncertain ? "reconciliation_required" : "pending",
       });
       if (!saved?.saved) return false;
       await storePut(ACTIVITY_STORE, {
         id: "activity:" + id,
         scope: owner,
         kind: "offline_change_queued",
-        title: "Change saved for sync",
-        detail: domainEvent.module + " " + domainEvent.entity + " saved locally",
+        title: deliveryUncertain ? "Saved — verify before retry" : "Change saved for sync",
+        detail: deliveryUncertain
+          ? domainEvent.module + " " + domainEvent.entity + " needs confirmation because the server response was lost"
+          : domainEvent.module + " " + domainEvent.entity + " saved locally",
         createdAt: Date.now(),
       });
       emitChange();
