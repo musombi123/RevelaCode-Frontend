@@ -1051,10 +1051,7 @@ export function AuthProvider({
                 );
 
                 try {
-                  const license =
-                    localStorage.getItem("revela_license") ||
-                    localStorage.getItem("revela_license_token") ||
-                    "";
+                  const license = readLicenseToken();
                   if (license && !retryHeaders.has("X-Revela-License")) {
                     retryHeaders.set("X-Revela-License", license);
                   }
