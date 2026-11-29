@@ -1,4 +1,4 @@
-import { saveLocally } from "@/services/revelaOfflineDatabase.js";
+import { saveLocally } from "./revelaOfflineDatabase.js";
 
 const DB_NAME = "revelacode-offline-workspace-v1";
 const DB_VERSION = 1;
