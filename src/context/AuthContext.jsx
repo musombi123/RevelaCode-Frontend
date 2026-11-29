@@ -17,6 +17,7 @@ import {
   restoreAuthSnapshot,
   persistAuthSnapshot,
   clearAuthSnapshot,
+  readLicenseToken,
 } from "@/auth/tokenStorage.mjs";
 import { sanitizeSessionIdentity } from "@/auth/sessionIdentity.mjs";
 import { isAuthoritativeSessionCheck, isExplicitRevokedSessionResponse, isSameSessionCredential } from "@/auth/sessionRequests.mjs";
@@ -945,10 +946,7 @@ export function AuthProvider({
         }
 
         try {
-          const license =
-            localStorage.getItem("revela_license") ||
-            localStorage.getItem("revela_license_token") ||
-            "";
+          const license = readLicenseToken();
           if (license && !headers.has("X-Revela-License")) {
             headers.set("X-Revela-License", license);
           }
