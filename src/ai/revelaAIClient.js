@@ -5,9 +5,29 @@
  * documents/images and authenticated voice transcripts use the existing
  * backend /ai pipeline, which coordinates configured providers.
  */
-import { REVELAAI_ORIGIN } from "@/config/serviceOrigins.js";
+import { BACKEND_ORIGIN, REVELAAI_ORIGIN } from "@/config/serviceOrigins.js";
 
 const API_BASE = REVELAAI_ORIGIN;
+
+/**
+ * Event-driven message generation. The caller supplies an authenticated
+ * transport and structured domain context; no user-authored prompt is used.
+ */
+export async function automateRevelaAI(module, event, { authFetch, context = {} } = {}) {
+  if (typeof authFetch !== "function") {
+    throw new Error("Authenticated request support is unavailable.");
+  }
+  const response = await authFetch(`${BACKEND_ORIGIN}/api/jumuiya/revelaai/automate`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify({ module, event, context }),
+  });
+  return readWorkspaceResponse(response);
+}
+
+export const RevelaAI = Object.freeze({
+  automate: automateRevelaAI,
+});
 
 const isMongoUserId = (value) => /^[a-f\d]{24}$/i.test(String(value || "").trim());
 
