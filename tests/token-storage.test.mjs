@@ -46,8 +46,8 @@ test("restores a legacy token from sessionStorage after reload", async () => {
   const local = memoryStorage();
   const session = memoryStorage();
   await clearStoredTokens(local, session);
-  session.setItem("access_token", "Bearer legacy-token");
-  assert.equal(readAccessToken(local, session), "legacy-token");
+  session.setItem("access_token", "Bearer test-access-abc-987654");
+  assert.equal(readAccessToken(local, session), "test-access-abc-987654");
 });
 
 test("logout cleanup clears access and refresh tokens from the session store", async () => {
