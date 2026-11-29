@@ -352,8 +352,15 @@ async function performRequest(
     }
 
     if (offlineScope && method !== "GET") {
-      const queued = await queueOfflineMutation({ scope: offlineScope, url, method, body, headers: requestHeaders });
-      if (queued) throw createOfflineQueuedError();
+      const queued = await queueOfflineMutation({
+        scope: offlineScope,
+        url,
+        method,
+        body,
+        headers: requestHeaders,
+        deliveryUncertain: true,
+      });
+      if (queued) throw createOfflineQueuedError({ needsReview: true });
     }
 
     if (typeof window !== "undefined") {
