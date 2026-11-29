@@ -488,6 +488,19 @@ export default function HumanizerWorkspace({ embedded = false, initialText = "",
                   </select>
                   <p className="mt-2 text-[11px] leading-5 text-muted">The rewrite removes formulaic phrasing and repetitive structure while preserving facts, meaning, names, figures and citations. Always review the result.</p>
                 </div>
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                  <button type="button" onClick={() => {
+                    const editor = editorRef.current;
+                    if (!editor) return;
+                    editor.focus();
+                    editor.setSelectionRange(0, editor.value.length);
+                    captureSelection();
+                  }} disabled={currentPage.text.length > 4000 || !currentPage.text.trim()}
+                    className="min-h-9 rounded-lg border border-line px-3 py-2 text-xs font-semibold text-fg-secondary hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-40">
+                    Select entire page for deep rewrite
+                  </button>
+                  {currentPage.text.length > 4000 && <span className="text-[11px] text-muted">For long pages, select a section of up to 4,000 characters.</span>}
+                </div>
                 <div className="mt-4 grid gap-3 sm:grid-cols-2">
                   <button onClick={getSuggestions} disabled={loading || !selection.text.trim()} className="rounded-xl bg-accent px-5 py-3 text-sm font-semibold text-inverse hover:bg-accent-hover disabled:opacity-40">{loading ? "Processing…" : "Local suggestions"}</button>
                   <button onClick={generateWithGemini} disabled={loading || !selection.text.trim()} className="rounded-xl border border-chart-3/30 bg-chart-3/5 px-5 py-3 text-sm font-semibold text-chart-3 hover:bg-chart-3/10 disabled:opacity-40"> {loading ? "Rewriting…" : "Deep humanize"}</button>
