@@ -509,7 +509,7 @@ export default function StartModal({ onComplete }) {
 // STORE AUTHENTICATION
 // =======================================================
 
-const completeLogin = (data = {}) => {
+const completeLogin = async (data = {}) => {
 
 
   const level1 = data?.data || {};
@@ -826,7 +826,7 @@ const completeLogin = (data = {}) => {
     delete safeAuthUser[key];
   }
 
-  login({
+  await login({
     user: safeAuthUser,
     access_token: accessToken,
     token_type: tokenType,
