@@ -63,9 +63,15 @@ test("closing/resetting StartModal does not clear the token", () => {
   assert.match(authContext, /const logout\s*=|function logout/);
 });
 
-test("credential-like data is sanitized before the cached account identity is persisted", () => {
+test("credential-like data is sanitized before secure identity snapshot persistence", async () => {
+  const tokenStorage = await readFile(new URL("../src/auth/tokenStorage.mjs", import.meta.url), "utf8");
   assert.match(authContext, /sanitizeSessionIdentity\(\s*normalizeUser\(\s*userData\s*\)\s*\)/);
-  assert.match(authContext, /sanitizeSessionIdentity\(parsed\.user\)/);
+  assert.match(authContext, /sanitizeSessionIdentity\(stored\.user\)/);
+  assert.match(authContext, /restoreAuthSnapshot\(\)/);
+  assert.match(authContext, /persistAuthSnapshot\(\{\s*user:\s*normalizedUser/);
+  assert.doesNotMatch(authContext, /localStorage\./);
+  assert.match(tokenStorage, /secureSessionSet/);
+  assert.match(tokenStorage, /secureSessionGet/);
   assert.doesNotMatch(authContext, /Login payload received without access token:\s*payload/);
 });
 

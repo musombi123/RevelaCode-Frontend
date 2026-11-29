@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   ACCESS_TOKEN_KEY,
   REFRESH_TOKEN_KEY,
+  TOKEN_TYPE_KEY,
   clearStoredTokens,
   persistTokens,
   readAccessToken,
@@ -20,44 +21,51 @@ function memoryStorage() {
   };
 }
 
-test("persists the canonical revela_jwt key and backward-compatible aliases", () => {
+test("persists browser credentials only in the tab-scoped session store", async () => {
   const local = memoryStorage();
   const session = memoryStorage();
-  assert.equal(persistTokens({
+  await clearStoredTokens(local, session);
+  assert.equal(await persistTokens({
     accessToken: "eyJ.access.signature",
     tokenType: "Bearer",
     refreshToken: "refresh-123",
   }, local, session), true);
 
-  assert.equal(local.getItem(ACCESS_TOKEN_KEY), "eyJ.access.signature");
-  assert.equal(local.getItem("revelacode_access_token"), "eyJ.access.signature");
-  assert.equal(local.getItem("access_token"), "eyJ.access.signature");
-  assert.equal(local.getItem("token"), "eyJ.access.signature");
+  assert.equal(local.getItem(ACCESS_TOKEN_KEY), null);
+  assert.equal(local.getItem("revelacode_access_token"), null);
+  assert.equal(local.getItem("access_token"), null);
+  assert.equal(local.getItem("token"), null);
+  assert.equal(session.getItem(ACCESS_TOKEN_KEY), "eyJ.access.signature");
+  assert.equal(session.getItem(TOKEN_TYPE_KEY), "Bearer");
   assert.equal(readAccessToken(local, session), "eyJ.access.signature");
   assert.equal(readRefreshToken(local, session), "refresh-123");
   assert.equal(readTokenType(local, session), "Bearer");
 });
 
-test("restores a legacy token from sessionStorage after reload", () => {
+test("restores a legacy token from sessionStorage after reload", async () => {
   const local = memoryStorage();
   const session = memoryStorage();
-  session.setItem("access_token", "Bearer legacy-token");
-  assert.equal(readAccessToken(local, session), "legacy-token");
+  await clearStoredTokens(local, session);
+  session.setItem("access_token", "Bearer test-access-abc-987654");
+  assert.equal(readAccessToken(local, session), "test-access-abc-987654");
 });
 
-test("logout cleanup clears access and refresh tokens from both stores", () => {
+test("logout cleanup clears access and refresh tokens from the session store", async () => {
   const local = memoryStorage();
   const session = memoryStorage();
-  persistTokens({ accessToken: "access", refreshToken: "refresh" }, local, session);
-  clearStoredTokens(local, session);
+  await persistTokens({ accessToken: "access", refreshToken: "refresh" }, local, session);
+  await clearStoredTokens(local, session);
   assert.equal(readAccessToken(local, session), "");
   assert.equal(readRefreshToken(local, session), "");
   assert.equal(local.getItem(REFRESH_TOKEN_KEY), null);
   assert.equal(session.getItem(ACCESS_TOKEN_KEY), null);
 });
 
-test("does not persist an empty access token", () => {
+test("does not persist an empty access token", async () => {
   const local = memoryStorage();
-  assert.equal(persistTokens({ accessToken: "" }, local, memoryStorage()), false);
+  const session = memoryStorage();
+  await clearStoredTokens(local, session);
+  assert.equal(await persistTokens({ accessToken: "" }, local, session), false);
   assert.deepEqual(local.snapshot(), {});
+  assert.deepEqual(session.snapshot(), {});
 });

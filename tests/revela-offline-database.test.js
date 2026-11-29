@@ -1,0 +1,130 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { normalizeOfflineEvent } from "../src/services/revelaOfflineDatabase.js";
+import { mapOfflineDomainMutation } from "../src/services/offlineHubSync.js";
+
+test("normalizes a student create event for local outbox", () => {
+  const event = normalizeOfflineEvent({
+    scope: "user:123",
+    module: "elimu",
+    entity: "student",
+    operation: "create",
+    recordId: "student-01",
+    record: { full_name: "Brian Otieno" },
+    eventId: "device-01:student-01",
+    deviceId: "device-01",
+  });
+  assert.equal(event.record_id, "student-01");
+  assert.equal(event.table, "students");
+  assert.equal(event.event_id, "device-01:student-01");
+});
+
+test("financial records cannot be updated in place", () => {
+  assert.throws(() => normalizeOfflineEvent({
+    scope: "user:123",
+    module: "biashara",
+    entity: "inventory",
+    operation: "update",
+    recordId: "stock-01",
+    record: { quantity: 7 },
+  }), /append-only/);
+});
+
+test("financial event records use append-only table mapping", () => {
+  const event = normalizeOfflineEvent({
+    scope: "user:123",
+    module: "elimu",
+    entity: "fee",
+    operation: "append",
+    record: { amount: 1500 },
+    eventId: "evt-1",
+  });
+  assert.equal(event.table, "fees");
+});
+
+test("update events require a stable record identifier", () => {
+  assert.throws(() => normalizeOfflineEvent({
+    scope: "user:123",
+    module: "elimu",
+    entity: "student",
+    operation: "update",
+    record: { full_name: "Brian" },
+  }), /recordId is required/);
+});
+
+test("maps school fee writes to append-only offline events", () => {
+  const event = mapOfflineDomainMutation(
+    "https://api.revelacode.co.ke/api/jumuiya/elimu/fees",
+    "POST",
+    { student_id: "student-01", amount: 2500, term: "Term 1" },
+  );
+  assert.equal(event.module, "elimu");
+  assert.equal(event.entity, "fee");
+  assert.equal(event.operation, "append");
+});
+
+test("maps stock adjustments to product-scoped additive movements", () => {
+  const event = mapOfflineDomainMutation(
+    "https://api.revelacode.co.ke/api/jumuiya/biashara/inventory/product-01/adjust",
+    "POST",
+    { movement_type: "add", quantity: 5 },
+  );
+  assert.equal(event.module, "biashara");
+  assert.equal(event.entity, "inventory");
+  assert.equal(event.operation, "adjust");
+  assert.equal(event.record.product_id, "product-01");
+});
+
+test("maps farm soil tests with the parent farm identifier", () => {
+  const event = mapOfflineDomainMutation(
+    "https://api.revelacode.co.ke/api/jumuiya/shamba/farms/farm-01/soil-tests",
+    "POST",
+    { measured_ph: 5.8, method: "kit" },
+  );
+  assert.equal(event.module, "shamba");
+  assert.equal(event.entity, "soil_test");
+  assert.equal(event.record.farm_id, "farm-01");
+});
+
+test("does not make payment processing replayable offline", () => {
+  const event = mapOfflineDomainMutation(
+    "https://api.revelacode.co.ke/api/jumuiya/payments/daraja/charge",
+    "POST",
+    { amount: 2500, phone_number: "254700000000" },
+  );
+  assert.equal(event, null);
+});
+
+test("does not make school invitations replayable offline", () => {
+  const event = mapOfflineDomainMutation(
+    "https://api.revelacode.co.ke/api/jumuiya/elimu/staff/invite",
+    "POST",
+    { email: "teacher@example.com", role: "teacher" },
+  );
+  assert.equal(event, null);
+});
+
+test("ambiguous network outcomes are held for explicit reconciliation", () => {
+  const event = normalizeOfflineEvent({
+    scope: "user:123",
+    module: "biashara",
+    entity: "sale",
+    operation: "append",
+    record: { total: 850 },
+    eventId: "sale-uncertain-01",
+    syncStatus: "reconciliation_required",
+  });
+  assert.equal(event.sync_status, "reconciliation_required");
+});
+
+test("ordinary offline events remain eligible for automatic retry", () => {
+  const event = normalizeOfflineEvent({
+    scope: "user:123",
+    module: "elimu",
+    entity: "student",
+    operation: "create",
+    record: { full_name: "Brian Otieno" },
+    eventId: "student-offline-02",
+  });
+  assert.equal(event.sync_status, "pending");
+});

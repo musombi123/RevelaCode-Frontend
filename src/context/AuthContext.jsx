@@ -13,10 +13,17 @@ import {
   readTokenType as readStoredTokenType,
   persistTokens,
   clearStoredTokens,
+  hydrateStoredTokens,
+  restoreAuthSnapshot,
+  persistAuthSnapshot,
+  clearAuthSnapshot,
+  readLicenseToken,
 } from "@/auth/tokenStorage.mjs";
 import { sanitizeSessionIdentity } from "@/auth/sessionIdentity.mjs";
 import { isAuthoritativeSessionCheck, isExplicitRevokedSessionResponse, isSameSessionCredential } from "@/auth/sessionRequests.mjs";
 import { resolveBackendBaseUrl } from "@/auth/backendUrl.mjs";
+import { flushOfflineQueue, offlineScopeForUser } from "@/services/offlineHubSync.js";
+import { syncWhenOnline } from "@/services/revelaOfflineDatabase.js";
 
 /* =========================================================
    CONTEXT
@@ -24,26 +31,6 @@ import { resolveBackendBaseUrl } from "@/auth/backendUrl.mjs";
 
 const AuthContext =
   createContext(null);
-
-const STORAGE_KEY =
-  "revela_auth";
-
-const TOKEN_KEY =
-  "revela_jwt";
-
-const TOKEN_TYPE_KEY =
-  "revelacode_token_type";
-
-/*
- * Compatibility keys used by older
- * RevelaCode frontend code.
- */
-const LEGACY_TOKEN_KEY =
-  "access_token";
-
-const LEGACY_TOKEN_ALIAS =
-  "token";
-
 
 
 /* =========================================================
@@ -98,15 +85,15 @@ export function AuthProvider({
 
   const persistToken =
     useCallback(
-      (accessToken, tokenType = "Bearer", refreshToken = "") =>
+      async (accessToken, tokenType = "Bearer", refreshToken = "") =>
         persistTokens({ accessToken, tokenType, refreshToken }),
       []
     );
 
 
   const clearToken =
-    useCallback(() => {
-      clearStoredTokens();
+    useCallback(async () => {
+      await clearStoredTokens();
     }, []);
 
 
@@ -119,25 +106,15 @@ export function AuthProvider({
 
     const restoreSession = async () => {
       try {
-        const stored = localStorage.getItem(STORAGE_KEY);
+        await hydrateStoredTokens();
+        const stored = await restoreAuthSnapshot();
         const storedToken = readAccessToken();
         let cachedIsGuest = false;
 
-        if (stored) {
-          try {
-            const parsed = JSON.parse(stored);
-            cachedIsGuest = Boolean(parsed?.isGuest);
-            if (parsed?.user) {
-              setUser(sanitizeSessionIdentity(parsed.user));
-            }
-            setIsGuest(cachedIsGuest);
-          } catch (error) {
-            console.warn("Invalid stored authentication session. Clearing it.", error);
-            localStorage.removeItem(STORAGE_KEY);
-            clearStoredTokens();
-            setUser(null);
-            setIsGuest(false);
-          }
+        if (stored && typeof stored === "object") {
+          cachedIsGuest = Boolean(stored.isGuest);
+          if (stored.user) setUser(sanitizeSessionIdentity(stored.user));
+          setIsGuest(cachedIsGuest);
         }
 
         // A cached profile/JWT is not proof that the session is still valid.
@@ -170,8 +147,8 @@ export function AuthProvider({
                 });
               }
               if (response.status === 401 && active && credentialIsStillCurrent) {
-                clearStoredTokens();
-                localStorage.removeItem(STORAGE_KEY);
+                await clearStoredTokens();
+                await clearAuthSnapshot();
                 setUser(null);
                 setIsGuest(false);
               } else if (response.ok && active && credentialIsStillCurrent) {
@@ -189,10 +166,10 @@ export function AuthProvider({
                   const verifiedUser = sanitizeSessionIdentity(profile);
                   setUser(verifiedUser);
                   setIsGuest(false);
-                  localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                  await persistAuthSnapshot({
                     user: verifiedUser,
                     isGuest: false,
-                  }));
+                  });
                 }
               }
             } catch (verificationError) {
@@ -637,7 +614,7 @@ export function AuthProvider({
 
   const login =
     useCallback(
-      (payload) => {
+      async (payload) => {
         if (!payload) {
           throw new Error(
             "Authentication payload is missing."
@@ -709,67 +686,38 @@ export function AuthProvider({
         }
 
         /*
-         * Update React state.
+         * Persist credentials and identity before exposing an authenticated
+         * React state. A partial secure-vault write must never leave the app
+         * looking logged in without a restorable session.
          */
-        setUser(
-          normalizedUser
-        );
+        const tokenStored = await persistToken(accessToken, tokenType, refreshToken);
+        if (!tokenStored) {
+          throw new Error("Access token could not be persisted in secure session storage.");
+        }
 
+        const identityStored = await persistAuthSnapshot({
+          user: normalizedUser,
+          isGuest: false,
+        });
+        if (!identityStored) {
+          await clearToken();
+          await clearAuthSnapshot();
+          throw new Error("Authentication succeeded, but the secure identity snapshot could not be stored.");
+        }
+
+        const storedToken = readAccessToken();
+        if (!storedToken) {
+          await clearToken();
+          await clearAuthSnapshot();
+          throw new Error("Access token could not be read back from secure session storage.");
+        }
+
+        /*
+         * Commit authenticated UI state only after both vault writes succeed.
+         */
+        setUser(normalizedUser);
         setIsGuest(false);
         setHasStarted(true);
-
-        /*
-         * Persist identity.
-         */
-        try {
-          localStorage.setItem(
-            STORAGE_KEY,
-            JSON.stringify({
-              user:
-                normalizedUser,
-              isGuest: false,
-            })
-          );
-        } catch (error) {
-          console.error(
-            "Failed to persist user identity:",
-            error
-          );
-
-          throw new Error(
-            "Authentication succeeded, but the user session could not be stored."
-          );
-        }
-
-        /*
-         * Persist JWT.
-         */
-        const tokenStored =
-          persistToken(
-            accessToken,
-            tokenType,
-            refreshToken
-          );
-
-        if (!tokenStored) {
-          throw new Error(
-            "Access token could not be persisted in localStorage."
-          );
-        }
-
-        /*
-         * Verify persistence immediately.
-         */
-        const storedToken =
-          localStorage.getItem(
-            TOKEN_KEY
-          );
-
-        if (!storedToken) {
-          throw new Error(
-            "Access token could not be persisted in localStorage."
-          );
-        }
 
         /*
          * Helpful development logging.
@@ -812,10 +760,7 @@ export function AuthProvider({
             storedToken,
 
           tokenType:
-            localStorage.getItem(
-              TOKEN_TYPE_KEY
-            ) ||
-            "Bearer",
+            readTokenType(),
         };
       },
       [
@@ -842,14 +787,8 @@ export function AuthProvider({
     setIsGuest(false);
     setHasStarted(true);
 
-    try {
-      localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify({ user: normalized, isGuest: false }),
-      );
-    } catch (error) {
-      console.warn("Could not persist the backend-verified account profile.", error);
-    }
+    persistAuthSnapshot({ user: normalized, isGuest: false })
+      .catch((error) => console.warn("Could not persist the backend-verified account profile.", error));
 
     return normalized;
   }, [normalizeUser]);
@@ -860,7 +799,7 @@ export function AuthProvider({
   ======================================================= */
 
   const guestMode =
-    useCallback(() => {
+    useCallback(async () => {
       const guestUser = {
         id: "guest",
 
@@ -919,25 +858,12 @@ export function AuthProvider({
        * Guests must never retain
        * an authenticated JWT.
        */
-      clearToken();
-
-      try {
-        localStorage.setItem(
-          STORAGE_KEY,
-          JSON.stringify({
-            user:
-              guestUser,
-
-            isGuest:
-              true,
-          })
-        );
-      } catch (error) {
-        console.error(
-          "Failed to persist guest session:",
-          error
-        );
-      }
+      await clearToken();
+      const stored = await persistAuthSnapshot({
+        user: guestUser,
+        isGuest: true,
+      });
+      if (!stored) console.warn("Guest identity could not be cached in secure session storage.");
     }, [
       clearToken,
     ]);
@@ -948,22 +874,15 @@ export function AuthProvider({
   ======================================================= */
 
   const logout =
-    useCallback(() => {
+    useCallback(async () => {
       setUser(null);
 
       setIsGuest(false);
 
       setHasStarted(false);
 
-      try {
-        localStorage.removeItem(
-          STORAGE_KEY
-        );
-      } catch {
-        // Ignore.
-      }
-
-      clearToken();
+      await clearAuthSnapshot();
+      await clearToken();
     }, [
       clearToken,
     ]);
@@ -1018,10 +937,7 @@ export function AuthProvider({
         }
 
         try {
-          const license =
-            localStorage.getItem("revela_license") ||
-            localStorage.getItem("revela_license_token") ||
-            "";
+          const license = readLicenseToken();
           if (license && !headers.has("X-Revela-License")) {
             headers.set("X-Revela-License", license);
           }
@@ -1109,7 +1025,7 @@ export function AuthProvider({
                   refreshData?.refreshToken ||
                   refreshToken;
 
-                persistToken(nextToken, nextTokenType, nextRefreshToken);
+                await persistToken(nextToken, nextTokenType, nextRefreshToken);
 
                 const retryHeaders = new Headers(options.headers || {});
                 if (
@@ -1126,10 +1042,7 @@ export function AuthProvider({
                 );
 
                 try {
-                  const license =
-                    localStorage.getItem("revela_license") ||
-                    localStorage.getItem("revela_license_token") ||
-                    "";
+                  const license = readLicenseToken();
                   if (license && !retryHeaders.has("X-Revela-License")) {
                     retryHeaders.set("X-Revela-License", license);
                   }
@@ -1195,12 +1108,8 @@ export function AuthProvider({
             credentialUsed,
           );
           if (primarySessionRejected && credentialIsStillCurrent) {
-            clearToken();
-            try {
-              localStorage.removeItem(STORAGE_KEY);
-            } catch {
-              // Ignore blocked storage.
-            }
+            await clearToken();
+            await clearAuthSnapshot();
             setUser(null);
             setIsGuest(false);
             setHasStarted(false);
@@ -1228,6 +1137,40 @@ export function AuthProvider({
       !isGuest &&
       getAccessToken()
     );
+
+  // The authenticated application shell owns the offline-sync lifecycle.
+  // It runs once after session hydration, immediately on reconnect, and on a
+  // bounded interval while the app remains open. Local writes never depend on
+  // this coordinator; it only drains already committed local outbox events.
+  useEffect(() => {
+    if (!isAuthenticated || isGuest || typeof authFetch !== "function") return undefined;
+    const scope = offlineScopeForUser(user);
+    if (!scope) return undefined;
+    let active = true;
+    let running = false;
+
+    const runSync = async () => {
+      if (!active || running || (typeof navigator !== "undefined" && navigator.onLine === false)) return;
+      running = true;
+      try {
+        await flushOfflineQueue({ scope, authFetch });
+        if (active) await syncWhenOnline({ scope, authFetch, maxBatches: 20 });
+      } catch (error) {
+        console.warn("[RevelaCode offline sync] Queue remains safely stored for retry.", error);
+      } finally {
+        running = false;
+      }
+    };
+
+    runSync();
+    window.addEventListener("online", runSync);
+    const interval = window.setInterval(runSync, 20000);
+    return () => {
+      active = false;
+      window.removeEventListener("online", runSync);
+      window.clearInterval(interval);
+    };
+  }, [isAuthenticated, isGuest, user?.id, user?.user_id, authFetch]);
 
 
   /* =======================================================

@@ -426,8 +426,14 @@ export function createElimuApiClient({
       }
 
       if (requestScope && verb !== "GET" && isBrowserOffline()) {
-        const queued = await queueOfflineMutation({ scope: requestScope, url, method: verb, body });
-        if (queued) throw createOfflineQueuedError();
+        const queued = await queueOfflineMutation({
+          scope: requestScope,
+          url,
+          method: verb,
+          body,
+          deliveryUncertain: true,
+        });
+        if (queued) throw createOfflineQueuedError({ needsReview: true });
       }
 
       if (typeof window !== "undefined") {

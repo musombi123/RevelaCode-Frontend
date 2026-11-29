@@ -11,6 +11,12 @@ import {
   retryFailedOfflineMutation,
   subscribeOfflineSync,
 } from "@/services/offlineHubSync.js";
+import {
+  getPendingOfflineCount,
+  getOfflineReconciliationEvents,
+  approveOfflineReconciliationEvent,
+  syncWhenOnline,
+} from "@/services/revelaOfflineDatabase.js";
 
 export default function OfflineSyncStatus({ embedded = false } = {}) {
   const { user, authFetch, isAuthenticated } = useAuth();
@@ -18,6 +24,7 @@ export default function OfflineSyncStatus({ embedded = false } = {}) {
   const [offline, setOffline] = useState(isBrowserOffline());
   const [queue, setQueue] = useState({ pending: 0, failed: 0, total: 0, latest: [] });
   const [recentActivity, setRecentActivity] = useState([]);
+  const [reconciliationEvents, setReconciliationEvents] = useState([]);
   const [syncing, setSyncing] = useState(false);
   const [expanded, setExpanded] = useState(() => Boolean(embedded));
 
@@ -26,6 +33,7 @@ export default function OfflineSyncStatus({ embedded = false } = {}) {
     if (!scope) {
       setQueue({ pending: 0, failed: 0, total: 0, latest: [] });
       setRecentActivity([]);
+      setReconciliationEvents([]);
       return;
     }
 
@@ -33,17 +41,26 @@ export default function OfflineSyncStatus({ embedded = false } = {}) {
       setSyncing(true);
       try {
         await flushOfflineQueue({ scope, authFetch });
+        await syncWhenOnline({ scope, authFetch });
       } catch (error) {
         console.warn("[Offline workspace] Background sync will retry.", error);
       } finally {
         setSyncing(false);
       }
     }
-    const [nextQueue, nextActivity] = await Promise.all([
+    const [nextQueue, nextActivity, domainPending, needsReconciliation] = await Promise.all([
       getOfflineQueueStatus(scope),
       getRecentOfflineActivity(scope, 6),
+      getPendingOfflineCount(scope),
+      getOfflineReconciliationEvents(scope, 20),
     ]);
-    setQueue(nextQueue);
+    setQueue({
+      ...nextQueue,
+      pending: Number(nextQueue.pending || 0) + Number(domainPending || 0),
+      total: Number(nextQueue.total || 0) + Number(domainPending || 0) + needsReconciliation.length,
+      reconciliationRequired: needsReconciliation.length,
+    });
+    setReconciliationEvents(needsReconciliation);
     setRecentActivity(nextActivity);
     setOffline(isBrowserOffline());
   }, [scope, authFetch]);
@@ -58,12 +75,20 @@ export default function OfflineSyncStatus({ embedded = false } = {}) {
     if (ok) await refresh();
   }, [scope, refresh]);
 
+  const approveReconciliation = useCallback(async (eventId) => {
+    const approved = await approveOfflineReconciliationEvent(scope, eventId);
+    if (approved) await refresh();
+  }, [scope, refresh]);
+
   useEffect(() => {
     refresh();
     const unsubscribe = subscribeOfflineSync(refresh);
+    const onOnline = () => refresh();
+    window.addEventListener("online", onOnline);
     const ticker = window.setInterval(refresh, 20000);
     return () => {
       unsubscribe();
+      window.removeEventListener("online", onOnline);
       window.clearInterval(ticker);
     };
   }, [refresh]);
@@ -74,14 +99,18 @@ export default function OfflineSyncStatus({ embedded = false } = {}) {
     ? "Offline mode"
     : syncing
       ? "Syncing saved changes"
-      : queue.failed
+      : queue.reconciliationRequired
+        ? "Verify interrupted changes"
+        : queue.failed
         ? "Some changes need attention"
         : queue.pending
           ? "Changes waiting to sync"
           : "Workspace saved on this device";
   const description = offline
     ? "Your saved local changes remain on this device. Sync resumes when the connection returns."
-    : queue.failed
+    : queue.reconciliationRequired
+      ? queue.reconciliationRequired + " change(s) need a server-side check before retry. This prevents duplicate fees or sales."
+      : queue.failed
       ? queue.failed + " change(s) were rejected by the server. Review the affected form when online."
       : syncing
         ? "Sending queued changes to RevelaCode securely."
@@ -106,7 +135,7 @@ export default function OfflineSyncStatus({ embedded = false } = {}) {
       >
         {offline ? <CloudOff size={15} className="shrink-0 text-amber-600 dark:text-amber-300" /> : queue.failed ? <AlertTriangle size={15} className="shrink-0 text-amber-600 dark:text-amber-300" /> : syncing ? <RefreshCw size={15} className="shrink-0 animate-spin text-blue-600 dark:text-blue-300" /> : queue.pending ? <RefreshCw size={15} className="shrink-0 text-blue-600 dark:text-blue-300" /> : <CheckCircle2 size={15} className="shrink-0 text-emerald-600" />}
         <span className="max-w-[245px] truncate">{offline ? "Offline" : syncing ? "Syncing" : queue.failed ? queue.failed + " need attention" : queue.pending ? queue.pending + " waiting to sync" : "Workspace saved"}</span>
-        {(queue.pending || queue.failed) ? <span className="rounded-full bg-slate-100 px-2 py-0.5 tabular-nums dark:bg-slate-800">{queue.pending + queue.failed}</span> : null}
+        {(queue.pending || queue.failed || queue.reconciliationRequired) ? <span className="rounded-full bg-slate-100 px-2 py-0.5 tabular-nums dark:bg-slate-800">{queue.pending + queue.failed + queue.reconciliationRequired}</span> : null}
       </button>
 
       {expanded && (
@@ -137,6 +166,30 @@ export default function OfflineSyncStatus({ embedded = false } = {}) {
               <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400">Your recent hub visits and queued edits will appear here.</p>
             )}
           </div>
+          {reconciliationEvents.length > 0 && (
+            <div className="mt-3 space-y-2">
+              <p className="font-extrabold text-amber-800 dark:text-amber-200">Interrupted requests — verify before retry</p>
+              {reconciliationEvents.map((item) => (
+                <div key={item.event_id} className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-amber-950 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-100">
+                  <p className="font-bold">{String(item.module || "").toUpperCase()} · {item.entity}</p>
+                  <p className="mt-1 text-[11px] leading-5">{item.last_error || "The server response was lost; the original request may already have completed."}</p>
+                  <p className="mt-1 text-[10px] opacity-70">Event {item.event_id}</p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (window.confirm("Have you checked the relevant school, stock, sales or farm record and confirmed this operation was NOT already saved on the server? Approving will allow RevelaCode to send it again.")) {
+                        approveReconciliation(item.event_id);
+                      }
+                    }}
+                    disabled={offline || syncing}
+                    className="mt-2 min-h-9 rounded-lg border border-amber-800/30 px-3 font-bold disabled:opacity-50"
+                  >
+                    Verify not saved — approve retry
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
           {queue.failed > 0 && (
             <div className="mt-3 space-y-2">
               {queue.latest.filter((item) => item.status === "failed" || item.status === "blocked").slice(0, 3).map((item) => (
