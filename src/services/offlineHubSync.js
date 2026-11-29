@@ -43,7 +43,7 @@ function openDatabase() {
       resolve(db || null);
     };
 
-    // A blocked or stalled WebView IndexedDB open falls back to localStorage.
+    // A blocked or stalled IndexedDB open fails closed; real records are never written to localStorage.
     timeoutId = setTimeout(() => finish(null), 1800);
     let request;
     try {
@@ -70,32 +70,38 @@ function openDatabase() {
   });
 }
 
-function localFallbackKey(store, key) {
-  return "revelacode_offline_v1:" + store + ":" + key;
+async function nativeStoreCall(method, payload = {}) {
+  if (typeof window === "undefined") return null;
+  const plugin = window.Capacitor?.Plugins?.RevelaLocalDatabase;
+  if (plugin && typeof plugin[method] === "function") {
+    return plugin[method](payload);
+  }
+  const invoke = window.__TAURI__?.core?.invoke;
+  if (typeof invoke === "function") {
+    const commands = {
+      kvGet: "offline_kv_get",
+      kvPut: "offline_kv_put",
+      kvDelete: "offline_kv_delete",
+      kvList: "offline_kv_list",
+    };
+    const command = commands[method];
+    if (command) return invoke(command, payload);
+  }
+  return null;
 }
 
 async function storeGet(storeName, key) {
   try {
+    const native = await nativeStoreCall("kvGet", { storeName, key });
+    if (native !== null) return native && Object.prototype.hasOwnProperty.call(native, "value") ? native.value : native;
     const db = await openDatabase();
-    if (!db) {
-      const raw = localStorage.getItem(localFallbackKey(storeName, key));
-      return raw ? JSON.parse(raw) : null;
-    }
+    if (!db) return null;
     return await new Promise((resolve, reject) => {
       const request = db.transaction(storeName, "readonly").objectStore(storeName).get(key);
       request.onsuccess = () => {
         const value = request.result || null;
         db.close();
-        if (value) {
-          resolve(value);
-          return;
-        }
-        try {
-          const raw = localStorage.getItem(localFallbackKey(storeName, key));
-          resolve(raw ? JSON.parse(raw) : null);
-        } catch {
-          resolve(null);
-        }
+        resolve(value);
       };
       request.onerror = () => {
         db.close();
@@ -103,23 +109,19 @@ async function storeGet(storeName, key) {
       };
     });
   } catch (error) {
-    try {
-      const raw = localStorage.getItem(localFallbackKey(storeName, key));
-      return raw ? JSON.parse(raw) : null;
-    } catch {
-      console.warn("[Offline workspace] IndexedDB and fallback read failed:", error);
-      return null;
-    }
+    console.warn("[Offline workspace] Durable local read failed:", error);
+    return null;
   }
 }
 
 async function storePut(storeName, item) {
+  const key = item?.key || item?.id;
+  if (!key) return false;
   try {
+    const native = await nativeStoreCall("kvPut", { storeName, key, value: item });
+    if (native !== null) return native?.saved !== false && native !== false;
     const db = await openDatabase();
-    if (!db) {
-      localStorage.setItem(localFallbackKey(storeName, item.key || item.id), JSON.stringify(item));
-      return true;
-    }
+    if (!db) return false;
     await new Promise((resolve, reject) => {
       const transaction = db.transaction(storeName, "readwrite");
       transaction.objectStore(storeName).put(item);
@@ -128,74 +130,44 @@ async function storePut(storeName, item) {
       transaction.onabort = () => reject(transaction.error || new Error("Offline storage transaction aborted."));
     });
     db.close();
-    try { localStorage.removeItem(localFallbackKey(storeName, item.key || item.id)); } catch { /* IndexedDB is the durable primary store. */ }
     return true;
   } catch (error) {
-    try {
-      localStorage.setItem(localFallbackKey(storeName, item.key || item.id), JSON.stringify(item));
-      return true;
-    } catch {
-      console.warn("[Offline workspace] IndexedDB and fallback write failed:", error);
-      return false;
-    }
+    console.warn("[Offline workspace] Durable local write failed:", error);
+    return false;
   }
 }
 
 async function storeDelete(storeName, key) {
   try {
+    const native = await nativeStoreCall("kvDelete", { storeName, key });
+    if (native !== null) return;
     const db = await openDatabase();
-    if (!db) {
-      localStorage.removeItem(localFallbackKey(storeName, key));
-      return;
-    }
+    if (!db) return;
     await new Promise((resolve, reject) => {
       const transaction = db.transaction(storeName, "readwrite");
       transaction.objectStore(storeName).delete(key);
       transaction.oncomplete = resolve;
       transaction.onerror = () => reject(transaction.error);
+      transaction.onabort = () => reject(transaction.error || new Error("Offline storage transaction aborted."));
     });
     db.close();
-    try { localStorage.removeItem(localFallbackKey(storeName, key)); } catch { /* Fall back is optional when storage is restricted. */ }
   } catch (error) {
-    try {
-      localStorage.removeItem(localFallbackKey(storeName, key));
-    } catch {
-      console.warn("[Offline workspace] IndexedDB and fallback delete failed:", error);
-    }
+    console.warn("[Offline workspace] Durable local delete failed:", error);
   }
 }
 
 async function storeAll(storeName) {
   try {
+    const native = await nativeStoreCall("kvList", { storeName });
+    if (native !== null) return Array.isArray(native?.items) ? native.items : Array.isArray(native) ? native : [];
     const db = await openDatabase();
-    if (!db) {
-      const prefix = "revelacode_offline_v1:" + storeName + ":";
-      const values = [];
-      for (let index = 0; index < localStorage.length; index += 1) {
-        const key = localStorage.key(index);
-        if (!key || !key.startsWith(prefix)) continue;
-        try { values.push(JSON.parse(localStorage.getItem(key))); } catch { /* Ignore corrupted local entries. */ }
-      }
-      return values;
-    }
+    if (!db) return [];
     return await new Promise((resolve, reject) => {
       const request = db.transaction(storeName, "readonly").objectStore(storeName).getAll();
       request.onsuccess = () => {
-        const indexed = Array.isArray(request.result) ? request.result : [];
+        const values = Array.isArray(request.result) ? request.result : [];
         db.close();
-        const prefix = "revelacode_offline_v1:" + storeName + ":";
-        const localRows = [];
-        try {
-          for (let index = 0; index < localStorage.length; index += 1) {
-            const key = localStorage.key(index);
-            if (!key || !key.startsWith(prefix)) continue;
-            try { localRows.push(JSON.parse(localStorage.getItem(key))); } catch { /* Ignore corrupted local entries. */ }
-          }
-        } catch { /* IndexedDB rows remain available if localStorage is blocked. */ }
-        const merged = new Map();
-        localRows.forEach((item) => merged.set(item?.key || item?.id, item));
-        indexed.forEach((item) => merged.set(item?.key || item?.id, item));
-        resolve(Array.from(merged.values()).filter(Boolean));
+        resolve(values);
       };
       request.onerror = () => {
         db.close();
@@ -203,19 +175,8 @@ async function storeAll(storeName) {
       };
     });
   } catch (error) {
-    try {
-      const prefix = "revelacode_offline_v1:" + storeName + ":";
-      const values = [];
-      for (let index = 0; index < localStorage.length; index += 1) {
-        const key = localStorage.key(index);
-        if (!key || !key.startsWith(prefix)) continue;
-        try { values.push(JSON.parse(localStorage.getItem(key))); } catch { /* Ignore corrupted entries. */ }
-      }
-      return values;
-    } catch {
-      console.warn("[Offline workspace] IndexedDB and fallback list failed:", error);
-      return [];
-    }
+    console.warn("[Offline workspace] Durable local list failed:", error);
+    return [];
   }
 }
 
