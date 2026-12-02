@@ -77,6 +77,8 @@ test("Home dashboard follows the compact mobile reference and exposes Humanizer 
   assert.ok(humanizer.includes('label: "Humanizer"'));
   assert.ok(!humanizer.includes("hidden: true"));
   assert.ok(shell.includes('keys: ["home", "ai", "humanizer"]'));
+  assert.ok(shell.includes('["faith", "scripture", "bible"].includes(handoffContextType)'));
+  assert.ok(shell.includes('if (opensFaithWorkspace) {'));
 
   assert.ok(styles.includes("REVELACODE HOME — MOBILE REFERENCE LAYOUT"));
   assert.ok(styles.includes('.rc-home-hubs {\n    display: flex;'));
