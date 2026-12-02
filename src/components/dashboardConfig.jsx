@@ -1690,6 +1690,10 @@ function HomeDashboard({
       </section>
 
       <section className="rc-home-hubs" aria-label={t("Your connected hubs")} data-demo="home-hubs">
+        <div className="rc-home-mobile-hub-heading">
+          <span>{t("YOUR HUBS")}</span>
+          <span>{ecosystemLoading || notificationsLoading ? t("Syncing") : t("All connected")}</span>
+        </div>
         {displayHubs.map((hub) => {
           const Icon = hub.icon;
           const uses = Number(hubUsage[hub.key]?.count) || 0;
