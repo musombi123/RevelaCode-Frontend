@@ -514,10 +514,17 @@
    navigation is accounted for with safe-area-aware trailing space. */
 @media (max-width: 640px) {
   html[data-revelacode-native-app="true"] #revelacode-dashboard-content.faith-dashboard-host {
-    height: auto !important;
+    /* This is the single vertical scroll owner for the native Faith hub.
+       Keep the Faith shell and its pages content-height to avoid nested scrollers. */
+    height: 100% !important;
     min-height: 0 !important;
-    overflow: visible !important;
-    padding: 0 !important;
+    max-height: 100% !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+    overscroll-behavior-y: contain;
+    padding: 0 0 calc(6.5rem + env(safe-area-inset-bottom)) !important;
   }
 
   html[data-revelacode-native-app="true"] .faith-home-shell {
