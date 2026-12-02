@@ -1428,6 +1428,7 @@ const BIASHARA_SECTION_KEYS = new Set(
 
           {showShellHeader && (
           <header
+            data-dashboard={activeView}
             className="
               sticky
               top-0
@@ -1523,7 +1524,7 @@ const BIASHARA_SECTION_KEYS = new Set(
 
                 {/* Dashboard Title */}
 
-                <div className="min-w-0">
+                <div className="rc-home-shell-title min-w-0">
                   <h2
                     className="
                       truncate
@@ -1535,8 +1536,7 @@ const BIASHARA_SECTION_KEYS = new Set(
                       lg:text-lg
                     "
                   >
-                    {activeDashboard?.title ||
-                      "RevelaCode"}
+                    {activeView === "home" ? "REVELACODE" : activeDashboard?.title || "RevelaCode"}
                   </h2>
                 </div>
               </div>
