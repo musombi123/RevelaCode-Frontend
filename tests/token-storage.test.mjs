@@ -89,6 +89,9 @@ test("native trusted-device credential is persisted independently from the login
     await clearTrustedDeviceToken();
     assert.equal(await persistTrustedDeviceToken("opaque-device-secret"), true);
     assert.equal(readTrustedDeviceToken(), "opaque-device-secret");
+    const reloadedStorage = await import("../src/auth/tokenStorage.mjs?trusted-device-reload");
+    await reloadedStorage.hydrateStoredTokens();
+    assert.equal(reloadedStorage.readTrustedDeviceToken(), "opaque-device-secret");
     await clearTrustedDeviceToken();
     assert.equal(readTrustedDeviceToken(), "");
   } finally {
