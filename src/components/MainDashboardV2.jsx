@@ -315,8 +315,12 @@ export default function MainDashboardV2({ initialDashboardKey = null } = {}) {
     const handoff = location.state?.faithAIHandoff;
     if (!handoff || location.state?.openFaithAI !== true) return;
     setFaithAIHandoff(handoff);
-    setActiveView("faith");
-    aiReturnViewRef.current = "faith";
+    const handoffContextType = String(handoff?.contextType || "faith").toLowerCase();
+    const opensFaithWorkspace = ["faith", "scripture", "bible"].includes(handoffContextType);
+    if (opensFaithWorkspace) {
+      setActiveView("faith");
+      aiReturnViewRef.current = "faith";
+    }
     recordAIWorkspaceUse();
     setAIFullscreenOpen(true);
     try { sessionStorage.setItem("revelacode_faith_ai_handoff", JSON.stringify(handoff)); } catch { /* The React state still carries the draft. */ }
