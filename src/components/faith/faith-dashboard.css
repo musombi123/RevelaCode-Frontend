@@ -524,7 +524,7 @@
     -webkit-overflow-scrolling: touch;
     touch-action: pan-y;
     overscroll-behavior-y: contain;
-    padding: 0 0 calc(6.5rem + env(safe-area-inset-bottom)) !important;
+    padding: 0 !important;
   }
 
   html[data-revelacode-native-app="true"] .faith-home-shell {
