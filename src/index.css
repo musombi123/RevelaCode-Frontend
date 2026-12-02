@@ -3014,7 +3014,9 @@ html[data-theme="light"] #revelacode-dashboard-content.rc-home-dashboard-content
  .rc-home-ask-submit{width:58px!important;height:58px!important;border-radius:20px!important;background:#7257ed!important}
  .rc-home-ai-card::after{content:"Plan my week     ·     Daily lesson     ·     Write";grid-column:1/-1;grid-row:2;display:block;padding-top:2px;color:#aab5ca;font-size:12px;font-weight:650;word-spacing:4px}
  .rc-home-hubs{order:3;display:flex!important;flex-direction:column!important;gap:0!important;min-height:0!important;padding:0!important;overflow:hidden!important;border:1px solid rgba(148,163,184,.14)!important;border-radius:30px!important;background:#0b1324!important}
- .rc-home-hubs::before{content:"YOUR HUBS                                      All connected";display:block;padding:22px 18px 16px;color:#8795ad;font-size:12px;font-weight:800;letter-spacing:.13em;white-space:pre}
+ .rc-home-hubs::before{display:none!important}
+ .rc-home-mobile-hub-heading{display:flex!important;align-items:center;justify-content:space-between;gap:10px;padding:22px 18px 16px;color:#8795ad;font-size:12px;font-weight:800;letter-spacing:.13em}
+ .rc-home-mobile-hub-heading>span:last-child{color:#4eb99b;letter-spacing:0;font-size:11px;font-weight:700}
  .rc-home-hub{display:grid!important;grid-template-columns:78px minmax(0,1fr) auto!important;grid-template-rows:auto!important;align-items:center!important;gap:0 14px!important;min-height:0!important;padding:18px!important;border:0!important;border-top:1px solid rgba(148,163,184,.1)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#f1f5f9!important;text-align:left!important}
  .rc-home-hub:hover{transform:none!important;background:rgba(148,163,184,.045)!important}
  .rc-home-hub-head{display:contents!important}
