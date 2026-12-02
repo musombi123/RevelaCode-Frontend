@@ -968,10 +968,10 @@ export function ComingSoonDashboard({
 ====================================================== */
 
 export const HOME_HUBS = Object.freeze([
-  { key: "faith", title: "Faith & Scripture", shortTitle: "Faith", description: "Bible study, prophecy and SDA lessons", icon: BookOpen, surface: "bg-violet-50 dark:bg-violet-950/25", iconTone: "text-violet-700 dark:text-violet-300", borderTone: "border-violet-100 dark:border-violet-900/50", iconBg: "bg-violet-100 dark:bg-violet-900/50" },
+  { key: "faith", title: "Faith and Scripture", shortTitle: "Faith", description: "Bible study and SDA lessons", icon: BookOpen, surface: "bg-violet-50 dark:bg-violet-950/25", iconTone: "text-violet-700 dark:text-violet-300", borderTone: "border-violet-100 dark:border-violet-900/50", iconBg: "bg-violet-100 dark:bg-violet-900/50" },
   { key: "education", title: "Elimu", shortTitle: "Elimu", description: "Schools, classes and learning", icon: GraduationCap, surface: "bg-emerald-50 dark:bg-emerald-950/25", iconTone: "text-emerald-700 dark:text-emerald-300", borderTone: "border-emerald-100 dark:border-emerald-900/50", iconBg: "bg-emerald-100 dark:bg-emerald-900/50" },
-  { key: "shamba", title: "Shamba", shortTitle: "Shamba", description: "Farms, crops and market insights", icon: Leaf, surface: "bg-amber-50 dark:bg-amber-950/25", iconTone: "text-amber-700 dark:text-amber-300", borderTone: "border-amber-100 dark:border-amber-900/50", iconBg: "bg-amber-100 dark:bg-amber-900/50" },
-  { key: "biashara", title: "Biashara", shortTitle: "Biashara", description: "Products, sales and business growth", icon: ShoppingCart, surface: "bg-blue-50 dark:bg-blue-950/25", iconTone: "text-blue-700 dark:text-blue-300", borderTone: "border-blue-100 dark:border-blue-900/50", iconBg: "bg-blue-100 dark:bg-blue-900/50" },
+  { key: "shamba", title: "Shamba", shortTitle: "Shamba", description: "Farms, crops and markets", icon: Leaf, surface: "bg-amber-50 dark:bg-amber-950/25", iconTone: "text-amber-700 dark:text-amber-300", borderTone: "border-amber-100 dark:border-amber-900/50", iconBg: "bg-amber-100 dark:bg-amber-900/50" },
+  { key: "biashara", title: "Biashara", shortTitle: "Biashara", description: "Products, sales and growth", icon: ShoppingCart, surface: "bg-blue-50 dark:bg-blue-950/25", iconTone: "text-blue-700 dark:text-blue-300", borderTone: "border-blue-100 dark:border-blue-900/50", iconBg: "bg-blue-100 dark:bg-blue-900/50" },
   { key: "community", title: "Community", shortTitle: "Community", description: "People, groups and opportunities", icon: Users, surface: "bg-cyan-50 dark:bg-cyan-950/25", iconTone: "text-cyan-700 dark:text-cyan-300", borderTone: "border-cyan-100 dark:border-cyan-900/50", iconBg: "bg-cyan-100 dark:bg-cyan-900/50" },
 ]);
 
@@ -1608,7 +1608,7 @@ function HomeDashboard({
   ==================================================== */
 
   const hour = new Date().getHours();
-  const greetingKey = hour < 12 ? "Good morning," : hour < 18 ? "Good afternoon," : "Good evening,";
+  const greetingKey = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
   const primaryStatKeys = ["wallet", "biashara-orders", "shamba-farms", "community-activity"];
   const primaryOverview = overview.filter((item) => primaryStatKeys.includes(item.key));
   const resumeTarget = activities.find((activity) => activity.route)?.route || sortedHubs[0]?.key || "faith";
@@ -1685,8 +1685,17 @@ function HomeDashboard({
           <span>{t("Explore ideas, solve problems and create with intelligence.")}</span>
         </div>
         <button type="button" className="rc-home-ask-bar" onClick={() => onOpenAI?.()} aria-label={t("Ask RevelaAI anything")}>
-          <span>{t("Ask anything…")}</span><span className="rc-home-ask-submit"><ArrowRight size={17} /></span>
+          <span>{t("Ask RevelaAI anything")}</span><span className="rc-home-ask-submit"><ArrowRight size={17} /></span>
         </button>
+        <div className="rc-home-ai-suggestions" aria-label={t("Quick prompts")}>
+          {[
+            [t("Plan my week"), "Help me plan my week"],
+            [t("Daily lesson"), "Prepare a daily learning lesson"],
+            [t("Write"), "Help me write and improve a document"],
+          ].map(([label, prompt]) => (
+            <button key={label} type="button" onClick={() => onOpenAI?.({ question: prompt, contextType: "home" })}>{label}</button>
+          ))}
+        </div>
       </section>
 
       <section className="rc-home-hubs" aria-label={t("Your connected hubs")} data-demo="home-hubs">

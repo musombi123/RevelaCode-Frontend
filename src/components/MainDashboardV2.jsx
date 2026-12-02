@@ -883,7 +883,8 @@ export default function MainDashboardV2({ initialDashboardKey = null } = {}) {
       });
 
   const navigationGroupSpecs = [
-    { key: "start", label: "Start", keys: ["home", "ai", "humanizer"] },
+    { key: "start", label: "Start", keys: ["home", "ai"] },
+    { key: "writing", label: "Writing tools", keys: ["humanizer"] },
     { key: "learn", label: "Learn & Security", keys: ["faith", "education", "security-academy"] },
     { key: "grow", label: "Work & Grow", keys: ["biashara", "shamba"] },
     { key: "community", label: "Community & Services", keys: ["community", "payments"] },
@@ -1790,7 +1791,7 @@ const BIASHARA_SECTION_KEYS = new Set(
                   <button type="button" onClick={() => setMobileCategoryOpen((current) => current === "grow" ? null : "grow")} aria-expanded={mobileCategoryOpen === "grow"} aria-label="Open Work and Grow hubs" className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-[10px] font-bold transition active:scale-95 ${
                     ["biashara", "shamba"].includes(activeView) || mobileCategoryOpen === "grow" ? "bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300" : "text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-900"
                   }`}>
-                    <Leaf size={18} /><span>Work & Grow</span>
+                    <Leaf size={18} /><span>Work</span>
                   </button>
                   <button type="button" onClick={() => handleNavigate("community")} aria-current={activeView === "community" ? "page" : undefined} className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-[10px] font-bold transition active:scale-95 ${
                     activeView === "community" ? "bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300" : "text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-900"

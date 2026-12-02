@@ -57,3 +57,27 @@ test("Composer tool selection is local and executes only with the submitted chat
   assert.ok(tools.includes("/api/productivity/research"));
   assert.ok(!dashboard.includes("<ProductivityToolsPanel"));
 });
+
+
+test("Mobile Home follows the compact dark reference and exposes Humanizer in the main sidebar", () => {
+  const dashboard = read("../src/components/dashboardConfig.jsx");
+  const shell = read("../src/components/MainDashboardV2.jsx");
+  const styles = read("../src/index.css");
+
+  assert.ok(dashboard.includes('t("Ask RevelaAI anything")'));
+  assert.ok(dashboard.includes('t("Plan my week")'));
+  assert.ok(dashboard.includes('t("Daily lesson")'));
+  assert.ok(dashboard.includes('t("Write")'));
+  assert.ok(dashboard.includes('onOpenAI?.({ question: prompt, contextType: "home" })'));
+  assert.ok(shell.includes('{ key: "writing", label: "Writing tools", keys: ["humanizer"] }'));
+  assert.ok(shell.includes('<span>Work</span>'));
+  assert.ok(styles.includes(".rc-home-ai-suggestions"));
+  assert.ok(styles.includes(".rc-home-mobile-hub-heading"));
+  assert.ok(styles.includes("#root:has(#revelacode-dashboard-content.rc-home-dashboard-content) nav"));
+  assert.ok(styles.includes(".rc-home-humanizer { display: none !important; }"));
+});
+
+test("Home quick prompts enter RevelaAI as ordinary drafts, not Faith handoffs", () => {
+  const assistant = read("../src/components/AIAssistantDashboard.jsx");
+  assert.ok(assistant.includes('handoff?.contextType === "home"'));
+});
