@@ -3005,6 +3005,7 @@ html[data-theme="light"] #revelacode-dashboard-content.rc-home-dashboard-content
  .rc-home-one-screen{display:flex!important;flex-direction:column!important;gap:18px!important;min-height:100%!important;padding:18px 16px 24px!important;overflow:visible!important;background:#070b17!important;color:#f8fafc!important}
  .rc-home-hero{order:1;display:block!important;min-height:0!important;padding:4px 2px 0!important;border:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important}
  .rc-home-hero::after,.rc-home-hero-mark,.rc-home-eyebrow,.rc-home-hero-copy>p,.rc-home-hero-actions,.rc-home-ai-top,.rc-home-ai-copy,.rc-home-hub-group,.rc-home-hub-footer,.rc-home-overview .rc-home-section-heading>div{display:none!important}
+ .rc-home-greeting{display:none!important}
  .rc-home-hero h1{margin:0!important;font-size:clamp(27px,7vw,36px)!important;line-height:1.18!important;letter-spacing:-.035em!important;font-weight:800!important;color:#f8fafc!important}
  .rc-home-hero h1::before{content:"Good afternoon";display:block;margin-bottom:8px;color:#8d99b0;font-size:14px;line-height:1.3;font-weight:600;letter-spacing:0}
  .rc-home-hero h1 span{color:#f8fafc!important;background:none!important;-webkit-text-fill-color:currentColor!important}
