@@ -57,3 +57,28 @@ test("Composer tool selection is local and executes only with the submitted chat
   assert.ok(tools.includes("/api/productivity/research"));
   assert.ok(!dashboard.includes("<ProductivityToolsPanel"));
 });
+
+
+test("Home dashboard follows the compact mobile reference and exposes Humanizer in navigation", () => {
+  const home = read("../src/components/dashboardConfig.jsx");
+  const shell = read("../src/components/MainDashboardV2.jsx");
+  const styles = read("../src/index.css");
+
+  assert.ok(home.includes('const displayHubs = ["faith", "education", "biashara", "shamba", "community"]'));
+  assert.ok(home.includes('className="rc-home-greeting"'));
+  assert.ok(home.includes('className="rc-home-ai-shortcuts"'));
+  assert.ok(home.includes('className="rc-home-hub-section"'));
+  assert.ok(home.includes('wallet: "Wallet"'));
+  assert.ok(home.includes('"biashara-orders": "Orders"'));
+  assert.ok(home.includes('"shamba-farms": "Farms"'));
+  assert.ok(home.includes('"community-activity": "Activity"'));
+
+  const humanizer = home.slice(home.indexOf('key: "humanizer"'), home.indexOf('key: "humanizer"') + 300);
+  assert.ok(humanizer.includes('label: "Humanizer"'));
+  assert.ok(!humanizer.includes("hidden: true"));
+  assert.ok(shell.includes('keys: ["home", "ai", "humanizer"]'));
+
+  assert.ok(styles.includes("REVELACODE HOME — MOBILE REFERENCE LAYOUT"));
+  assert.ok(styles.includes('.rc-home-hubs {\n    display: flex;'));
+  assert.ok(styles.includes('.rc-home-hub {\n    display: flex;\n    flex-direction: row;'));
+});
