@@ -8,7 +8,7 @@ const baseUrl = import.meta.env.VITE_REVELACODE_URL
 
 export default function MfaSettings() {
   const { user, authFetch, login } = useAuth();
-  const [mfaStatus, setMfaStatus] = useState({ enabled: false, recovery_codes_remaining: 0 });
+  const [mfaStatus, setMfaStatus] = useState({ enabled: false, email_available: false, recovery_codes_remaining: 0 });
   const [mfaSetup, setMfaSetup] = useState(null);
   const [mfaPassword, setMfaPassword] = useState("");
   const [mfaCode, setMfaCode] = useState("");
@@ -50,6 +50,7 @@ export default function MfaSettings() {
         if (!cancelled) {
           setMfaStatus({
             enabled: Boolean(status.enabled),
+            email_available: Boolean(status.email_available),
             recovery_codes_remaining: Number(status.recovery_codes_remaining || 0),
           });
           setTrustedDevices(devices);
