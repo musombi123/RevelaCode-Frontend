@@ -3302,23 +3302,23 @@ html[data-theme="light"] #revelacode-dashboard-content.rc-home-dashboard-content
 
 /* The mobile workspace bar follows the dark Home reference. */
 @media (max-width: 640px) {
-  nav[aria-label="Main workspace navigation"] {
+  #root:has(#revelacode-dashboard-content.rc-home-dashboard-content) nav[aria-label="Main workspace navigation"] {
     border-color: #1b263b !important;
     background: rgba(7, 11, 22, .97) !important;
     box-shadow: none !important;
     padding-top: 8px !important;
   }
-  nav[aria-label="Main workspace navigation"] button {
+  #root:has(#revelacode-dashboard-content.rc-home-dashboard-content) nav[aria-label="Main workspace navigation"] button {
     min-height: 48px;
     border-radius: 12px !important;
     color: #77839a !important;
     background: transparent !important;
     font-size: 11px !important;
   }
-  nav[aria-label="Main workspace navigation"] button[aria-current="page"] {
+  #root:has(#revelacode-dashboard-content.rc-home-dashboard-content) nav[aria-label="Main workspace navigation"] button[aria-current="page"] {
     color: #a99aff !important;
   }
-  nav[aria-label="Main workspace navigation"] button[aria-current="page"] svg {
+  #root:has(#revelacode-dashboard-content.rc-home-dashboard-content) nav[aria-label="Main workspace navigation"] button[aria-current="page"] svg {
     color: #a99aff !important;
   }
 }
