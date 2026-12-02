@@ -8,7 +8,7 @@ const baseUrl = import.meta.env.VITE_REVELACODE_URL
 
 export default function MfaSettings() {
   const { user, authFetch, login } = useAuth();
-  const [mfaStatus, setMfaStatus] = useState({ enabled: false, email_available: false, recovery_codes_remaining: 0 });
+  const [mfaStatus, setMfaStatus] = useState({ enabled: false, email_available: false, trusted_device_days: 365, recovery_codes_remaining: 0 });
   const [mfaSetup, setMfaSetup] = useState(null);
   const [mfaPassword, setMfaPassword] = useState("");
   const [mfaCode, setMfaCode] = useState("");
@@ -51,6 +51,7 @@ export default function MfaSettings() {
           setMfaStatus({
             enabled: Boolean(status.enabled),
             email_available: Boolean(status.email_available),
+            trusted_device_days: Number(status.trust_days || devicePayload.trust_days || 365),
             recovery_codes_remaining: Number(status.recovery_codes_remaining || 0),
           });
           setTrustedDevices(devices);
@@ -205,7 +206,7 @@ export default function MfaSettings() {
           <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-gray-600 dark:text-gray-400">
             <span className="rounded-lg bg-white px-2.5 py-1.5 ring-1 ring-slate-200 dark:bg-black/20 dark:ring-white/10">Authenticator app</span>
             <span className="rounded-lg bg-white px-2.5 py-1.5 ring-1 ring-slate-200 dark:bg-black/20 dark:ring-white/10">Email verification</span>
-            <span className="rounded-lg bg-white px-2.5 py-1.5 ring-1 ring-slate-200 dark:bg-black/20 dark:ring-white/10">Trusted device · 30 days</span>
+            <span className="rounded-lg bg-white px-2.5 py-1.5 ring-1 ring-slate-200 dark:bg-black/20 dark:ring-white/10">Trusted device · {mfaStatus.trusted_device_days || 365} days</span>
             <span className="rounded-lg bg-white px-2.5 py-1.5 ring-1 ring-slate-200 dark:bg-black/20 dark:ring-white/10">30-second codes</span>
             <span className="rounded-lg bg-white px-2.5 py-1.5 ring-1 ring-slate-200 dark:bg-black/20 dark:ring-white/10">Single-use recovery codes</span>
           </div>
