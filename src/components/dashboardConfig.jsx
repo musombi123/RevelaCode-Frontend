@@ -1693,7 +1693,7 @@ function HomeDashboard({
             [t("Daily lesson"), "Prepare a daily learning lesson"],
             [t("Write"), "Help me write and improve a document"],
           ].map(([label, prompt]) => (
-            <button key={label} type="button" onClick={() => onOpenAI?.()}>{label}</button>
+            <button key={label} type="button" onClick={() => onOpenAI?.({ question: prompt, contextType: "home" })}>{label}</button>
           ))}
         </div>
       </section>
