@@ -1658,7 +1658,7 @@ function HomeDashboard({
     <div className="rc-home-one-screen" role="region" aria-label={t("RevelaCode home")}>
       <section className="rc-home-hero" data-demo="home-welcome">
         <div className="rc-home-hero-copy">
-          <span className="rc-home-greeting">{t(greetingKey).replace(/,\\s*$/, "")}</span>
+          <span className="rc-home-greeting">{t(greetingKey).replace(/,\s*$/, "")}</span>
           <h1>{displayName}</h1>
         </div>
       </section>
