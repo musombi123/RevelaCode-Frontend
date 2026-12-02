@@ -1639,7 +1639,7 @@ function HomeDashboard({
       <section className="rc-home-hero rc-home-glass" data-demo="home-welcome">
         <div className="rc-home-hero-copy">
           <span className="rc-home-eyebrow"><span className="rc-home-live-dot" />{t("Your connected ecosystem")}</span>
-          <h1>{t(greetingKey)} <span>{displayName}</span></h1>
+          <h1><span className="rc-home-greeting">{t(greetingKey)} </span><span>{displayName}</span></h1>
           <p>{t("Learn, build, grow and connect across one intelligent ecosystem.")}</p>
           <div className="rc-home-hero-actions">
             <DemoLauncher startAt="home" />
