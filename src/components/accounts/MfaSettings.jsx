@@ -51,7 +51,7 @@ export default function MfaSettings() {
           setMfaStatus({
             enabled: Boolean(status.enabled),
             email_available: Boolean(status.email_available),
-            trusted_device_days: Number(status.trust_days || devicePayload.trust_days || 365),
+            trusted_device_days: Number(status.trust_days || 365),
             recovery_codes_remaining: Number(status.recovery_codes_remaining || 0),
           });
           setTrustedDevices(devices);
