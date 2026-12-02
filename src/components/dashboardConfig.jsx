@@ -1621,7 +1621,7 @@ function HomeDashboard({
     community: { surface: "border-cyan-200/80 bg-gradient-to-br from-cyan-50 via-white to-cyan-100/80 dark:border-cyan-900/60 dark:from-cyan-950/50 dark:via-slate-900 dark:to-cyan-950/25", icon: "bg-cyan-100 text-cyan-800 dark:bg-cyan-900/60 dark:text-cyan-200", dot: "bg-cyan-500" },
   };
 
-  const displayHubs = ["education", "community", "faith", "biashara", "shamba"]
+  const displayHubs = ["faith", "education", "biashara", "shamba", "community"]
     .map((key) => HOME_HUBS.find((hub) => hub.key === key))
     .filter(Boolean);
   const mostUsedKey = hasHubHistory ? sortedHubs[0]?.key : null;
@@ -2023,7 +2023,6 @@ export const DASHBOARDS = [
     title: "Humanizer Studio",
     label: "Humanizer",
     icon: Sparkles,
-    hidden: true,
     element: <HumanizerDashboard />,
   },
 ];
