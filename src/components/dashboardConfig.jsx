@@ -1736,7 +1736,7 @@ function HomeDashboard({
                 aria-label={t(item.title) + ": " + item.value}
               >
                 <span className="rc-home-stat-icon"><Icon size={17} /></span>
-                <span className="rc-home-stat-label">{t(item.title)}</span>
+                <span className="rc-home-stat-label">{t(({ wallet: "Wallet", "biashara-orders": "Orders", "shamba-farms": "Farms", "community-activity": "Activity" })[item.key] || item.title)}</span>
                 <strong>{loading ? "…" : item.value || "—"}</strong>
               </button>
             );
