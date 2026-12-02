@@ -553,7 +553,9 @@ export default function AIAssistantDashboard({
       .filter(([, value]) => value !== undefined && value !== null && String(value).trim() !== "")
       .map(([key, value]) => key + "=" + (typeof value === "string" ? value : JSON.stringify(value)))
       .join("; ");
-    const draft = question + "\n\nFaith context: page=" + String(handoff?.contextType || "faith") + (details ? "; " + details : "");
+    const draft = handoff?.contextType === "home"
+      ? question
+      : question + "\n\nFaith context: page=" + String(handoff?.contextType || "faith") + (details ? "; " + details : "");
     setFaithDraftText(draft);
     try {
       sessionStorage.setItem("revelacode_faith_ai_draft", draft);
