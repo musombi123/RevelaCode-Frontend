@@ -190,7 +190,7 @@ export default function MfaSettings() {
                 </span>
               </div>
               <p className="mt-1 text-sm leading-6 text-gray-600 dark:text-gray-300">
-                Optional extra protection for your sign-in. Enable it whenever you choose; no phone number, SMS, or subscription is required. When enabled, an authenticator code is required at your next sign-in.
+                Optional extra protection for your sign-in. When enabled, verify a new device using a code sent to your account email or your authenticator app. Trusted devices can sign in without repeating the code until trust expires or is revoked.
               </p>
             </div>
           </div>
@@ -203,6 +203,8 @@ export default function MfaSettings() {
 
           <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-gray-600 dark:text-gray-400">
             <span className="rounded-lg bg-white px-2.5 py-1.5 ring-1 ring-slate-200 dark:bg-black/20 dark:ring-white/10">Authenticator app</span>
+            <span className="rounded-lg bg-white px-2.5 py-1.5 ring-1 ring-slate-200 dark:bg-black/20 dark:ring-white/10">Email verification</span>
+            <span className="rounded-lg bg-white px-2.5 py-1.5 ring-1 ring-slate-200 dark:bg-black/20 dark:ring-white/10">Trusted device · 30 days</span>
             <span className="rounded-lg bg-white px-2.5 py-1.5 ring-1 ring-slate-200 dark:bg-black/20 dark:ring-white/10">30-second codes</span>
             <span className="rounded-lg bg-white px-2.5 py-1.5 ring-1 ring-slate-200 dark:bg-black/20 dark:ring-white/10">Single-use recovery codes</span>
           </div>
