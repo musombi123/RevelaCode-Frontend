@@ -8,7 +8,7 @@ const baseUrl = import.meta.env.VITE_REVELACODE_URL
 
 export default function MfaSettings() {
   const { user, authFetch, login } = useAuth();
-  const [mfaStatus, setMfaStatus] = useState({ enabled: false, recovery_codes_remaining: 0 });
+  const [mfaStatus, setMfaStatus] = useState({ enabled: false, email_available: false, trusted_device_days: 365, recovery_codes_remaining: 0 });
   const [mfaSetup, setMfaSetup] = useState(null);
   const [mfaPassword, setMfaPassword] = useState("");
   const [mfaCode, setMfaCode] = useState("");
@@ -50,6 +50,8 @@ export default function MfaSettings() {
         if (!cancelled) {
           setMfaStatus({
             enabled: Boolean(status.enabled),
+            email_available: Boolean(status.email_available),
+            trusted_device_days: Number(status.trust_days || 365),
             recovery_codes_remaining: Number(status.recovery_codes_remaining || 0),
           });
           setTrustedDevices(devices);
@@ -108,7 +110,7 @@ export default function MfaSettings() {
     try {
       setMfaBusy(true);
       const result = await mfaRequest("/api/auth/mfa/enable", { code: mfaCode.trim() });
-      setMfaStatus({ enabled: true, recovery_codes_remaining: result.recovery_codes_remaining || result.recovery_codes?.length || 0 });
+      setMfaStatus((current) => ({ ...current, enabled: true, email_available: Boolean(user?.email || String(user?.contact || "").includes("@")), recovery_codes_remaining: result.recovery_codes_remaining || result.recovery_codes?.length || 0 }));
       setMfaRecoveryCodes(Array.isArray(result.recovery_codes) ? result.recovery_codes : []);
       // Replace the existing session with the backend-issued JWT that records
       // this newly verified second factor.
@@ -190,7 +192,7 @@ export default function MfaSettings() {
                 </span>
               </div>
               <p className="mt-1 text-sm leading-6 text-gray-600 dark:text-gray-300">
-                Optional extra protection for your sign-in. Enable it whenever you choose; no phone number, SMS, or subscription is required. When enabled, an authenticator code is required at your next sign-in.
+                Optional extra protection for your sign-in. When enabled, verify a new device using a code sent to your account email or your authenticator app. Trusted devices can sign in without repeating the code until trust expires or is revoked.
               </p>
             </div>
           </div>
@@ -203,6 +205,8 @@ export default function MfaSettings() {
 
           <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-gray-600 dark:text-gray-400">
             <span className="rounded-lg bg-white px-2.5 py-1.5 ring-1 ring-slate-200 dark:bg-black/20 dark:ring-white/10">Authenticator app</span>
+            <span className="rounded-lg bg-white px-2.5 py-1.5 ring-1 ring-slate-200 dark:bg-black/20 dark:ring-white/10">{mfaStatus.email_available ? "Email verification available" : "Verified email required for email codes"}</span>
+            <span className="rounded-lg bg-white px-2.5 py-1.5 ring-1 ring-slate-200 dark:bg-black/20 dark:ring-white/10">Trusted device · {mfaStatus.trusted_device_days || 365} days</span>
             <span className="rounded-lg bg-white px-2.5 py-1.5 ring-1 ring-slate-200 dark:bg-black/20 dark:ring-white/10">30-second codes</span>
             <span className="rounded-lg bg-white px-2.5 py-1.5 ring-1 ring-slate-200 dark:bg-black/20 dark:ring-white/10">Single-use recovery codes</span>
           </div>
