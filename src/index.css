@@ -3368,3 +3368,42 @@ html[data-theme="light"] #revelacode-dashboard-content.rc-home-dashboard-content
   .rc-home-stat-label { font-size: 10px; }
   .rc-home-stat strong { font-size: 15px; }
 }
+
+/* Reference-matched mobile home layout */
+@media (max-width:1000px) {
+ .rc-home-one-screen{display:flex!important;flex-direction:column!important;gap:18px!important;min-height:100%!important;padding:18px 16px 24px!important;overflow:visible!important;background:#070b17!important;color:#f8fafc!important}
+ .rc-home-hero{order:1;display:block!important;min-height:0!important;padding:4px 2px 0!important;border:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important}
+ .rc-home-hero::after,.rc-home-hero-mark,.rc-home-eyebrow,.rc-home-hero-copy>p,.rc-home-hero-actions,.rc-home-ai-top,.rc-home-ai-copy,.rc-home-hub-group,.rc-home-hub-footer,.rc-home-overview .rc-home-section-heading>div{display:none!important}
+ .rc-home-hero h1{margin:0!important;font-size:clamp(27px,7vw,36px)!important;line-height:1.18!important;letter-spacing:-.035em!important;font-weight:800!important;color:#f8fafc!important}
+ .rc-home-hero h1::before{content:"Good afternoon";display:block;margin-bottom:8px;color:#8d99b0;font-size:14px;line-height:1.3;font-weight:600;letter-spacing:0}
+ .rc-home-hero h1 span{color:#f8fafc!important;background:none!important;-webkit-text-fill-color:currentColor!important}
+ .rc-home-ai-card{order:2;display:grid!important;grid-template-columns:minmax(0,1fr) 58px!important;align-items:center!important;gap:12px!important;min-height:0!important;padding:20px 18px!important;border:1px solid rgba(148,163,184,.13)!important;border-radius:28px!important;background:#0e1629!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.035)!important}
+ .rc-home-ask-bar{grid-column:1/-1!important;grid-row:1!important;display:flex!important;align-items:center!important;justify-content:space-between!important;width:100%!important;min-height:76px!important;padding:0 0 16px!important;border:0!important;border-bottom:1px solid rgba(148,163,184,.13)!important;border-radius:0!important;background:transparent!important;color:#9aa7bd!important;font-size:16px!important;font-weight:650!important;text-align:left!important}
+ .rc-home-ask-submit{width:58px!important;height:58px!important;border-radius:20px!important;background:#7257ed!important}
+ .rc-home-ai-card::after{content:"Plan my week     ·     Daily lesson     ·     Write";grid-column:1/-1;grid-row:2;display:block;padding-top:2px;color:#aab5ca;font-size:12px;font-weight:650;word-spacing:4px}
+ .rc-home-hubs{order:3;display:flex!important;flex-direction:column!important;gap:0!important;min-height:0!important;padding:0!important;overflow:hidden!important;border:1px solid rgba(148,163,184,.14)!important;border-radius:30px!important;background:#0b1324!important}
+ .rc-home-hubs::before{content:"YOUR HUBS                                      All connected";display:block;padding:22px 18px 16px;color:#8795ad;font-size:12px;font-weight:800;letter-spacing:.13em;white-space:pre}
+ .rc-home-hub{display:grid!important;grid-template-columns:78px minmax(0,1fr) auto!important;grid-template-rows:auto!important;align-items:center!important;gap:0 14px!important;min-height:0!important;padding:18px!important;border:0!important;border-top:1px solid rgba(148,163,184,.1)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#f1f5f9!important;text-align:left!important}
+ .rc-home-hub:hover{transform:none!important;background:rgba(148,163,184,.045)!important}
+ .rc-home-hub-head{display:contents!important}
+ .rc-home-hub-icon{grid-column:1!important;grid-row:1/span 2!important;display:grid!important;place-items:center!important;width:64px!important;height:64px!important;border-radius:20px!important}
+ .rc-home-hub-title{grid-column:2!important;grid-row:1!important;margin:0!important;color:#f1f5f9!important;font-size:16px!important;font-weight:750!important}
+ .rc-home-hub-description{grid-column:2!important;grid-row:2!important;margin:2px 0 0!important;color:#8997ae!important;font-size:13px!important;line-height:1.35!important}
+ .rc-home-hub-arrow,.rc-home-top-badge{grid-column:3!important;grid-row:1/span 2!important;color:#65728a!important}
+ .rc-home-overview{order:4;min-height:0!important;padding:18px!important;border:1px solid rgba(148,163,184,.14)!important;border-radius:28px!important;background:#0e1629!important;box-shadow:none!important}
+ .rc-home-overview .rc-home-section-heading{display:none!important}
+ .rc-home-stats{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important}
+ .rc-home-stat{display:flex!important;flex-direction:column!important;align-items:flex-start!important;min-width:0!important;padding:6px 2px!important;border:0!important;background:transparent!important;box-shadow:none!important}
+ .rc-home-stat-icon{display:none!important}
+ .rc-home-stat-label{margin:0!important;color:#8997ae!important;font-size:12px!important;font-weight:650!important}
+ .rc-home-stat strong{margin-top:5px!important;color:#f8fafc!important;font-size:19px!important;font-weight:800!important}
+ .rc-home-humanizer{display:none!important}
+}
+@media(max-width:560px){
+ .rc-home-one-screen{gap:18px!important;padding:18px 16px 24px!important}
+ .rc-home-hubs::before{padding:20px 18px 14px;font-size:11px}
+ .rc-home-hub{grid-template-columns:64px minmax(0,1fr) auto!important;padding:17px 16px!important}
+ .rc-home-hub-icon{width:58px!important;height:58px!important}
+ .rc-home-stat-label{font-size:10px!important}
+ .rc-home-stat strong{font-size:17px!important}
+}
