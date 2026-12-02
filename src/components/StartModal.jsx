@@ -1034,7 +1034,7 @@ const completeLogin = async (data = {}) => {
       });
       if (isNative && data.trusted_device_token) {
         const saved = await persistTrustedDeviceToken(data.trusted_device_token);
-        if (!saved) throw new Error("Sign-in was verified, but this device could not save its trusted-device credential. Please retry verification.");
+        if (!saved) console.warn("[RevelaCode auth] Device verification succeeded, but the trusted-device credential could not be saved in the native vault.");
       }
       setMfaChallengeToken("");
       setMfaCode("");
