@@ -883,7 +883,7 @@ export default function MainDashboardV2({ initialDashboardKey = null } = {}) {
       });
 
   const navigationGroupSpecs = [
-    { key: "start", label: "Start", keys: ["home", "ai"] },
+    { key: "start", label: "Start", keys: ["home", "ai", "humanizer"] },
     { key: "learn", label: "Learn & Security", keys: ["faith", "education", "security-academy"] },
     { key: "grow", label: "Work & Grow", keys: ["biashara", "shamba"] },
     { key: "community", label: "Community & Services", keys: ["community", "payments"] },
@@ -1428,7 +1428,8 @@ const BIASHARA_SECTION_KEYS = new Set(
 
           {showShellHeader && (
           <header
-            className="
+            data-dashboard={activeView}
+            className="rc-home-shell-header 
               sticky
               top-0
               z-40
@@ -1441,7 +1442,7 @@ const BIASHARA_SECTION_KEYS = new Set(
             "
           >
             <div
-              className="
+              className="rc-home-shell-header-inner relative
                 flex
                 min-h-16
                 items-center
@@ -1541,6 +1542,8 @@ const BIASHARA_SECTION_KEYS = new Set(
                 </div>
               </div>
 
+              {activeView === "home" ? <span className="rc-home-wordmark" aria-label="RevelaCode">REVELACODE</span> : null}
+
               {/* RIGHT */}
 
               <div
@@ -1559,7 +1562,7 @@ const BIASHARA_SECTION_KEYS = new Set(
                 {/* Avatar */}
 
                 <div
-                  className="
+                  className="rc-home-avatar-frame
                     flex
                     h-10
                     items-center
@@ -1773,6 +1776,7 @@ const BIASHARA_SECTION_KEYS = new Set(
                 </div>
               )}
               <nav
+                data-dashboard={activeView}
                 aria-label="Main workspace navigation"
                 className="fixed inset-x-0 bottom-0 z-[80] border-t border-slate-200/90 bg-white/95 px-2 pt-1.5 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_rgba(15,23,42,0.08)] backdrop-blur-xl dark:border-slate-800 dark:bg-slate-950/95 lg:hidden"
               >
@@ -1790,7 +1794,7 @@ const BIASHARA_SECTION_KEYS = new Set(
                   <button type="button" onClick={() => setMobileCategoryOpen((current) => current === "grow" ? null : "grow")} aria-expanded={mobileCategoryOpen === "grow"} aria-label="Open Work and Grow hubs" className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-[10px] font-bold transition active:scale-95 ${
                     ["biashara", "shamba"].includes(activeView) || mobileCategoryOpen === "grow" ? "bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300" : "text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-900"
                   }`}>
-                    <Leaf size={18} /><span>Work & Grow</span>
+                    <Leaf size={18} /><span>Work</span>
                   </button>
                   <button type="button" onClick={() => handleNavigate("community")} aria-current={activeView === "community" ? "page" : undefined} className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-[10px] font-bold transition active:scale-95 ${
                     activeView === "community" ? "bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300" : "text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-900"
