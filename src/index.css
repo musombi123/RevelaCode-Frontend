@@ -3017,7 +3017,7 @@ html[data-theme="light"] #revelacode-dashboard-content.rc-home-dashboard-content
     background: #070b15 !important;
   }
   .rc-home-shell-header[data-dashboard="home"] .rc-home-shell-header-inner {
-    min-height: 72px;
+    min-height: 64px;
     padding-left: 18px;
     padding-right: 18px;
   }
@@ -3026,10 +3026,10 @@ html[data-theme="light"] #revelacode-dashboard-content.rc-home-dashboard-content
     display: none;
   }
   .rc-home-shell-header[data-dashboard="home"] .rc-home-shell-header-inner > div:first-child > button {
-    width: 46px;
-    height: 46px;
+    width: 42px;
+    height: 42px;
     border: 1px solid rgba(148, 163, 184, .18);
-    border-radius: 16px;
+    border-radius: 14px;
     background: transparent;
     color: #d5dced;
     box-shadow: none;
@@ -3047,8 +3047,8 @@ html[data-theme="light"] #revelacode-dashboard-content.rc-home-dashboard-content
     pointer-events: none;
   }
   .rc-home-shell-header[data-dashboard="home"] .rc-home-avatar-frame {
-    height: 46px;
-    width: 46px;
+    height: 42px;
+    width: 42px;
     padding: 0;
     border: 0;
     border-radius: 50%;
@@ -3059,7 +3059,7 @@ html[data-theme="light"] #revelacode-dashboard-content.rc-home-dashboard-content
   .rc-home-one-screen {
     display: flex;
     flex-direction: column;
-    gap: 18px;
+    gap: 16px;
     width: 100%;
     min-height: 100%;
     height: auto;
@@ -3073,7 +3073,7 @@ html[data-theme="light"] #revelacode-dashboard-content.rc-home-dashboard-content
   .rc-home-hero {
     display: block;
     min-height: 0;
-    padding: 22px 2px 4px;
+    padding: 14px 2px 3px;
     border: 0;
     border-radius: 0;
     background: transparent;
@@ -3103,7 +3103,7 @@ html[data-theme="light"] #revelacode-dashboard-content.rc-home-dashboard-content
   .rc-home-ai-card {
     display: block;
     min-height: 0;
-    padding: 17px 17px 15px;
+    padding: 14px 15px 12px;
     overflow: hidden;
     border: 1px solid rgba(148, 163, 184, .14);
     border-radius: 27px;
@@ -3113,8 +3113,8 @@ html[data-theme="light"] #revelacode-dashboard-content.rc-home-dashboard-content
   .rc-home-ai-compose {
     display: flex;
     align-items: center;
-    gap: 12px;
-    min-height: 54px;
+    gap: 10px;
+    min-height: 48px;
   }
   .rc-home-ai-sparkle {
     display: grid;
@@ -3130,7 +3130,7 @@ html[data-theme="light"] #revelacode-dashboard-content.rc-home-dashboard-content
     align-items: center;
     justify-content: space-between;
     min-width: 0;
-    min-height: 56px;
+    min-height: 48px;
     padding: 0 0 0 2px;
     border: 0;
     border-radius: 0;
@@ -3141,32 +3141,32 @@ html[data-theme="light"] #revelacode-dashboard-content.rc-home-dashboard-content
   }
   .rc-home-ask-submit {
     display: grid;
-    width: 53px;
-    height: 53px;
+    width: 42px;
+    height: 42px;
     flex: 0 0 auto;
     place-items: center;
-    border-radius: 18px;
+    border-radius: 15px;
     background: #7059e8;
     color: #fff;
   }
   .rc-home-ai-divider {
     height: 1px;
-    margin: 15px 0 13px;
+    margin: 12px 0 10px;
     background: rgba(148, 163, 184, .13);
   }
   .rc-home-ai-shortcuts {
     display: flex;
     align-items: center;
-    gap: 9px;
+    gap: 8px;
     overflow-x: auto;
     padding: 1px 0 2px;
     scrollbar-width: none;
   }
   .rc-home-ai-shortcuts::-webkit-scrollbar { display: none; }
   .rc-home-ai-shortcuts button {
-    min-height: 31px;
+    min-height: 28px;
     flex: 0 0 auto;
-    padding: 0 14px;
+    padding: 0 12px;
     border: 1px solid rgba(148, 163, 184, .06);
     border-radius: 999px;
     background: #151e32;
@@ -3184,7 +3184,7 @@ html[data-theme="light"] #revelacode-dashboard-content.rc-home-dashboard-content
     display: flex;
     flex-direction: column;
     min-width: 0;
-    gap: 10px;
+    gap: 9px;
   }
   .rc-home-hub-section-heading {
     display: flex;
@@ -3224,10 +3224,10 @@ html[data-theme="light"] #revelacode-dashboard-content.rc-home-dashboard-content
     display: flex;
     flex-direction: row;
     align-items: center;
-    gap: 15px;
+    gap: 13px;
     width: 100%;
-    min-height: 78px;
-    padding: 12px 16px;
+    min-height: 68px;
+    padding: 10px 14px;
     border: 0;
     border-bottom: 1px solid rgba(148, 163, 184, .10);
     border-radius: 0;
@@ -3245,9 +3245,9 @@ html[data-theme="light"] #revelacode-dashboard-content.rc-home-dashboard-content
   }
   .rc-home-hub-icon {
     display: grid;
-    width: 48px;
-    height: 48px;
-    flex: 0 0 48px;
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
     place-items: center;
     border: 1px solid rgba(var(--hub-rgb), .18);
     border-radius: 15px;
@@ -3267,7 +3267,7 @@ html[data-theme="light"] #revelacode-dashboard-content.rc-home-dashboard-content
     display: block;
     margin: 0;
     color: #edf2fa;
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 800;
     line-height: 1.2;
     letter-spacing: -.015em;
@@ -3276,7 +3276,7 @@ html[data-theme="light"] #revelacode-dashboard-content.rc-home-dashboard-content
     display: block;
     margin: 0;
     color: #8592aa;
-    font-size: 12px;
+    font-size: 11px;
     line-height: 1.3;
   }
   .rc-home-hub-arrow {
@@ -3298,7 +3298,7 @@ html[data-theme="light"] #revelacode-dashboard-content.rc-home-dashboard-content
   .rc-home-overview {
     display: block;
     min-height: 0;
-    padding: 12px 10px;
+    padding: 8px 10px;
     border: 1px solid rgba(148, 163, 184, .14);
     border-radius: 25px;
     background: #0b1325;
@@ -3317,8 +3317,8 @@ html[data-theme="light"] #revelacode-dashboard-content.rc-home-dashboard-content
     align-items: flex-start;
     justify-content: center;
     min-width: 0;
-    min-height: 52px;
-    padding: 7px 8px;
+    min-height: 48px;
+    padding: 6px 7px;
     border: 0;
     border-right: 1px solid rgba(148, 163, 184, .09);
     border-radius: 0;
@@ -3330,7 +3330,7 @@ html[data-theme="light"] #revelacode-dashboard-content.rc-home-dashboard-content
     display: block;
     margin: 0;
     color: #8793aa;
-    font-size: 11px;
+    font-size: 10px;
     font-weight: 650;
     line-height: 1.2;
   }
@@ -3338,7 +3338,7 @@ html[data-theme="light"] #revelacode-dashboard-content.rc-home-dashboard-content
     display: block;
     margin-top: 4px;
     color: #edf2fa;
-    font-size: clamp(15px, 4vw, 19px);
+    font-size: clamp(15px, 4vw, 18px);
     font-weight: 800;
     line-height: 1.1;
   }
@@ -3361,8 +3361,8 @@ html[data-theme="light"] #revelacode-dashboard-content.rc-home-dashboard-content
   #revelacode-dashboard-content.rc-home-dashboard-content { padding-left: 12px !important; padding-right: 12px !important; }
   .rc-home-shell-header[data-dashboard="home"] .rc-home-shell-header-inner { padding-left: 12px; padding-right: 12px; }
   .rc-home-one-screen { gap: 15px; }
-  .rc-home-hub { min-height: 72px; padding: 10px 12px; gap: 12px; }
-  .rc-home-hub-icon { width: 44px; height: 44px; flex-basis: 44px; }
+  .rc-home-hub { min-height: 66px; padding: 9px 12px; gap: 12px; }
+  .rc-home-hub-icon { width: 40px; height: 40px; flex-basis: 40px; }
   .rc-home-overview { padding: 9px 6px; }
   .rc-home-stat { padding: 6px 5px; }
   .rc-home-stat-label { font-size: 10px; }
