@@ -3039,3 +3039,14 @@ html[data-theme="light"] #revelacode-dashboard-content.rc-home-dashboard-content
  .rc-home-stat-label{font-size:10px!important}
  .rc-home-stat strong{font-size:17px!important}
 }
+
+@media(max-width:1000px){
+ header[data-dashboard="home"]{background:#070b17!important;border-bottom:1px solid rgba(148,163,184,.12)!important}
+ header[data-dashboard="home"]>div{position:relative;min-height:72px!important;padding-left:16px!important;padding-right:16px!important}
+ header[data-dashboard="home"]>div>div:first-child{gap:0!important}
+ header[data-dashboard="home"] img[alt="RevelaCode"]{display:none!important}
+ header[data-dashboard="home"] .rc-home-shell-title{position:absolute;left:50%;top:50%;width:max-content;max-width:44%;transform:translate(-50%,-50%);pointer-events:none}
+ header[data-dashboard="home"] .rc-home-shell-title h2{font-size:13px!important;font-weight:850!important;letter-spacing:.2em!important;color:#dce3f0!important;text-align:center}
+ header[data-dashboard="home"] button[aria-label="Open menu"],header[data-dashboard="home"] button[aria-label="Close menu"]{width:48px!important;height:48px!important;border-radius:17px!important;border-color:rgba(148,163,184,.16)!important;background:#0b1222!important;color:#aab6ca!important;box-shadow:none!important}
+ header[data-dashboard="home"] .rc-home-shell-title~div{background:transparent!important;border:0!important;box-shadow:none!important}
+}
