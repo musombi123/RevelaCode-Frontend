@@ -1685,8 +1685,17 @@ function HomeDashboard({
           <span>{t("Explore ideas, solve problems and create with intelligence.")}</span>
         </div>
         <button type="button" className="rc-home-ask-bar" onClick={() => onOpenAI?.()} aria-label={t("Ask RevelaAI anything")}>
-          <span>{t("Ask anything…")}</span><span className="rc-home-ask-submit"><ArrowRight size={17} /></span>
+          <span>{t("Ask RevelaAI anything")}</span><span className="rc-home-ask-submit"><ArrowRight size={17} /></span>
         </button>
+        <div className="rc-home-ai-suggestions" aria-label={t("Quick prompts")}>
+          {[
+            [t("Plan my week"), "Help me plan my week"],
+            [t("Daily lesson"), "Prepare a daily learning lesson"],
+            [t("Write"), "Help me write and improve a document"],
+          ].map(([label, prompt]) => (
+            <button key={label} type="button" onClick={() => onOpenAI?.({ prompt })}>{label}</button>
+          ))}
+        </div>
       </section>
 
       <section className="rc-home-hubs" aria-label={t("Your connected hubs")} data-demo="home-hubs">
