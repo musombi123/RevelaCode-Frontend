@@ -3053,3 +3053,272 @@ html[data-theme="light"] #revelacode-dashboard-content.rc-home-dashboard-content
  header[data-dashboard="home"] button[aria-label="Open menu"],header[data-dashboard="home"] button[aria-label="Close menu"]{width:48px!important;height:48px!important;border-radius:17px!important;border-color:rgba(148,163,184,.16)!important;background:#0b1222!important;color:#aab6ca!important;box-shadow:none!important}
  header[data-dashboard="home"] .rc-home-shell-title~div{background:transparent!important;border:0!important;box-shadow:none!important}
 }
+
+
+/* =========================================================
+   REVELACODE HOME — MOBILE REFERENCE LAYOUT
+   Scoped to the Home workspace; desktop dashboards and hub
+   workspaces retain their existing layout and behavior.
+========================================================= */
+@media (max-width: 640px) {
+  #revelacode-dashboard-content.rc-home-dashboard-content {
+    padding: 0 0 calc(5.2rem + env(safe-area-inset-bottom)) !important;
+    background: #070b16 !important;
+  }
+
+  .rc-home-one-screen {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 16px !important;
+    min-height: 100% !important;
+    padding: 16px 18px 20px !important;
+    border-radius: 0 !important;
+    overflow: visible !important;
+    color: #eef2ff !important;
+    background: #070b16 !important;
+  }
+
+  .rc-home-hero {
+    display: block !important;
+    min-height: 0 !important;
+    padding: 18px 0 2px !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  .rc-home-eyebrow,
+  .rc-home-hero-copy > p,
+  .rc-home-hero-actions,
+  .rc-home-hero-mark {
+    display: none !important;
+  }
+  .rc-home-hero h1 {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin: 0 !important;
+    color: #f8fafc !important;
+    font-size: 30px !important;
+    line-height: 1.12 !important;
+    letter-spacing: -.04em !important;
+    font-weight: 800 !important;
+  }
+  .rc-home-hero h1 .rc-home-greeting {
+    color: #8995ad !important;
+    font-size: 15px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0 !important;
+  }
+  .rc-home-hero h1 > span:last-child {
+    background: none !important;
+    color: #f8fafc !important;
+    -webkit-text-fill-color: #f8fafc !important;
+  }
+
+  .rc-home-ai-card {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 14px !important;
+    min-height: 0 !important;
+    padding: 18px !important;
+    border: 1px solid #1d2942 !important;
+    border-radius: 25px !important;
+    background: #0d1528 !important;
+    box-shadow: none !important;
+  }
+  .rc-home-ai-card::after,
+  .rc-home-ai-top,
+  .rc-home-ai-copy {
+    display: none !important;
+  }
+  .rc-home-ask-bar {
+    min-height: 76px !important;
+    padding: 8px 8px 8px 14px !important;
+    border: 0 !important;
+    border-radius: 15px !important;
+    background: transparent !important;
+    color: #aab6cc !important;
+    font-size: 15px !important;
+    font-weight: 650 !important;
+  }
+  .rc-home-ask-submit {
+    width: 56px !important;
+    height: 56px !important;
+    border-radius: 18px !important;
+    background: #7056ed !important;
+  }
+  .rc-home-ai-suggestions {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 9px;
+    overflow-x: auto;
+    padding-top: 12px;
+    border-top: 1px solid #1d2942;
+    scrollbar-width: none;
+  }
+  .rc-home-ai-suggestions::-webkit-scrollbar { display: none; }
+  .rc-home-ai-suggestions button {
+    flex: 0 0 auto;
+    min-height: 38px;
+    padding: 0 14px;
+    border: 1px solid #1a263c;
+    border-radius: 999px;
+    background: #111b30;
+    color: #aab6cc;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .rc-home-hubs {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0 !important;
+    overflow: hidden;
+    border: 1px solid #1c2941;
+    border-radius: 25px;
+    background: #0c1426;
+  }
+  .rc-home-mobile-hub-heading {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 58px;
+    padding: 0 18px;
+    border-bottom: 1px solid #1b263b;
+  }
+  .rc-home-mobile-hub-heading span:first-child {
+    color: #8794ad;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .15em;
+  }
+  .rc-home-mobile-hub-heading span:last-child {
+    color: #55c6a2;
+    font-size: 12px;
+    font-weight: 750;
+  }
+  .rc-home-hub {
+    position: relative !important;
+    display: block !important;
+    width: 100%;
+    min-height: 0 !important;
+    padding: 20px 18px 20px 84px !important;
+    border: 0 !important;
+    border-bottom: 1px solid #1b263b !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    text-align: left;
+  }
+  .rc-home-hub:last-child { border-bottom: 0 !important; }
+  .rc-home-hub-head {
+    position: static !important;
+    display: block !important;
+  }
+  .rc-home-hub-icon {
+    position: absolute;
+    left: 18px;
+    top: 50%;
+    width: 58px !important;
+    height: 58px !important;
+    transform: translateY(-50%);
+    border-radius: 17px !important;
+  }
+  .rc-home-hub-arrow {
+    position: absolute;
+    right: 18px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #64718b !important;
+  }
+  .rc-home-top-badge {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  .rc-home-hub-group,
+  .rc-home-hub-footer {
+    display: none !important;
+  }
+  .rc-home-hub-title {
+    display: block !important;
+    margin: 0 28px 3px 0 !important;
+    color: #f1f5f9 !important;
+    font-size: 16px !important;
+    line-height: 1.25 !important;
+    font-weight: 800 !important;
+  }
+  .rc-home-hub-description {
+    display: block !important;
+    margin: 0 22px 0 0 !important;
+    color: #8995ad !important;
+    font-size: 12px !important;
+    line-height: 1.35 !important;
+  }
+
+  .rc-home-overview {
+    display: block !important;
+    min-height: 0 !important;
+    padding: 16px !important;
+    border: 1px solid #1c2941 !important;
+    border-radius: 24px !important;
+    background: #0c1426 !important;
+    box-shadow: none !important;
+  }
+  .rc-home-section-heading { display: none !important; }
+  .rc-home-stats {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    margin: 0 !important;
+  }
+  .rc-home-stat {
+    align-items: flex-start !important;
+    padding: 4px 2px !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+  }
+  .rc-home-stat-icon { display: none !important; }
+  .rc-home-stat-label {
+    margin: 0 0 5px !important;
+    color: #8794ad !important;
+    font-size: 11px !important;
+    font-weight: 650 !important;
+  }
+  .rc-home-stat strong {
+    margin: 0 !important;
+    color: #f1f5f9 !important;
+    font-size: 17px !important;
+    font-weight: 800 !important;
+  }
+
+  .rc-home-humanizer { display: none !important; }
+  .rc-home-toast { bottom: calc(5.2rem + env(safe-area-inset-bottom)) !important; }
+}
+
+/* The mobile workspace bar follows the dark Home reference. */
+@media (max-width: 640px) {
+  nav[aria-label="Main workspace navigation"] {
+    border-color: #1b263b !important;
+    background: rgba(7, 11, 22, .97) !important;
+    box-shadow: none !important;
+    padding-top: 8px !important;
+  }
+  nav[aria-label="Main workspace navigation"] button {
+    min-height: 48px;
+    border-radius: 12px !important;
+    color: #77839a !important;
+    background: transparent !important;
+    font-size: 11px !important;
+  }
+  nav[aria-label="Main workspace navigation"] button[aria-current="page"] {
+    color: #a99aff !important;
+  }
+  nav[aria-label="Main workspace navigation"] button[aria-current="page"] svg {
+    color: #a99aff !important;
+  }
+}
