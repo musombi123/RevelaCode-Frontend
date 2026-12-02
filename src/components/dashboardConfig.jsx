@@ -1621,7 +1621,7 @@ function HomeDashboard({
     community: { surface: "border-cyan-200/80 bg-gradient-to-br from-cyan-50 via-white to-cyan-100/80 dark:border-cyan-900/60 dark:from-cyan-950/50 dark:via-slate-900 dark:to-cyan-950/25", icon: "bg-cyan-100 text-cyan-800 dark:bg-cyan-900/60 dark:text-cyan-200", dot: "bg-cyan-500" },
   };
 
-  const displayHubs = ["education", "community", "faith", "biashara", "shamba"]
+  const displayHubs = ["faith", "education", "biashara", "shamba", "community"]
     .map((key) => HOME_HUBS.find((hub) => hub.key === key))
     .filter(Boolean);
   const mostUsedKey = hasHubHistory ? sortedHubs[0]?.key : null;
@@ -1639,7 +1639,7 @@ function HomeDashboard({
       <section className="rc-home-hero rc-home-glass" data-demo="home-welcome">
         <div className="rc-home-hero-copy">
           <span className="rc-home-eyebrow"><span className="rc-home-live-dot" />{t("Your connected ecosystem")}</span>
-          <h1>{t(greetingKey)} <span>{displayName}</span></h1>
+          <h1><span className="rc-home-greeting">{t(greetingKey)} </span><span>{displayName}</span></h1>
           <p>{t("Learn, build, grow and connect across one intelligent ecosystem.")}</p>
           <div className="rc-home-hero-actions">
             <DemoLauncher startAt="home" />
@@ -1690,6 +1690,10 @@ function HomeDashboard({
       </section>
 
       <section className="rc-home-hubs" aria-label={t("Your connected hubs")} data-demo="home-hubs">
+        <div className="rc-home-mobile-hub-heading">
+          <span>{t("YOUR HUBS")}</span>
+          <span>{ecosystemLoading || notificationsLoading ? t("Syncing") : t("All connected")}</span>
+        </div>
         {displayHubs.map((hub) => {
           const Icon = hub.icon;
           const uses = Number(hubUsage[hub.key]?.count) || 0;
@@ -1736,7 +1740,7 @@ function HomeDashboard({
                 aria-label={t(item.title) + ": " + item.value}
               >
                 <span className="rc-home-stat-icon"><Icon size={17} /></span>
-                <span className="rc-home-stat-label">{t(item.title)}</span>
+                <span className="rc-home-stat-label">{t(({ wallet: "Wallet", "biashara-orders": "Orders", "shamba-farms": "Farms", "community-activity": "Activity" })[item.key] || item.title)}</span>
                 <strong>{loading ? "…" : item.value || "—"}</strong>
               </button>
             );
@@ -2023,7 +2027,6 @@ export const DASHBOARDS = [
     title: "Humanizer Studio",
     label: "Humanizer",
     icon: Sparkles,
-    hidden: true,
     element: <HumanizerDashboard />,
   },
 ];
