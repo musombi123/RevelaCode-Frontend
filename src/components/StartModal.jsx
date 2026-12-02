@@ -31,6 +31,7 @@ import {
 
 import { useAuth } from "@/context/AuthContext.jsx";
 import { resolveBackendBaseUrl } from "@/auth/backendUrl.mjs";
+import { readTrustedDeviceToken, persistTrustedDeviceToken } from "@/auth/tokenStorage.mjs";
 import { registerPlugin } from "@capacitor/core";
 
 const NativeBrowser = registerPlugin("Browser");
@@ -208,6 +209,8 @@ export default function StartModal({ onComplete }) {
 
   const [mfaChallengeToken, setMfaChallengeToken] = useState("");
   const [mfaCode, setMfaCode] = useState("");
+  const [mfaMethod, setMfaMethod] = useState("email");
+  const [mfaEmailAvailable, setMfaEmailAvailable] = useState(false);
   const [mfaSetupData, setMfaSetupData] = useState(null);
   const [mfaRecoveryCodes, setMfaRecoveryCodes] = useState([]);
 
@@ -252,6 +255,8 @@ export default function StartModal({ onComplete }) {
     setPhoneCode("");
     setMfaChallengeToken("");
     setMfaCode("");
+    setMfaMethod("email");
+    setMfaEmailAvailable(false);
     setMfaSetupData(null);
     setMfaRecoveryCodes([]);
 
@@ -396,17 +401,19 @@ export default function StartModal({ onComplete }) {
   };
 
 
-  const loginUser = (
+  const loginUser = async (
     currentContact,
     currentPassword
-  ) =>
-    apiPost(
-      "/api/login",
-      {
-        contact: currentContact,
-        password: currentPassword,
-      }
-    );
+  ) => {
+    const isNative = Boolean(window.Capacitor?.isNativePlatform?.());
+    const trustedDeviceToken = isNative ? await readTrustedDeviceToken() : "";
+    return apiPost("/api/login", {
+      contact: currentContact,
+      password: currentPassword,
+      client: isNative ? "android" : "web",
+      ...(trustedDeviceToken ? { trusted_device_token: trustedDeviceToken } : {}),
+    });
+  };
 
 
   const registerUser = () =>
@@ -916,9 +923,13 @@ const completeLogin = async (data = {}) => {
       }
       setMfaChallengeToken(data.challenge_token);
       setMfaCode("");
+      setMfaEmailAvailable(Boolean(data.email_available));
+      setMfaMethod(data.email_available ? "email" : "totp");
       setMfaSetupData(null);
       setStep("mfa");
-      setMessage("Enter the current code from your authenticator app. Recovery codes also work here.");
+      setMessage(data.email_available
+        ? "A sign-in code has been sent to your email. You can also use your authenticator app."
+        : "Enter the current code from your authenticator app. Recovery codes also work here.");
       return null;
     }
 
@@ -1014,16 +1025,44 @@ const completeLogin = async (data = {}) => {
 
     try {
       setLoading(true);
+      const isNative = Boolean(window.Capacitor?.isNativePlatform?.());
       const data = await apiPost("/api/auth/mfa/login-verify", {
         challenge_token: mfaChallengeToken,
         code,
+        method: mfaMethod,
+        client: isNative ? "android" : "web",
       });
+      if (isNative && data.trusted_device_token) {
+        const saved = await persistTrustedDeviceToken(data.trusted_device_token);
+        if (!saved) throw new Error("Sign-in was verified, but this device could not save its trusted-device credential. Please retry verification.");
+      }
       setMfaChallengeToken("");
       setMfaCode("");
       const authResult = await completeLogin(data);
       completeWorkspaceAccess(authResult.role);
     } catch (err) {
       setError(err?.message || "Authenticator verification failed.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+
+  const handleMfaEmailResend = async () => {
+    setError("");
+    setMessage("");
+    if (!mfaChallengeToken) {
+      setError("Your sign-in verification has expired. Sign in again.");
+      return;
+    }
+    try {
+      setLoading(true);
+      const result = await apiPost("/api/auth/mfa/email/resend", {
+        challenge_token: mfaChallengeToken,
+      });
+      setMessage(result.message || "A new verification code has been sent to your email.");
+    } catch (err) {
+      setError(err?.message || "Could not resend the email verification code.");
     } finally {
       setLoading(false);
     }
@@ -2289,23 +2328,36 @@ const completeLogin = async (data = {}) => {
                           <ShieldCheck size={20} />
                         </div>
                         <div className="min-w-0">
-                          <h3 className="font-semibold text-slate-900 dark:text-white">Two-step verification</h3>
-                          <p className="mt-0.5 text-xs leading-5 text-slate-600 dark:text-slate-300">Open your authenticator app, or use one unused recovery code.</p>
+                          <h3 className="font-semibold text-slate-900 dark:text-white">Verify this new device</h3>
+                          <p className="mt-0.5 text-xs leading-5 text-slate-600 dark:text-slate-300">Choose email verification or your authenticator app. This device will be remembered after successful verification.</p>
                         </div>
                       </div>
+                      <div className="grid grid-cols-2 gap-2">
+                        <button type="button" onClick={() => { setMfaMethod("email"); setMfaCode(""); }} disabled={!mfaEmailAvailable || loading} className={`rounded-xl border px-3 py-2.5 text-sm font-semibold transition ${mfaMethod === "email" ? "border-emerald-600 bg-emerald-600 text-white" : "border-slate-200 bg-white text-slate-700 dark:border-white/10 dark:bg-white/5 dark:text-slate-200"} disabled:cursor-not-allowed disabled:opacity-40`}>
+                          <Mail size={15} className="mr-1.5 inline" /> Email code
+                        </button>
+                        <button type="button" onClick={() => { setMfaMethod("totp"); setMfaCode(""); }} disabled={loading} className={`rounded-xl border px-3 py-2.5 text-sm font-semibold transition ${mfaMethod === "totp" ? "border-emerald-600 bg-emerald-600 text-white" : "border-slate-200 bg-white text-slate-700 dark:border-white/10 dark:bg-white/5 dark:text-slate-200"} disabled:cursor-not-allowed disabled:opacity-40`}>
+                          <Smartphone size={15} className="mr-1.5 inline" /> Authenticator
+                        </button>
+                      </div>
                       <label className="block">
-                        <span className="mb-1.5 block text-sm font-medium">Authenticator or recovery code</span>
+                        <span className="mb-1.5 block text-sm font-medium">{mfaMethod === "email" ? "Code sent to your email" : "Authenticator or recovery code"}</span>
                         <input
                           value={mfaCode}
-                          onChange={(event) => setMfaCode(event.target.value)}
+                          onChange={(event) => setMfaCode(mfaMethod === "email" ? event.target.value.replace(/\\D/g, "").slice(0, 6) : event.target.value)}
                           autoComplete="one-time-code"
                           autoFocus
-                          inputMode="text"
-                          maxLength={32}
-                          placeholder="6-digit code or recovery code"
+                          inputMode={mfaMethod === "email" ? "numeric" : "text"}
+                          maxLength={mfaMethod === "email" ? 6 : 32}
+                          placeholder={mfaMethod === "email" ? "Enter 6-digit email code" : "6-digit code or recovery code"}
                           className="w-full rounded-xl border border-slate-200 bg-white px-4 py-4 font-mono text-lg tracking-[0.12em] outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 dark:border-white/10 dark:bg-white/5"
                         />
                       </label>
+                      {mfaMethod === "email" && mfaEmailAvailable && (
+                        <button type="button" disabled={loading} onClick={handleMfaEmailResend} className="text-sm font-semibold text-emerald-700 hover:underline disabled:opacity-50 dark:text-emerald-400">
+                          Resend email code
+                        </button>
+                      )}
                       <button type="submit" disabled={loading} className="w-full rounded-xl bg-emerald-600 px-4 py-3.5 font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60">
                         {loading ? "Verifying..." : "Verify and sign in"}
                       </button>
