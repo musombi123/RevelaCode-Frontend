@@ -2344,7 +2344,7 @@ const completeLogin = async (data = {}) => {
                         <span className="mb-1.5 block text-sm font-medium">{mfaMethod === "email" ? "Code sent to your email" : "Authenticator or recovery code"}</span>
                         <input
                           value={mfaCode}
-                          onChange={(event) => setMfaCode(mfaMethod === "email" ? event.target.value.replace(/\\D/g, "").slice(0, 6) : event.target.value)}
+                          onChange={(event) => setMfaCode(mfaMethod === "email" ? event.target.value.replace(/\D/g, "").slice(0, 6) : event.target.value)}
                           autoComplete="one-time-code"
                           autoFocus
                           inputMode={mfaMethod === "email" ? "numeric" : "text"}
