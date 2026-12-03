@@ -88,10 +88,6 @@ function makeChain(value) {
   };
 }
 
-function formatLibraryStatus(status) {
-  return status?.state || "loading";
-}
-
 export default function ReferentialDashboard({ user, onOpenAI, onNavigate, onBack }) {
   const userId = user?.id ?? user?._id ?? user?.user_id ?? user?.contact ?? "guest";
   const [chains, setChains] = useState(readSavedChains);
@@ -374,8 +370,8 @@ export default function ReferentialDashboard({ user, onOpenAI, onNavigate, onBac
 
   return <FaithWorkspaceLayout
     page="referential"
-    title={activeChain ? activeChain.title : "Study chains"}
-    description="Build and save Scripture connections."
+    title={activeChain ? activeChain.title : "Referential Discovery"}
+    description="Investigate Scripture, discover connections and preserve your research."
     contextData={{ chain: activeChain?.title || "My chains", passages: activeChain?.passages?.length || 0 }}
     onOpenAI={onOpenAI}
     onNavigate={onNavigate}
@@ -410,7 +406,7 @@ export default function ReferentialDashboard({ user, onOpenAI, onNavigate, onBac
         <header className="flex min-w-0 items-center justify-between gap-2 px-1 pt-1">
           <div className="flex min-w-0 items-center gap-2">
             <button type="button" onClick={handleBack} aria-label="Back to Faith" className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100"><ArrowLeft size={19}/></button>
-            <div className="min-w-0"><p className="truncate text-[0.65rem] text-slate-500">Faith / Referential</p><h1 className="truncate text-lg font-black">Study chains</h1></div>
+            <div className="min-w-0"><p className="truncate text-[0.65rem] text-slate-500">Faith / Referential</p><h1 className="truncate text-lg font-black">Referential Discovery</h1></div>
           </div>
           <button type="button" onClick={() => setActiveSheet("filter")} aria-label="Filter saved chains" className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100"><Filter size={18}/></button>
         </header>
