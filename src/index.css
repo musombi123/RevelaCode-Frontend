@@ -3666,3 +3666,17 @@ html[data-theme="light"] #revelacode-dashboard-content.rc-home-dashboard-content
   .rc-home-overview { margin-top: 14px !important; }
   .rc-home-toast { bottom: calc(5rem + env(safe-area-inset-bottom)) !important; }
 }
+
+
+@media (max-width: 640px) {
+  /* The previous mobile skin injected a second greeting via ::before. */
+  .rc-home-hero h1::before { content: none !important; display: none !important; }
+  /* Keep the floating RevelaAI launcher clear of the fixed bottom workspace bar. */
+  #root:has(#revelacode-dashboard-content.rc-home-dashboard-content)
+    button[aria-label^="Open RevelaAI Assistant for"] {
+    bottom: calc(5.5rem + env(safe-area-inset-bottom)) !important;
+  }
+  #revelacode-dashboard-content.rc-home-dashboard-content {
+    padding-bottom: calc(6.5rem + env(safe-area-inset-bottom)) !important;
+  }
+}
