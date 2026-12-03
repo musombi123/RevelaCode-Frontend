@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - "src/App.jsx"
+      - "src/pages/OAuthCallbackPage.jsx"
+      - "src/components/StartModal.jsx"
       - "src/components/admin/AdminDashboard.jsx"
       - "src/components/admin/AdminSidebar.jsx"
       - "src/components/admin/AdminSchoolStaffInvitations.jsx"

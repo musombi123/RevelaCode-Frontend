@@ -436,6 +436,18 @@ export default function StartModal({ onComplete }) {
       return;
     }
     if (!["google", "microsoft", "github"].includes(provider)) return;
+    // Keep a pending Elimu invite alive while Google runs in the same browser tab.
+    // The OAuth callback will restore this same-origin invitation URL after login.
+    if (window.location.pathname === "/elimu-invitation") {
+      try {
+        const returnPath = window.location.pathname + window.location.search + window.location.hash;
+        if (new URL(returnPath, window.location.origin).searchParams.get("token")) {
+          window.sessionStorage.setItem("revelacode.oauth.return_to", returnPath);
+        }
+      } catch {
+        // A blocked session store must not prevent sign-in; the invitation can be reopened.
+      }
+    }
     const isNativeAndroid = Boolean(window.Capacitor?.isNativePlatform?.());
     const authorizationUrl = new URL(
       String(baseUrl).replace(/\/+$/, "") + "/api/oauth/" + provider + "/start"
