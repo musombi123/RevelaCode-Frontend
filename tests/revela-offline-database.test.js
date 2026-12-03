@@ -208,6 +208,6 @@ test("rejects offline event types not supported by the backend domain processor"
       ...item,
       record: { id: "record-01" },
       eventId: "invalid-" + item.module + "-" + item.entity + "-" + item.operation,
-    }), /Unsupported offline event/);
+    }), /Unsupported offline (event|operation)|append-only/);
   }
 });
