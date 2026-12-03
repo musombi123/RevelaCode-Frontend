@@ -1,6 +1,6 @@
 // src/components/FaithDashboard.jsx
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Capacitor } from "@capacitor/core";
 
 import {
@@ -54,9 +54,7 @@ import FaithPremiumWorkspace from "./faith/FaithPremiumWorkspace.jsx";
 import SDAQuarterlyWorkspace from "./faith/SDAQuarterlyWorkspace.jsx";
 import AncientWordRootsWorkspace from "./faith/AncientWordRootsWorkspace.jsx";
 import StudyResourceViewer from "./study/StudyResourceViewer.jsx";
-import CommunityAdSenseUnit from "@/components/CommunityAdSenseUnit.jsx";
 import { useHistory } from "@/context/HistoryContext.jsx";
-import { useRevenueApi } from "@/services/revenueApi.jsx";
 import FaithWorkspaceLayout, { FaithMobileBottomNav, FaithOfflineBanner, PullToRefreshSurface } from "./faith/workspace/FaithWorkspaceLayout.jsx";
 
 function isNativeAndroid() {
@@ -218,74 +216,6 @@ function faithSabbathStatus(now, sunsetHour = 18) {
   return { active: false, label: "Sabbath in " + parts.join(" "), countdown: parts.join(" ") };
 }
 
-function FaithSponsoredBanner({ enabled }) {
-  const hostRef = useRef(null);
-  const [loaded, setLoaded] = useState(false);
-
-  useEffect(() => {
-    if (!enabled) {
-      setLoaded(false);
-      return undefined;
-    }
-    const host = hostRef.current;
-    if (!host) return undefined;
-
-    let settled = false;
-    const inspect = () => {
-      const slot = host.querySelector("ins.adsbygoogle");
-      const status = slot?.getAttribute("data-ad-status");
-      const frame = slot?.querySelector("iframe") || host.querySelector("iframe");
-      const nativeAd = host.querySelector("capacitor-admob-native");
-      const nativeLoaded = Boolean(
-        nativeAd && ((nativeAd.shadowRoot && nativeAd.shadowRoot.childElementCount > 0) || nativeAd.childElementCount > 0)
-      );
-
-      if (status === "filled" || frame || nativeLoaded) {
-        settled = true;
-        setLoaded(true);
-      } else if (status === "unfilled") {
-        settled = true;
-        setLoaded(false);
-      }
-    };
-
-    let observer;
-    if (typeof MutationObserver !== "undefined") {
-      observer = new MutationObserver(inspect);
-      observer.observe(host, {
-        childList: true,
-        subtree: true,
-        attributes: true,
-        attributeFilter: ["data-ad-status"],
-      });
-    }
-    const timeoutId = window.setTimeout(() => {
-      if (!settled) setLoaded(false);
-    }, 16000);
-    inspect();
-
-    return () => {
-      if (observer) observer.disconnect();
-      window.clearTimeout(timeoutId);
-    };
-  }, [enabled]);
-
-  if (!enabled) return null;
-
-  return (
-    <div
-      ref={hostRef}
-      aria-label="Sponsored placement"
-      className={loaded ? "max-h-[90px] overflow-hidden transition-all duration-200" : "pointer-events-none max-h-0 overflow-hidden opacity-0"}
-    >
-      <div className="[&>aside]:!my-0 [&>aside]:!max-h-[90px] [&>aside]:!overflow-hidden [&>aside]:!border-0 [&>aside]:!bg-transparent [&>aside]:!p-0 [&>aside]:!shadow-none [&_ins]:!max-h-[90px] [&_ins]:!min-h-0">
-        <CommunityAdSenseUnit placement="faith-overview" />
-      </div>
-    </div>
-  );
-}
-
-
 /* =========================================================
    FAITH DASHBOARD
    ---------------------------------------------------------
@@ -336,7 +266,6 @@ function FaithHomeDashboard({
   homeKeyboardOpen,
   setHomeKeyboardOpen,
   loadHomeSnapshot,
-  adSubscriptionStatus,
 }) {
   const { theme, resolvedTheme, setTheme } = useTheme();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -627,7 +556,6 @@ function FaithHomeDashboard({
 
           <div className="faith-home-bottom-space" />
           <FaithOfflineBanner />
-          <div className="faith-home-ad-slot"><FaithSponsoredBanner enabled={adSubscriptionStatus === "free"} /></div>
         </div>
       </main>
 
@@ -763,7 +691,6 @@ export default function FaithDashboard({
   }, []);
 
   const { history: userHistory = [], loadingHistory, historyError, refetchHistory } = useHistory();
-  const revenueApi = useRevenueApi();
   const studyDaysKey = "revelacode_faith_study_days_v1_" + String(userId || "guest");
 
   const [globalSearch, setGlobalSearch] = useState("");
@@ -784,29 +711,11 @@ export default function FaithDashboard({
     studyDays: [],
     savedCount: null,
   });
-  const [adSubscriptionStatus, setAdSubscriptionStatus] = useState("checking");
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(new Date()), 60000);
     return () => window.clearInterval(timer);
   }, []);
-
-  useEffect(() => {
-    if (isGuest || userId === "guest") {
-      setAdSubscriptionStatus("free");
-      return undefined;
-    }
-    let active = true;
-    setAdSubscriptionStatus("checking");
-    revenueApi.getMySubscription({ requestScope: "" })
-      .then((response) => {
-        if (active) setAdSubscriptionStatus(response?.isPremium === true ? "premium" : "free");
-      })
-      .catch(() => {
-        if (active) setAdSubscriptionStatus("unknown");
-      });
-    return () => { active = false; };
-  }, [isGuest, userId, revenueApi]);
 
   const loadHomeSnapshot = useCallback(() => {
     setHomeSnapshot((current) => ({ ...current, status: "loading", error: false }));
@@ -1827,7 +1736,6 @@ export default function FaithDashboard({
       homeKeyboardOpen={homeKeyboardOpen}
       setHomeKeyboardOpen={setHomeKeyboardOpen}
       loadHomeSnapshot={loadHomeSnapshot}
-      adSubscriptionStatus={adSubscriptionStatus}
     />
   );
 }
