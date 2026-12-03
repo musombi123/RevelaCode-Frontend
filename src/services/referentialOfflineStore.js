@@ -150,6 +150,10 @@ export async function synchronizeReferentialChains(userId, localChains = []) {
   for (const chain of remote) if (chain?.id) merged.set(String(chain.id), { ...chain, syncStatus: "synced" });
   for (const chain of local) {
     if (!chain?.id) continue;
+    if (chain.syncStatus === "local-only") {
+      merged.set(String(chain.id), chain);
+      continue;
+    }
     const remoteChain = merged.get(String(chain.id));
     const localTime = Date.parse(chain.updatedAt || 0) || 0;
     const remoteTime = Date.parse(remoteChain?.updatedAt || 0) || 0;
