@@ -159,3 +159,22 @@ test("Bible dashboard retains labels for all supported return destinations", () 
   assert.ok(bibleDashboard.includes("dashboardLabels[previousDashboard]"));
   assert.ok(bibleDashboard.includes('.replace(/[-_]/g, " ")'));
 });
+
+
+test("Home mobile hero renders one AI composer and one suggestion row", () => {
+  const config = read("../src/components/dashboardConfig.jsx");
+  const home = config.slice(config.indexOf("function HomeDashboard"), config.indexOf("GLOBAL DASHBOARD REGISTRY"));
+  assert.equal((home.match(/className="rc-home-ai-compose"/g) || []).length, 1);
+  assert.equal((home.match(/className="rc-home-ai-suggestions"/g) || []).length, 1);
+  assert.match(home, /className="rc-home-ai-input"/);
+  assert.match(home, /setHomeAiDraft\(label\)/);
+  assert.doesNotMatch(home, /<DemoLauncher/);
+  assert.doesNotMatch(home, /formatNumber\(uses\).*opens/);
+});
+
+test("Home mobile hero and hub list use compact grouped mobile styling", () => {
+  const styles = read("../src/index.css");
+  assert.match(styles, /\.rc-home-ai-compose[\s\S]*height: 52px/);
+  assert.match(styles, /\.rc-home-hub-list[\s\S]*background: #0b1120/);
+  assert.match(styles, /\.rc-home-hub-icon[\s\S]*36px/);
+});
