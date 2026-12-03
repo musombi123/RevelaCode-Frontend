@@ -1,3 +1,5 @@
+import { readAccessToken, readTokenType } from "../auth/tokenStorage.mjs";
+
 const DB_NAME = "revelacode-referential-cache-v1";
 const STORE_NAME = "records";
 const DB_VERSION = 1;
@@ -121,12 +123,20 @@ const API = (
   "https://revelacode-backend.onrender.com"
 ).replace(/\/+$/, "");
 
+function referentialAuthHeaders(json = false) {
+  const token = readAccessToken();
+  const headers = { Accept: "application/json" };
+  if (json) headers["Content-Type"] = "application/json";
+  if (token) headers.Authorization = `${readTokenType() || "Bearer"} ${String(token).replace(/^Bearer\\s+/i, "")}`;
+  return headers;
+}
+
 export async function pushReferentialChain(userId, chain) {
   if (!userId || userId === "guest" || !chain?.id) return { synced: false, reason: "authentication-required" };
   if (typeof navigator !== "undefined" && navigator.onLine === false) return { synced: false, reason: "offline" };
   const response = await fetch(API + "/api/study/referential/chains", {
     method: "POST",
-    headers: { Accept: "application/json", "Content-Type": "application/json" },
+    headers: referentialAuthHeaders(true),
     credentials: "include",
     body: JSON.stringify(chain),
   });
@@ -140,7 +150,7 @@ export async function synchronizeReferentialChains(userId, localChains = []) {
   if (!userId || userId === "guest" || (typeof navigator !== "undefined" && navigator.onLine === false)) return local;
   const response = await fetch(API + "/api/study/referential/chains", {
     method: "GET",
-    headers: { Accept: "application/json" },
+    headers: referentialAuthHeaders(),
     credentials: "include",
   });
   const payload = await response.json().catch(() => ({}));
