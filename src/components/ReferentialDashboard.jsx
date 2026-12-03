@@ -4,15 +4,13 @@ import {
   ArrowLeft, Copy, Filter, Save, X
 } from "lucide-react";
 import FaithWorkspaceLayout from "./faith/workspace/FaithWorkspaceLayout.jsx";
-import StudyReader from "./study/StudyReader.jsx";
-import StudyFeed from "./study/StudyFeed.jsx";
 import SdaLessonAIChat from "./faith/SdaLessonAIChat.jsx";
 import { ATLAS_NODES } from "./faith/FaithAtlas.jsx";
 import ReferentialDiscoveryHub from "./faith/ReferentialDiscoveryHub.jsx";
 import { readReferentialLocal, writeReferentialLocal, pushReferentialChain, synchronizeReferentialChains } from "../services/referentialOfflineStore.js";
 import {
   AskBar, ConnectivityPill, StartChainCard, ChainList, ChainBuilder,
-  AddPassageSheet, PassageDetailSheet, LibraryStatusCard
+  AddPassageSheet, PassageDetailSheet
 } from "./faith/ReferentialMobileComponents.jsx";
 
 const CHAINS_KEY = "revelacode_referential_saved_chains_v1";
@@ -99,7 +97,6 @@ export default function ReferentialDashboard({ user, onOpenAI, onNavigate, onBac
   const [chains, setChains] = useState(readSavedChains);
   const [chainInput, setChainInput] = useState("");
   const [activeChain, setActiveChain] = useState(null);
-  const [selectedMaterial, setSelectedMaterial] = useState(null);
   const [activeFilter, setActiveFilter] = useState("all");
   const [activeSheet, setActiveSheet] = useState("");
   const [passageDetail, setPassageDetail] = useState(null);
@@ -108,8 +105,6 @@ export default function ReferentialDashboard({ user, onOpenAI, onNavigate, onBac
   const [addSubtitle, setAddSubtitle] = useState("");
   const [addText, setAddText] = useState("");
   const [connectionOffline, setConnectionOffline] = useState(() => typeof navigator !== "undefined" && navigator.onLine === false);
-  const [libraryStatus, setLibraryStatus] = useState({ state: "loading" });
-  const [libraryRetrying, setLibraryRetrying] = useState(false);
   const [aiMaterial, setAiMaterial] = useState(null);
   const [aiQuestion, setAiQuestion] = useState("");
   const [aiCopied, setAiCopied] = useState(false);
@@ -160,11 +155,6 @@ export default function ReferentialDashboard({ user, onOpenAI, onNavigate, onBac
     };
   }, [userId]);
 
-  const onLibraryStatusChange = useCallback(next => {
-    setLibraryStatus(next || { state: "loading" });
-    if (next?.state && next.state !== "loading") setLibraryRetrying(false);
-  }, []);
-
   useEffect(() => {
     const update = () => setConnectionOffline(typeof navigator !== "undefined" && navigator.onLine === false);
     window.addEventListener("online", update);
@@ -180,11 +170,10 @@ export default function ReferentialDashboard({ user, onOpenAI, onNavigate, onBac
   const handleBack = useCallback(() => {
     if (activeSheet) { setActiveSheet(""); setPassageDetail(null); return; }
     if (activeChain) { setActiveChain(null); setSavedToast(false); setSaveError(""); return; }
-    if (selectedMaterial) { setSelectedMaterial(null); return; }
     if (typeof onBack === "function") onBack();
     else if (typeof onNavigate === "function") onNavigate("faith");
     else window.history.back();
-  }, [activeSheet, activeChain, selectedMaterial, onBack, onNavigate]);
+  }, [activeSheet, activeChain, onBack, onNavigate]);
 
   useEffect(() => {
     const onEscape = event => {
@@ -255,13 +244,6 @@ export default function ReferentialDashboard({ user, onOpenAI, onNavigate, onBac
       setSaveError("Couldn't save this chain on the device. Check available storage.");
       setSavedToast(false);
     }
-  };
-
-  const retryLibrary = () => {
-    if (typeof libraryStatus.retry !== "function") return;
-    setLibraryRetrying(true);
-    setLibraryStatus(current => ({ ...current, state: "retrying" }));
-    libraryStatus.retry();
   };
 
   const addSuggestions = useMemo(() => {
@@ -389,29 +371,6 @@ export default function ReferentialDashboard({ user, onOpenAI, onNavigate, onBac
     }
   };
 
-  const handleOpenMaterial = material => {
-    if (!material) return;
-    const id = material.id ?? material._id ?? material.material_id ?? material.materialId;
-    if (id == null) {
-      console.error("Study material has no usable ID:", material);
-      return;
-    }
-    setSelectedMaterial({ ...material, id: String(id) });
-  };
-
-  const currentLibraryState = formatLibraryStatus(libraryStatus);
-
-  if (selectedMaterial?.id) {
-    return <FaithWorkspaceLayout page="referential" title="Study reader" contextData={{ material: selectedMaterial.title || "Saved study material" }} onOpenAI={onOpenAI} onNavigate={onNavigate} onBack={handleBack} panel={false} showOfflineBanner={false} showHeader={false} showAskBar={false}>
-      <main className="min-w-0 space-y-3 overflow-x-clip pb-24">
-        <header className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900">
-          <button type="button" onClick={handleBack} aria-label="Back to study chains" className={touch + " border border-slate-200 text-slate-600 dark:border-slate-700 dark:text-slate-300"}><ArrowLeft size={18}/></button>
-          <div className="min-w-0"><p className="text-[0.65rem] text-slate-500">Faith / Referential / Reader</p><h1 className="truncate text-base font-black">{selectedMaterial.title || "Study material"}</h1></div>
-        </header>
-        <StudyReader materialId={selectedMaterial.id} userId={userId} initialMaterial={selectedMaterial} onBack={handleBack}/>
-      </main>
-    </FaithWorkspaceLayout>;
-  }
 
   return <FaithWorkspaceLayout
     page="referential"
@@ -466,8 +425,6 @@ export default function ReferentialDashboard({ user, onOpenAI, onNavigate, onBac
           onOpen={chain => { setActiveChain({ ...chain, passages: [...chain.passages] }); setSavedToast(true); }}
           onStart={() => { setChainInput(""); const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches; window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" }); window.requestAnimationFrame(() => document.getElementById("referential-chain-start-input")?.focus()); }}
         />
-        <LibraryStatusCard state={currentLibraryState} onRetry={retryLibrary} retrying={libraryRetrying}/>
-        <StudyFeed userId={userId} onOpen={handleOpenMaterial} onStatusChange={onLibraryStatusChange}/>
       </>}
     </main>
 
