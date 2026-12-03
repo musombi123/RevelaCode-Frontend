@@ -14,6 +14,12 @@ const message = read("../src/components/Message.jsx");
 const appShell = read("../src/components/MainDashboardV2.jsx");
 const offlineStatus = read("../src/components/OfflineSyncStatus.jsx");
 
+test("Home ecosystem overview binds each metric icon before rendering it", () => {
+  const home = read("../src/components/dashboardConfig.jsx");
+  assert.match(home, /primaryOverview\\.map\\(\\(item\\) => \\{\\s*const Icon = item\\.icon \\|\\| WalletCards;/);
+  assert.match(home, /<Icon size=\\{17\\} \\/>/);
+});
+
 test("AI sidebar exposes user actions and a persistent weak-network mode toggle", () => {
   for (const label of [
     "AI Identity",
