@@ -127,7 +127,7 @@ function referentialAuthHeaders(json = false) {
   const token = readAccessToken();
   const headers = { Accept: "application/json" };
   if (json) headers["Content-Type"] = "application/json";
-  if (token) headers.Authorization = `${readTokenType() || "Bearer"} ${String(token).replace(/^Bearer\\s+/i, "")}`;
+  if (token) headers.Authorization = `${readTokenType() || "Bearer"} ${token}`;
   return headers;
 }
 
