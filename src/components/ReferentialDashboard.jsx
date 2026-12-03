@@ -112,7 +112,8 @@ export default function ReferentialDashboard({ user, onOpenAI, onNavigate, onBac
     const loadAndSync = async () => {
       const local = await readReferentialLocal("chains:" + String(userId));
       if (!active) return;
-      const initial = Array.isArray(local) ? local : readSavedChains().map(chain => ({ ...chain, syncStatus: "local-only" }));
+      const legacy = userId === "guest" ? readSavedChains().map(chain => ({ ...chain, syncStatus: "local-only" })) : [];
+      const initial = Array.isArray(local) ? local : legacy;
       setChains(initial);
       if (!Array.isArray(local) && initial.length) {
         try { await writeReferentialLocal("chains:" + String(userId), initial); }
