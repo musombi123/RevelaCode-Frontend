@@ -1624,9 +1624,29 @@ function HomeDashboard({
   const displayHubs = ["faith", "education", "biashara", "shamba", "community"]
     .map((key) => HOME_HUBS.find((hub) => hub.key === key))
     .filter(Boolean);
+  const hubDisplayTitles = {
+    faith: "Faith and Scripture",
+    education: "Elimu",
+    biashara: "Biashara",
+    shamba: "Shamba",
+    community: "Community",
+  };
+  const hubDisplayDescriptions = {
+    faith: "Bible study and SDA lessons",
+    education: "Schools, classes and learning",
+    biashara: "Products, sales and growth",
+    shamba: "Farms, crops and markets",
+    community: "People, groups and opportunities",
+  };
   const mostUsedKey = hasHubHistory ? sortedHubs[0]?.key : null;
   const resumeActivity = activities.find((activity) => activity.route);
   const unreadTotal = (Number(unreadCount) || 0) + systemUpdateRows.filter((item) => !item.read).length;
+  const statLabelByKey = {
+    wallet: "Wallet",
+    "biashara-orders": "Orders",
+    "shamba-farms": "Farms",
+    "community-activity": "Activity",
+  };
   const statTone = {
     wallet: "rc-home-stat-wallet",
     "biashara-orders": "rc-home-stat-biashara",
@@ -1636,7 +1656,7 @@ function HomeDashboard({
 
   return (
     <div className="rc-home-one-screen" role="region" aria-label={t("RevelaCode home")}>
-      <section className="rc-home-hero rc-home-glass" data-demo="home-welcome">
+      <section className="rc-home-hero" data-demo="home-welcome">
         <div className="rc-home-hero-copy">
           <span className="rc-home-eyebrow"><span className="rc-home-live-dot" />{t("Your connected ecosystem")}</span>
           <h1><span className="rc-home-greeting">{t(greetingKey)} </span><span>{displayName}</span></h1>
@@ -1675,14 +1695,18 @@ function HomeDashboard({
       </section>
 
       <section className="rc-home-ai-card" aria-label={t("RevelaAI assistant")} data-demo="home-revelaai">
-        <div className="rc-home-ai-top">
-          <span className="rc-home-ai-icon"><Sparkles size={20} /></span>
-          <span className="rc-home-ai-pill"><span />{t("RevelaAI assistant")}</span>
+        <div className="rc-home-ai-compose">
+          <span className="rc-home-ai-sparkle" aria-hidden="true"><Sparkles size={21} /></span>
+          <button type="button" className="rc-home-ask-bar" onClick={() => onOpenAI?.()} aria-label={t("Ask RevelaAI anything")}>
+            <span>{t("Ask RevelaAI anything")}</span>
+            <span className="rc-home-ask-submit"><ArrowRight size={20} /></span>
+          </button>
         </div>
-        <div className="rc-home-ai-copy">
-          <p>{t("Your thinking partner")}</p>
-          <h2>{t("Think with RevelaAI")}</h2>
-          <span>{t("Explore ideas, solve problems and create with intelligence.")}</span>
+        <div className="rc-home-ai-divider" />
+        <div className="rc-home-ai-shortcuts" aria-label={t("Quick AI actions")}>
+          <button type="button" onClick={() => onOpenAI?.({ question: "Help me plan my week with clear priorities and realistic tasks.", contextType: "home" })}>{t("Plan my week")}</button>
+          <button type="button" onClick={() => onOpenAI?.({ question: "Prepare a useful daily lesson for me.", contextType: "home" })}>{t("Daily lesson")}</button>
+          <button type="button" onClick={() => onOpenAI?.({ question: "Help me write and refine a piece of content.", contextType: "home" })}>{t("Write")}</button>
         </div>
         <button type="button" className="rc-home-ask-bar" onClick={() => onOpenAI?.()} aria-label={t("Ask RevelaAI anything")}>
           <span>{t("Ask RevelaAI anything")}</span><span className="rc-home-ask-submit"><ArrowRight size={17} /></span>
@@ -1730,14 +1754,9 @@ function HomeDashboard({
         })}
       </section>
 
-      <section className="rc-home-overview rc-home-glass" aria-label={t("Ecosystem overview")}>
-        <div className="rc-home-section-heading">
-          <div><span>{t("Your ecosystem")}</span><h2>{t("Overview")}</h2></div>
-          <span className={"rc-home-connected " + (ecosystemLoading || notificationsLoading ? "is-syncing" : "")}><i />{isGuest ? t("Explore mode") : ecosystemLoading || notificationsLoading ? t("Syncing") : t("Connected")}</span>
-        </div>
+      <section className="rc-home-overview" aria-label={t("Ecosystem overview")}>
         <div className="rc-home-stats">
           {primaryOverview.map((item) => {
-            const Icon = item.icon;
             const loading = !isGuest && ecosystemLoading && item.key !== "wallet";
             return (
               <button
@@ -1746,7 +1765,7 @@ function HomeDashboard({
                 disabled={!item.route}
                 onClick={() => item.route && onNavigate?.(item.route)}
                 className={"rc-home-stat " + (statTone[item.key] || "")}
-                aria-label={t(item.title) + ": " + item.value}
+                aria-label={t(statLabelByKey[item.key] || item.title) + ": " + item.value}
               >
                 <span className="rc-home-stat-icon"><Icon size={17} /></span>
                 <span className="rc-home-stat-label">{t(({ wallet: "Wallet", "biashara-orders": "Orders", "shamba-farms": "Farms", "community-activity": "Activity" })[item.key] || item.title)}</span>
@@ -1757,17 +1776,7 @@ function HomeDashboard({
         </div>
       </section>
 
-      <section className="rc-home-humanizer" aria-label={t("Humanizer Studio")}>
-        <span className="rc-home-humanizer-icon"><Sparkles size={21} /></span>
-        <div className="rc-home-humanizer-copy">
-          <span>{t("RevelaAI · Writing Studio")}</span>
-          <h2>{t("Humanizer Studio")}</h2>
-          <p>{t("Refine writing, improve clarity and prepare polished documents.")}</p>
-        </div>
-        <button type="button" onClick={() => onNavigate?.("humanizer")} aria-label={t("Open Humanizer Studio")}>
-          {t("Open")} <ArrowRight size={15} />
-        </button>
-      </section>
+
 
       {notificationToast ? (
         <button type="button" onClick={() => openHomeNotification(notificationToast)} className="rc-home-toast" aria-live="polite">

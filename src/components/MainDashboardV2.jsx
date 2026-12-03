@@ -315,8 +315,12 @@ export default function MainDashboardV2({ initialDashboardKey = null } = {}) {
     const handoff = location.state?.faithAIHandoff;
     if (!handoff || location.state?.openFaithAI !== true) return;
     setFaithAIHandoff(handoff);
-    setActiveView("faith");
-    aiReturnViewRef.current = "faith";
+    const handoffContextType = String(handoff?.contextType || "faith").toLowerCase();
+    const opensFaithWorkspace = ["faith", "scripture", "bible"].includes(handoffContextType);
+    if (opensFaithWorkspace) {
+      setActiveView("faith");
+      aiReturnViewRef.current = "faith";
+    }
     recordAIWorkspaceUse();
     setAIFullscreenOpen(true);
     try { sessionStorage.setItem("revelacode_faith_ai_handoff", JSON.stringify(handoff)); } catch { /* The React state still carries the draft. */ }
@@ -1443,7 +1447,7 @@ const BIASHARA_SECTION_KEYS = new Set(
             "
           >
             <div
-              className="
+              className="rc-home-shell-header-inner relative
                 flex
                 min-h-16
                 items-center
@@ -1542,6 +1546,8 @@ const BIASHARA_SECTION_KEYS = new Set(
                 </div>
               </div>
 
+              {activeView === "home" ? <span className="rc-home-wordmark" aria-label="RevelaCode">REVELACODE</span> : null}
+
               {/* RIGHT */}
 
               <div
@@ -1560,7 +1566,7 @@ const BIASHARA_SECTION_KEYS = new Set(
                 {/* Avatar */}
 
                 <div
-                  className="
+                  className="rc-home-avatar-frame
                     flex
                     h-10
                     items-center
@@ -1774,6 +1780,7 @@ const BIASHARA_SECTION_KEYS = new Set(
                 </div>
               )}
               <nav
+                data-dashboard={activeView}
                 aria-label="Main workspace navigation"
                 className="fixed inset-x-0 bottom-0 z-[80] border-t border-slate-200/90 bg-white/95 px-2 pt-1.5 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_rgba(15,23,42,0.08)] backdrop-blur-xl dark:border-slate-800 dark:bg-slate-950/95 lg:hidden"
               >
