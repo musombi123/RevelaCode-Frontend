@@ -119,7 +119,7 @@ const API = (
   import.meta.env.VITE_API_URL ||
   import.meta.env.VITE_BACKEND_URL ||
   "https://revelacode-backend.onrender.com"
-).replace(/\\/+$/, "");
+).replace(/\/+$/, "");
 
 export async function pushReferentialChain(userId, chain) {
   if (!userId || userId === "guest" || !chain?.id) return { synced: false, reason: "authentication-required" };
