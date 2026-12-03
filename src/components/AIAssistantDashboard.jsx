@@ -553,7 +553,7 @@ export default function AIAssistantDashboard({
       .filter(([, value]) => value !== undefined && value !== null && String(value).trim() !== "")
       .map(([key, value]) => key + "=" + (typeof value === "string" ? value : JSON.stringify(value)))
       .join("; ");
-    const draft = handoff?. === "home"
+    const draft = handoff?.contextType === "home"
       ? question
       : question + "\n\nFaith context: page=" + String(handoff?.contextType || "faith") + (details ? "; " + details : "");
     setFaithDraftText(draft);
