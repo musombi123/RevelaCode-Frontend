@@ -119,6 +119,7 @@ export async function writeReferentialLocal(key, value) {
 
 const API = (
   import.meta.env.VITE_API_URL ||
+  import.meta.env.VITE_REVELACODE_URL ||
   import.meta.env.VITE_BACKEND_URL ||
   "https://revelacode-backend.onrender.com"
 ).replace(/\/+$/, "");
