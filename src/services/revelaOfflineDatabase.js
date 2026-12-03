@@ -23,6 +23,27 @@ const ENTITY_TABLE = Object.freeze({
 
 const APPEND_ONLY_TABLES = new Set(["fees", "inventory", "transactions", "attendance", "assessments", "soil_tests", "activities", "harvests"]);
 
+const OFFLINE_EVENT_CONTRACTS = Object.freeze({
+  elimu: Object.freeze({
+    student: ["create", "append", "update"],
+    fee: ["append"],
+    attendance: ["append"],
+    assessment: ["append"],
+  }),
+  biashara: Object.freeze({
+    product: ["create", "update"],
+    inventory: ["append", "adjust"],
+    sale: ["create", "append"],
+    expense: ["create", "append"],
+  }),
+  shamba: Object.freeze({
+    crop: ["create", "update"],
+    soil_test: ["create", "append"],
+    activity: ["create", "append"],
+    harvest: ["create", "append"],
+  }),
+});
+
 let browserDbPromise;
 
 function clean(value, max = 160) {
@@ -47,6 +68,10 @@ export function normalizeOfflineEvent(input, defaults = {}) {
   if (!["elimu", "biashara", "shamba"].includes(module)) throw new TypeError("Unsupported offline sync module. Faith, Identity and Community require their own domain-specific sync contracts.");
   if (!entity) throw new TypeError("entity is required.");
   if (!["create", "append", "adjust", "update"].includes(operation)) throw new TypeError("Unsupported offline operation.");
+  const allowedOperations = OFFLINE_EVENT_CONTRACTS[module]?.[entity];
+  if (!allowedOperations || !allowedOperations.includes(operation)) {
+    throw new TypeError("Unsupported offline event for " + module + ": " + entity + "/" + operation + ".");
+  }
   if (APPEND_ONLY_TABLES.has(ENTITY_TABLE[entity]) && operation === "update") throw new TypeError("Financial events are append-only and cannot be updated.");
   if (operation === "update" && !recordId) throw new TypeError("recordId is required for an update.");
   const version = Number.isSafeInteger(input.version) && input.version > 0 ? input.version : 1;
