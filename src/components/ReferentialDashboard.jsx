@@ -121,7 +121,7 @@ export default function ReferentialDashboard({ user, onOpenAI, onNavigate, onBac
     const loadAndSync = async () => {
       const local = await readReferentialLocal("chains:" + String(userId));
       if (!active) return;
-      const initial = Array.isArray(local) ? local : readSavedChains();
+      const initial = Array.isArray(local) ? local : readSavedChains().map(chain => ({ ...chain, syncStatus: "local-only" }));
       setChains(initial);
       if (!Array.isArray(local) && initial.length) {
         try { await writeReferentialLocal("chains:" + String(userId), initial); }
@@ -152,9 +152,11 @@ export default function ReferentialDashboard({ user, onOpenAI, onNavigate, onBac
       }
     };
     window.addEventListener("online", onOnline);
+    window.addEventListener("focus", onOnline);
     return () => {
       active = false;
       window.removeEventListener("online", onOnline);
+      window.removeEventListener("focus", onOnline);
     };
   }, [userId]);
 
