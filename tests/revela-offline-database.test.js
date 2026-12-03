@@ -128,3 +128,67 @@ test("ordinary offline events remain eligible for automatic retry", () => {
   });
   assert.equal(event.sync_status, "pending");
 });
+
+
+test("rejects modules without a server-side batch-sync contract", () => {
+  for (const module of ["faith", "identity", "community"]) {
+    assert.throws(() => normalizeOfflineEvent({
+      scope: "user:123",
+      module,
+      entity: "note",
+      operation: "create",
+      record: { text: "Local draft" },
+      eventId: "unsupported-" + module,
+    }), /require their own domain-specific sync contracts/);
+  }
+});
+
+test("keeps school attendance and assessments append-only in the local database", () => {
+  const attendance = normalizeOfflineEvent({
+    scope: "user:123",
+    module: "elimu",
+    entity: "attendance",
+    operation: "append",
+    record: { student_id: "student-01", date: "2026-12-03", status: "present" },
+    eventId: "attendance-01",
+  });
+  const assessment = normalizeOfflineEvent({
+    scope: "user:123",
+    module: "elimu",
+    entity: "assessment",
+    operation: "append",
+    record: { student_id: "student-01", score: 82 },
+    eventId: "assessment-01",
+  });
+  assert.equal(attendance.table, "attendance");
+  assert.equal(assessment.table, "assessments");
+  assert.throws(() => normalizeOfflineEvent({
+    scope: "user:123",
+    module: "elimu",
+    entity: "attendance",
+    operation: "update",
+    recordId: "attendance-01",
+    record: { status: "absent" },
+  }), /append-only/);
+});
+
+test("maps Shamba append events to stable local entity tables", () => {
+  const soilTest = normalizeOfflineEvent({
+    scope: "user:123",
+    module: "shamba",
+    entity: "soil_test",
+    operation: "append",
+    record: { farm_id: "farm-01", measured_ph: 5.8 },
+    eventId: "soil-01",
+  });
+  const harvest = normalizeOfflineEvent({
+    scope: "user:123",
+    module: "shamba",
+    entity: "harvest",
+    operation: "append",
+    record: { farm_id: "farm-01", quantity: 12 },
+    eventId: "harvest-01",
+  });
+  assert.equal(soilTest.table, "soil_tests");
+  assert.equal(harvest.table, "harvests");
+});
