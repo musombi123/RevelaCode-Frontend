@@ -745,10 +745,24 @@ export default function AIAssistantDashboard({
     }
   };
 
-  // On-device mode is an explicit, session-only privacy choice. A Free
-  // subscription still uses the hosted Adaptive model unless the user selects
-  // this mode; do not persist it and unexpectedly downgrade later sessions.
-  const [freeMode, setFreeMode] = useState(false);
+  // Remember the user's weak-network preference on this device. This is a
+  // local UI preference, not an account entitlement or a change to the Free plan.
+  const [freeMode, setFreeMode] = useState(() => {
+    try {
+      return typeof window !== "undefined" &&
+        window.localStorage.getItem("revelaai.free_mode.v1") === "true";
+    } catch {
+      return false;
+    }
+  });
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem("revelaai.free_mode.v1", freeMode ? "true" : "false");
+    } catch {
+      // Storage can be unavailable in private browsing; the in-memory choice still works.
+    }
+  }, [freeMode]);
 
   // The backend owns specialist routing. The UI never pins a conversation to one hub.
   const activeBrainHub = "auto";
@@ -2068,13 +2082,15 @@ export default function AIAssistantDashboard({
             .slice(-6)
             .map((item) => item.role + ": " + String(item.text || "").slice(0, 300))
             .join("\n");
-          // Never silently replace a failed hosted model with weaker local
-          // templates. Local answers are used only when the user explicitly
-          // selected On-device mode for this session.
-          const localFallback = !workspaceRequested && freeMode
+          // Use local reasoning only when explicitly selected or when a network
+          // failure prevents the hosted service from responding. Never mask a
+          // provider/model pipeline error or a failed workspace operation.
+          const localFallback = !workspaceRequested && !isProviderPipelineFailure && (freeMode || isNetworkFailure)
             ? answerLocally(cleaned || userDisplayText, recentContext)
             : "";
-          const localFallbackNotice = "On-device mode is active. This answer was generated locally without a hosted model.";
+          const localFallbackNotice = freeMode
+            ? "On-device mode is active. This answer was generated locally without a hosted model."
+            : "The hosted service could not be reached. This limited answer was generated locally; reconnect for full Adaptive responses.";
           const visibleText = workspaceRequested
             ? "Workspace execution failed: " + String(error?.message || "RevelaAI could not create this artifact.") + " No artifact was created."
             : isProviderPipelineFailure
