@@ -97,5 +97,5 @@ test("existing tool picker choices remain available alongside the programming ID
   ]) {
     assert.ok(inputBar.includes(label), "Missing existing tool option: " + label);
   }
-  assert.match(inputBar, /\["\\/code", "Code generation", Code2\]/);
+  assert.ok(inputBar.includes('["/code", "Code generation", Code2]'));
 });
