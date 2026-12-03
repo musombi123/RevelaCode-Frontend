@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft, ArrowRight, BookOpen, BrainCircuit, Clock3, Compass,
-  Languages, Link2, Map, Network, Search, Sparkles, Wifi, WifiOff
+  Languages, Link2, Network, Search, Sparkles, Wifi, WifiOff
 } from "lucide-react";
 import { readReferentialLocal, writeReferentialLocal } from "../../services/referentialOfflineStore.js";
 
@@ -80,10 +80,15 @@ export default function ReferentialDiscoveryHub({ nodes = [], onOpenBible, onAsk
     if (!term) return;
     setRootwordLoading(true);
     setRootwordError("");
+    setRootwords([]);
+    let cachedResults = [];
     const cacheKey = "rootword:" + term.toLowerCase();
     try {
       const cached = await readReferentialLocal(cacheKey);
-      if (Array.isArray(cached) && cached.length) setRootwords(cached);
+      if (Array.isArray(cached)) {
+        cachedResults = cached;
+        if (cached.length) setRootwords(cached);
+      }
       if (!online) {
         if (!Array.isArray(cached) || !cached.length) setRootwordError("This word has not been saved on this device yet. Connect once to download its research record.");
         setRootwordLoading(false);
@@ -100,7 +105,7 @@ export default function ReferentialDiscoveryHub({ nodes = [], onOpenBible, onAsk
       await writeReferentialLocal(cacheKey, results);
       if (!results.length) setRootwordError("No lexical records found for this search yet.");
     } catch (error) {
-      if (!rootwords.length) setRootwordError(error?.message || "Unable to search right now.");
+      if (!cachedResults.length) setRootwordError(error?.message || "Unable to search right now.");
     } finally {
       setRootwordLoading(false);
     }
