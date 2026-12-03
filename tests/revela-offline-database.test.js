@@ -192,3 +192,22 @@ test("maps Shamba append events to stable local entity tables", () => {
   assert.equal(soilTest.table, "soil_tests");
   assert.equal(harvest.table, "harvests");
 });
+
+
+test("rejects offline event types not supported by the backend domain processor", () => {
+  const invalidEvents = [
+    { module: "elimu", entity: "student", operation: "delete" },
+    { module: "elimu", entity: "attendance", operation: "update" },
+    { module: "biashara", entity: "inventory", operation: "update" },
+    { module: "shamba", entity: "harvest", operation: "update" },
+    { module: "shamba", entity: "farm_profile", operation: "create" },
+  ];
+  for (const item of invalidEvents) {
+    assert.throws(() => normalizeOfflineEvent({
+      scope: "user:123",
+      ...item,
+      record: { id: "record-01" },
+      eventId: "invalid-" + item.module + "-" + item.entity + "-" + item.operation,
+    }), /Unsupported offline event/);
+  }
+});
