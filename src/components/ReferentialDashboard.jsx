@@ -17,6 +17,9 @@ const CHAINS_KEY = "revelacode_referential_saved_chains_v1";
 const ATLAS_HANDOFF_KEY = "revelacode_referential_pending_atlas_chain";
 const BIBLE_REFERENCE_KEY = "revelacode_pending_bible_reference";
 
+// Shared accessible button treatment used by compact controls in this dashboard.
+const touch = "inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100";
+
 function readSavedChains() {
   if (typeof window === "undefined") return [];
   try {
