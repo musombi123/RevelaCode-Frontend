@@ -45,7 +45,7 @@ export async function readReferentialLocal(key) {
   if (native?.kvGet) {
     try {
       const result = await native.kvGet({ storeName: "referential", key: safeKey });
-      if (result?.value !== undefined && result?.value !== null) return result.value;
+      if (result?.value !== undefined && result?.value !== null) return result.value?.value ?? result.value;
     } catch (error) {
       console.warn("Referential SQLite read unavailable; checking browser cache.", error);
     }
@@ -113,4 +113,54 @@ export async function writeReferentialLocal(key, value) {
   } catch (error) {
     throw new Error("Could not save Referential data on this device: " + (error?.message || "storage unavailable"));
   }
+}
+
+const API = (
+  import.meta.env.VITE_API_URL ||
+  import.meta.env.VITE_BACKEND_URL ||
+  "https://revelacode-backend.onrender.com"
+).replace(/\\/+$/, "");
+
+export async function pushReferentialChain(userId, chain) {
+  if (!userId || userId === "guest" || !chain?.id) return { synced: false, reason: "authentication-required" };
+  if (typeof navigator !== "undefined" && navigator.onLine === false) return { synced: false, reason: "offline" };
+  const response = await fetch(API + "/api/study/referential/chains", {
+    method: "POST",
+    headers: { Accept: "application/json", "Content-Type": "application/json" },
+    credentials: "include",
+    body: JSON.stringify(chain),
+  });
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(payload?.message || payload?.error || "Referential synchronization failed.");
+  return { synced: true, chain: payload?.chain || { ...chain, syncStatus: "synced" } };
+}
+
+export async function synchronizeReferentialChains(userId, localChains = []) {
+  const local = Array.isArray(localChains) ? localChains : [];
+  if (!userId || userId === "guest" || (typeof navigator !== "undefined" && navigator.onLine === false)) return local;
+  const response = await fetch(API + "/api/study/referential/chains", {
+    method: "GET",
+    headers: { Accept: "application/json" },
+    credentials: "include",
+  });
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(payload?.message || payload?.error || "Could not download synchronized research.");
+  const remote = Array.isArray(payload?.chains) ? payload.chains : [];
+  const merged = new Map();
+  for (const chain of remote) if (chain?.id) merged.set(String(chain.id), { ...chain, syncStatus: "synced" });
+  for (const chain of local) {
+    if (!chain?.id) continue;
+    const remoteChain = merged.get(String(chain.id));
+    const localTime = Date.parse(chain.updatedAt || 0) || 0;
+    const remoteTime = Date.parse(remoteChain?.updatedAt || 0) || 0;
+    if (!remoteChain || localTime >= remoteTime) {
+      try {
+        const result = await pushReferentialChain(userId, chain);
+        merged.set(String(chain.id), { ...chain, ...(result.chain || {}), syncStatus: "synced" });
+      } catch {
+        merged.set(String(chain.id), { ...chain, syncStatus: "pending" });
+      }
+    }
+  }
+  return [...merged.values()].sort((a, b) => (Date.parse(b.updatedAt || 0) || 0) - (Date.parse(a.updatedAt || 0) || 0)).slice(0, 100);
 }
