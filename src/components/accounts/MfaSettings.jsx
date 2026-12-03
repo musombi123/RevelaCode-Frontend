@@ -297,7 +297,7 @@ export default function MfaSettings() {
                           <p className="mt-0.5 text-[11px] text-gray-500 dark:text-gray-400">Last used: {device.last_used_at ? new Date(device.last_used_at).toLocaleString() : "Not available"}</p>
                           <p className="text-[11px] text-gray-500 dark:text-gray-400">Expires: {device.expires_at ? new Date(device.expires_at).toLocaleDateString() : "Unknown"}</p>
                         </div>
-                        <button type="button" onClick={() => revokeTrustedDevice(device.id)} disabled={mfaBusy} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-rose-200 px-3 text-xs font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-50 dark:border-rose-900/60 dark:text-rose-300 dark:hover:bg-rose-950/30"><Trash2 className="h-3.5 w-3.5"/> Revoke</button>
+                        <button type="button" onClick={() => revokeTrustedDevice(device.id)} disabled={mfaBusy} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-rose-200 px-3 text-xs font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-50 dark:border-rose-900/60 dark:text-rose-300 dark:hover:bg-rose-950/30"><Trash2 className="h-3.5 w-3.5"/> Remove</button>
                       </div>
                     ))}
                     <button type="button" onClick={revokeAllTrustedDevices} disabled={mfaBusy} className="mt-2 inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg border border-rose-200 px-3 text-xs font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-50 dark:border-rose-900/60 dark:text-rose-300 dark:hover:bg-rose-950/30">
