@@ -90,7 +90,7 @@ function makeChain(value) {
 
 export default function ReferentialDashboard({ user, onOpenAI, onNavigate, onBack }) {
   const userId = user?.id ?? user?._id ?? user?.user_id ?? user?.contact ?? "guest";
-  const [chains, setChains] = useState(readSavedChains);
+  const [chains, setChains] = useState([]);
   const [chainInput, setChainInput] = useState("");
   const [activeChain, setActiveChain] = useState(null);
   const [activeFilter, setActiveFilter] = useState("all");
