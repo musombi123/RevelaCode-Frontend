@@ -39,3 +39,21 @@ test("Faith mobile pages remain content-height so they do not create nested scro
   assert.ok(nativeMain.includes("height: auto !important"));
   assert.ok(nativeMain.includes("overflow: visible !important"));
 });
+
+
+test("Faith dashboard does not render advertisements or request ad subscription status", () => {
+  const dashboard = read("../src/components/FaithDashboard.jsx");
+  const styles = read("../src/components/faith/faith-dashboard.css");
+
+  for (const marker of [
+    "FaithSponsoredBanner",
+    "CommunityAdSenseUnit",
+    "adSubscriptionStatus",
+    "useRevenueApi",
+    "adsbygoogle",
+    "capacitor-admob-native",
+  ]) {
+    assert.ok(!dashboard.includes(marker), `Faith dashboard should not contain ${marker}`);
+  }
+  assert.ok(!styles.includes("faith-home-ad-slot"));
+});
