@@ -44,7 +44,6 @@ import {
 } from "./hooks/useNotifications.jsx";
 import usePreferences from "./hooks/usePreferences.jsx";
 import { useHistory } from "@/context/HistoryContext.jsx";
-import DemoLauncher from "@/demo/DemoLauncher.jsx";
 import { ErrorBoundary } from "./common/ErrorBoundary.jsx";
 
 /* ======================================================
@@ -1107,6 +1106,7 @@ function HomeDashboard({
   }, []);
 
   const [notificationToast, setNotificationToast] = useState(null);
+  const [homeAiDraft, setHomeAiDraft] = useState("");
   const seenNotificationIds = React.useRef(new Set());
   const notificationFeedInitialized = React.useRef(false);
 
@@ -1657,102 +1657,86 @@ function HomeDashboard({
 
   return (
     <div className="rc-home-one-screen" role="region" aria-label={t("RevelaCode home")}>
-      <section className="rc-home-hero" data-demo="home-welcome">
+      <section className="rc-home-hero" data-demo="home-welcome" aria-label={t("Welcome")}>
         <div className="rc-home-hero-copy">
-          <span className="rc-home-eyebrow"><span className="rc-home-live-dot" />{t("Your connected ecosystem")}</span>
-          <h1><span className="rc-home-greeting">{t(greetingKey)} </span><span>{displayName}</span></h1>
-          <p>{t("Learn, build, grow and connect across one intelligent ecosystem.")}</p>
-          <div className="rc-home-hero-actions">
-            <DemoLauncher startAt="home" />
-            <span className="rc-home-last-activity" title={prettyTime || lastActivityText || t("No activity yet")}>
-              <History size={14} aria-hidden="true" />
-              <b>{t("Last activity")}</b>
-              <span>{prettyTime || lastActivityText || t("No activity yet")}</span>
-            </span>
-            {isGuest ? (
-              <button type="button" className="rc-home-meta-chip" onClick={() => onRequestSignIn?.()}>
-                <UserCircle size={14} /><span>{t("Sign in")}</span>
-              </button>
-            ) : null}
-            {resumeActivity ? (
-              <button type="button" className="rc-home-meta-chip" onClick={() => onNavigate?.(resumeActivity.route)} aria-label={t("Continue") + ": " + resumeActivity.title}>
-                <History size={14} /><span>{t("Continue")}</span>
-              </button>
-            ) : null}
-            <details className="rc-home-notification-menu">
-              <summary className="rc-home-meta-chip" aria-label={t("Notifications") + ": " + formatNumber(unreadTotal) + " " + t("unread")}>
-                <Bell size={14} /><span>{notificationsLoading ? "…" : formatNumber(unreadTotal)} {t("unread")}</span>
-                {unreadTotal > 0 ? <i /> : null}
-              </summary>
-              <div className="rc-home-notification-popover">{renderHomeNotifications()}</div>
-            </details>
-          </div>
-        </div>
-        <div className="rc-home-hero-mark" aria-hidden="true">
-          <span className="rc-home-orbit rc-home-orbit-one" />
-          <span className="rc-home-orbit rc-home-orbit-two" />
-          <span className="rc-home-hero-core"><Layers size={34} /></span>
+          <span className="rc-home-greeting">{t(greetingKey)}</span>
+          <h1>{displayName}</h1>
         </div>
       </section>
 
       <section className="rc-home-ai-card" aria-label={t("RevelaAI assistant")} data-demo="home-revelaai">
-        <div className="rc-home-ai-compose">
-          <span className="rc-home-ai-sparkle" aria-hidden="true"><Sparkles size={21} /></span>
-          <button type="button" className="rc-home-ask-bar" onClick={() => onOpenAI?.()} aria-label={t("Ask RevelaAI anything")}>
-            <span>{t("Ask RevelaAI anything")}</span>
-            <span className="rc-home-ask-submit"><ArrowRight size={20} /></span>
+        <form
+          className="rc-home-ai-compose"
+          onSubmit={(event) => {
+            event.preventDefault();
+            const question = homeAiDraft.trim();
+            if (!question) {
+              onOpenAI?.();
+              return;
+            }
+            onOpenAI?.({ question, contextType: "home" });
+            setHomeAiDraft("");
+          }}
+        >
+          <Sparkles className="rc-home-ai-sparkle" size={18} aria-hidden="true" />
+          <input
+            className="rc-home-ai-input"
+            type="text"
+            value={homeAiDraft}
+            onChange={(event) => setHomeAiDraft(event.target.value)}
+            placeholder={t("Ask RevelaAI anything")}
+            aria-label={t("Ask RevelaAI anything")}
+            autoComplete="off"
+          />
+          <button className="rc-home-ask-submit" type="submit" aria-label={t("Send to RevelaAI")}>
+            <ArrowRight size={18} aria-hidden="true" />
           </button>
-        </div>
-        <div className="rc-home-ai-divider" />
-        <div className="rc-home-ai-shortcuts" aria-label={t("Quick AI actions")}>
-          <button type="button" onClick={() => onOpenAI?.({ question: "Help me plan my week with clear priorities and realistic tasks.", contextType: "home" })}>{t("Plan my week")}</button>
-          <button type="button" onClick={() => onOpenAI?.({ question: "Prepare a useful daily lesson for me.", contextType: "home" })}>{t("Daily lesson")}</button>
-          <button type="button" onClick={() => onOpenAI?.({ question: "Help me write and refine a piece of content.", contextType: "home" })}>{t("Write")}</button>
-        </div>
-        <button type="button" className="rc-home-ask-bar" onClick={() => onOpenAI?.()} aria-label={t("Ask RevelaAI anything")}>
-          <span>{t("Ask RevelaAI anything")}</span><span className="rc-home-ask-submit"><ArrowRight size={17} /></span>
-        </button>
+        </form>
         <div className="rc-home-ai-suggestions" aria-label={t("Quick prompts")}>
           {[
-            [t("Plan my week"), "Help me plan my week"],
-            [t("Daily lesson"), "Prepare a daily learning lesson"],
-            [t("Write"), "Help me write and improve a document"],
-          ].map(([label, prompt]) => (
-            <button key={label} type="button" onClick={() => onOpenAI?.({ question: prompt, contextType: "home" })}>{label}</button>
+            t("Plan my week"),
+            t("Daily lesson"),
+            t("Write"),
+          ].map((label) => (
+            <button
+              key={label}
+              type="button"
+              onClick={() => setHomeAiDraft(label)}
+            >
+              {label}
+            </button>
           ))}
         </div>
       </section>
 
+      <div className="rc-home-mobile-hub-heading" aria-label={t("Your connected hubs")}>
+        <span>{t("YOUR HUBS")}</span>
+        <span>{ecosystemLoading || notificationsLoading ? t("Syncing") : t("All connected")}</span>
+      </div>
       <section className="rc-home-hubs" aria-label={t("Your connected hubs")} data-demo="home-hubs">
-        <div className="rc-home-mobile-hub-heading">
-          <span>{t("YOUR HUBS")}</span>
-          <span>{ecosystemLoading || notificationsLoading ? t("Syncing") : t("All connected")}</span>
+        <div className="rc-home-hub-list">
+          {displayHubs.map((hub) => {
+            const Icon = hub.icon;
+            const isFaith = hub.key === "faith";
+            return (
+              <button
+                key={hub.key}
+                type="button"
+                onClick={() => handleHubOpen(hub.key)}
+                data-demo={"home-hub-" + hub.key}
+                aria-label={t("Open") + " " + t(hub.title)}
+                className={"rc-home-hub rc-home-hub-" + hub.key}
+              >
+                <span className="rc-home-hub-icon"><Icon size={19} strokeWidth={2} /></span>
+                <span className="rc-home-hub-copy">
+                  <span className="rc-home-hub-title">{t(hubDisplayTitles[hub.key] || hub.title)}</span>
+                  <span className="rc-home-hub-description">{t(hubDisplayDescriptions[hub.key] || hub.description)}</span>
+                </span>
+                {isFaith ? <span className="rc-home-top-badge">{t("Top")}</span> : <ArrowRight size={16} className="rc-home-hub-arrow" aria-hidden="true" />}
+              </button>
+            );
+          })}
         </div>
-        {displayHubs.map((hub) => {
-          const Icon = hub.icon;
-          const uses = Number(hubUsage[hub.key]?.count) || 0;
-          const group = HOME_HUB_GROUPS.find((item) => item.hubKeys.includes(hub.key));
-          const isMostUsed = mostUsedKey === hub.key && uses > 0;
-          return (
-            <button
-              key={hub.key}
-              type="button"
-              onClick={() => handleHubOpen(hub.key)}
-              data-demo={"home-hub-" + hub.key}
-              aria-label={t("Open") + " " + t(hub.title)}
-              className={"rc-home-hub rc-home-hub-" + hub.key}
-            >
-              <span className="rc-home-hub-head">
-                <span className="rc-home-hub-icon"><Icon size={21} strokeWidth={2} /></span>
-                {isMostUsed ? <span className="rc-home-top-badge">{t("Top")}</span> : <ArrowRight size={16} className="rc-home-hub-arrow" />}
-              </span>
-              <span className="rc-home-hub-group">{t(group?.title || "Your hubs")}</span>
-              <span className="rc-home-hub-title">{t(hub.title)}</span>
-              <span className="rc-home-hub-description">{t(hub.description)}</span>
-              <span className="rc-home-hub-footer"><span className="rc-home-hub-status" />{formatNumber(uses)} {t(uses === 1 ? "open" : "opens")}</span>
-            </button>
-          );
-        })}
       </section>
 
       <section className="rc-home-overview" aria-label={t("Ecosystem overview")}>
