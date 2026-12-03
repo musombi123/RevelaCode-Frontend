@@ -11,6 +11,12 @@ function nativeDatabase() {
   return window.Capacitor?.Plugins?.RevelaLocalDatabase || null;
 }
 
+function desktopDatabaseInvoke() {
+  if (typeof window === "undefined") return null;
+  const invoke = window.__TAURI__?.core?.invoke;
+  return typeof invoke === "function" ? invoke : null;
+}
+
 function openBrowserDatabase() {
   if (typeof indexedDB === "undefined") return Promise.resolve(null);
   if (!dbPromise) {
@@ -53,6 +59,16 @@ export async function readReferentialLocal(key) {
     }
   }
 
+  const invoke = desktopDatabaseInvoke();
+  if (invoke) {
+    try {
+      const result = await invoke("offline_kv_get", { storeName: "referential", key: safeKey });
+      if (result?.value !== undefined && result?.value !== null) return result.value?.value ?? result.value;
+    } catch (error) {
+      console.warn("Referential desktop SQLite read unavailable; checking browser cache.", error);
+    }
+  }
+
   const db = await openBrowserDatabase();
   if (db) {
     try {
@@ -90,6 +106,20 @@ export async function writeReferentialLocal(key, value) {
       return { stored: true, engine: "sqlite" };
     } catch (error) {
       console.warn("Referential SQLite write unavailable; using browser cache.", error);
+    }
+  }
+
+  const invoke = desktopDatabaseInvoke();
+  if (invoke) {
+    try {
+      await invoke("offline_kv_put", {
+        storeName: "referential",
+        key: safeKey,
+        value: { value, savedAt: new Date().toISOString() },
+      });
+      return { stored: true, engine: "sqlite" };
+    } catch (error) {
+      console.warn("Referential desktop SQLite write unavailable; using browser cache.", error);
     }
   }
 
