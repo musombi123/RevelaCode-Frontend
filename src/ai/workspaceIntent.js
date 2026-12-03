@@ -155,6 +155,12 @@ export function inferWorkspaceExport(prompt, attachedFile = null) {
     };
   }
 
+  // Explicit document formats take precedence over presentation-topic words.
+  if (/\b(?:word document|pdf)\b/i.test(text) && !imageContext) {
+    return /\bpdf\b/i.test(text)
+      ? { command: "/doc", format: "pdf", extension: "pdf" }
+      : { command: "/doc", format: "word", extension: "docx" };
+  }
   if (PRESENTATION_REQUEST.test(text)) return { command: "/deck", format: "powerpoint", extension: "pptx" };
   if (/\b(?:comma[- ]separated values|csv export|export csv|as csv)\b/i.test(text)) {
     return { command: "/sheet", format: "csv", extension: "csv" };
