@@ -8,6 +8,8 @@ import StudyReader from "./study/StudyReader.jsx";
 import StudyFeed from "./study/StudyFeed.jsx";
 import SdaLessonAIChat from "./faith/SdaLessonAIChat.jsx";
 import { ATLAS_NODES } from "./faith/FaithAtlas.jsx";
+import ReferentialDiscoveryHub from "./faith/ReferentialDiscoveryHub.jsx";
+import { readReferentialLocal, writeReferentialLocal } from "../services/referentialOfflineStore.js";
 import {
   AskBar, ConnectivityPill, StartChainCard, ChainList, ChainBuilder,
   AddPassageSheet, PassageDetailSheet, LibraryStatusCard
@@ -114,6 +116,25 @@ export default function ReferentialDashboard({ user, onOpenAI, onNavigate, onBac
   const [savedToast, setSavedToast] = useState(false);
   const [saveError, setSaveError] = useState("");
 
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      const local = await readReferentialLocal("chains:" + String(userId));
+      if (!active) return;
+      if (Array.isArray(local)) {
+        setChains(local);
+        return;
+      }
+      const legacy = readSavedChains();
+      setChains(legacy);
+      if (legacy.length) {
+        try { await writeReferentialLocal("chains:" + String(userId), legacy); }
+        catch (error) { console.warn("Legacy Referential chains could not be migrated to local storage.", error); }
+      }
+    })();
+    return () => { active = false; };
+  }, [userId]);
+
   const onLibraryStatusChange = useCallback(next => {
     setLibraryStatus(next || { state: "loading" });
     if (next?.state && next.state !== "loading") setLibraryRetrying(false);
@@ -171,7 +192,7 @@ export default function ReferentialDashboard({ user, onOpenAI, onNavigate, onBac
     setSaveError("");
   };
 
-  const saveChain = () => {
+  const saveChain = async () => {
     if (!activeChain || !Array.isArray(activeChain.passages) || !activeChain.passages.length) return;
     const saved = {
       ...activeChain,
@@ -188,7 +209,8 @@ export default function ReferentialDashboard({ user, onOpenAI, onNavigate, onBac
     try {
       const current = readSavedChains();
       const next = [saved, ...current.filter(chain => chain.id !== saved.id)].slice(0, 100);
-      localStorage.setItem(CHAINS_KEY, JSON.stringify(next));
+      await writeReferentialLocal("chains:" + String(userId), next);
+      try { localStorage.setItem(CHAINS_KEY, JSON.stringify(next)); } catch { /* SQLite/IndexedDB is the primary store. */ }
       setChains(next);
       setActiveChain(saved);
       setSavedToast(true);
@@ -399,6 +421,7 @@ export default function ReferentialDashboard({ user, onOpenAI, onNavigate, onBac
           </div>
           <button type="button" onClick={() => setActiveSheet("filter")} aria-label="Filter saved chains" className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100"><Filter size={18}/></button>
         </header>
+        <ReferentialDiscoveryHub nodes={ATLAS_NODES} onOpenBible={openBible} onAskAI={askAI}/>
         <ConnectivityPill state={connectionOffline ? "offline" : "online"} offlineText="Offline · saved chains available"/>
         <AskBar online={!connectionOffline} onAsk={askAI} placeholder="Ask how passages connect" offlinePlaceholder="Ask how passages connect" storageKey="revelacode_referential_saved_questions_v1"/>
         <StartChainCard value={chainInput} onChange={setChainInput} onStart={startChain}/>
