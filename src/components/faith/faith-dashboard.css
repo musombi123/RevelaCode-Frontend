@@ -464,7 +464,6 @@
   clip-path: polygon(0 0,100% 0,100% 88%,75% 100%,56% 86%,31% 100%,0 83%);
   transform: rotate(8deg);
 }
-.faith-home-ad-slot { margin-top: 22px; }
 @media (max-width: 640px) {
   .faith-home-mobile-search {
     display: flex;
