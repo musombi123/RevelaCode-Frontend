@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { ShieldCheck, KeyRound, RefreshCw, MonitorSmartphone, Trash2 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext.jsx";
-import { readTrustedDeviceToken } from "@/auth/tokenStorage.mjs";
+import { readTrustedDeviceToken, clearTrustedDeviceToken } from "@/auth/tokenStorage.mjs";
 
 const baseUrl = import.meta.env.VITE_REVELACODE_URL
   || import.meta.env.VITE_BACKEND_URL
@@ -75,6 +75,10 @@ export default function MfaSettings() {
     try {
       setMfaBusy(true);
       await mfaRequest(`/api/auth/trusted-devices/${encodeURIComponent(deviceId)}`, null, "DELETE");
+      const removedDevice = trustedDevices.find((device) => device.id === deviceId);
+      if (removedDevice?.current_device && window.Capacitor?.isNativePlatform?.()) {
+        await clearTrustedDeviceToken();
+      }
       setTrustedDevices((current) => current.filter((device) => device.id !== deviceId));
       setMfaMessage("Trusted device revoked. It will need authenticator verification at its next sign-in.");
     } catch (error) {
@@ -90,6 +94,7 @@ export default function MfaSettings() {
     try {
       setMfaBusy(true);
       await mfaRequest("/api/auth/trusted-devices", null, "DELETE");
+      if (window.Capacitor?.isNativePlatform?.()) await clearTrustedDeviceToken();
       setTrustedDevices([]);
       setMfaMessage("All trusted devices have been revoked. Every device will need two-step verification at its next sign-in.");
     } catch (error) {
