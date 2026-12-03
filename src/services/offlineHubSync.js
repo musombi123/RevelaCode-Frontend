@@ -223,7 +223,7 @@ export function shouldQueueOfflineMutation(url, method, body) {
   if (typeof FormData !== "undefined" && body instanceof FormData) return false;
   if (body instanceof Blob || body instanceof ArrayBuffer || body instanceof URLSearchParams) return false;
   let path = "";
-  try { path = new URL(url, window.location.origin).pathname.toLowerCase(); }
+  try { path = new URL(url, typeof window !== "undefined" ? window.location.origin : "https://localhost").pathname.toLowerCase(); }
   catch { return false; }
   if (isSensitiveOrUnsafePath(path)) return false;
   // Domain events are handled by mapOfflineDomainMutation() and the
