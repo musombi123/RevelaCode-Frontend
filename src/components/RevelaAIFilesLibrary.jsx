@@ -117,6 +117,29 @@ export default function RevelaAIFilesLibrary({
     }
   };
 
+  const downloadOriginal = async (artifact) => {
+    if (!artifact?.id || busy) return;
+    setBusy("original:" + artifact.id);
+    setError("");
+    setNotice("");
+    try {
+      const latest = await getRevelaAIArtifact({ authFetch, artifactId: artifact.id });
+      const current = latest || artifact;
+      const rawUrl = current.original_download_url || current.download_url;
+      if (!rawUrl) throw new Error("The original file has no available download URL.");
+      const url = resolveRevelaAIArtifactUrl(rawUrl);
+      const result = await downloadRemoteArtifact(url, {
+        fileName: current.original_filename || current.filename || current.title || "revelaai-original",
+        mimeType: current.original_mime_type || current.mime_type || "application/octet-stream",
+      });
+      setNotice(result.method === "native" ? "Original file saved to Android Downloads/RevelaCode." : "Original-file download started.");
+    } catch (downloadError) {
+      setError(String(downloadError?.message || "The original file could not be downloaded."));
+    } finally {
+      setBusy("");
+    }
+  };
+
   const saveMetadata = async (artifact, changes) => {
     if (!artifact?.id || busy) return;
     setBusy(artifact.id);
@@ -229,6 +252,7 @@ export default function RevelaAIFilesLibrary({
                     <div className="flex flex-wrap items-center justify-end gap-1">
                       {!showTrash ? <>
                         <button type="button" title="Download current version" aria-label="Download current version" disabled={Boolean(busy)} onClick={() => void downloadCurrent(artifact)} className="flex h-9 w-9 items-center justify-center rounded-lg text-muted hover:bg-surface-2 hover:text-fg disabled:opacity-40"><Download size={15}/></button>
+                        <button type="button" title="Download original file" aria-label="Download original file" disabled={Boolean(busy)} onClick={() => void downloadOriginal(artifact)} className="flex h-9 w-9 items-center justify-center rounded-lg text-muted hover:bg-surface-2 hover:text-fg disabled:opacity-40"><FileText size={15}/></button>
                         <button type="button" title="Preview" aria-label="Preview file" onClick={() => onPreview?.(artifact)} className="flex h-9 w-9 items-center justify-center rounded-lg text-muted hover:bg-surface-2 hover:text-fg"><Eye size={15}/></button>
                         <button type="button" title="Open in Studio" aria-label="Open in Studio" onClick={() => onOpenStudio?.(artifact)} className="flex h-9 w-9 items-center justify-center rounded-lg text-accent hover:bg-accent/10"><Maximize2 size={15}/></button>
                         <button type="button" title="Rename" aria-label="Rename file" onClick={() => { setEditingId(artifact.id); setEditingTitle(artifact.title || ""); setEditingFolder(artifact.folder || ""); }} className="flex h-9 w-9 items-center justify-center rounded-lg text-muted hover:bg-surface-2"><Pencil size={14}/></button>
