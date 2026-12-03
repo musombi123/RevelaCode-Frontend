@@ -57,3 +57,10 @@ test("Faith dashboard does not render advertisements or request ad subscription 
   }
   assert.ok(!styles.includes("faith-home-ad-slot"));
 });
+
+
+test("SDA Quarterly imports every rendered external-link icon", () => {
+  const quarterly = read("../src/components/faith/SDAQuarterlyWorkspace.jsx");
+  assert.match(quarterly, /import\s*\{[^}]*\bExternalLink\b[^}]*\}\s*from\s*["']lucide-react["']/);
+  assert.ok(quarterly.includes("<ExternalLink size={13}/>"));
+});
