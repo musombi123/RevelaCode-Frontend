@@ -2372,7 +2372,7 @@ const completeLogin = async (data = {}) => {
                         </div>
                         <div className="min-w-0">
                           <h3 className="font-semibold text-slate-900 dark:text-white">Verify this new device</h3>
-                          <p className="mt-0.5 text-xs leading-5 text-slate-600 dark:text-slate-300">Choose email verification or your authenticator app. This device will be remembered after successful verification.</p>
+                          <p className="mt-0.5 text-xs leading-5 text-slate-600 dark:text-slate-300">Choose email verification or your authenticator app. After verification, you can choose whether to trust this device.</p>
                         </div>
                       </div>
                       <div className="grid grid-cols-2 gap-2">
