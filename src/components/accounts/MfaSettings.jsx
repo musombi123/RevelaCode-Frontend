@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { ShieldCheck, KeyRound, RefreshCw, MonitorSmartphone, Trash2 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext.jsx";
+import { readTrustedDeviceToken } from "@/auth/tokenStorage.mjs";
 
 const baseUrl = import.meta.env.VITE_REVELACODE_URL
   || import.meta.env.VITE_BACKEND_URL
@@ -8,7 +9,7 @@ const baseUrl = import.meta.env.VITE_REVELACODE_URL
 
 export default function MfaSettings() {
   const { user, authFetch, login } = useAuth();
-  const [mfaStatus, setMfaStatus] = useState({ enabled: false, email_available: false, trusted_device_days: 365, recovery_codes_remaining: 0 });
+  const [mfaStatus, setMfaStatus] = useState({ enabled: false, email_available: false, trusted_device_days: 90, recovery_codes_remaining: 0 });
   const [mfaSetup, setMfaSetup] = useState(null);
   const [mfaPassword, setMfaPassword] = useState("");
   const [mfaCode, setMfaCode] = useState("");
@@ -23,7 +24,11 @@ export default function MfaSettings() {
     if (!apiBase) throw new Error("Backend URL is not configured.");
     const options = {
       method: methodOverride || (payload ? "POST" : "GET"),
-      headers: payload ? { "Content-Type": "application/json" } : {},
+      credentials: "include",
+      headers: {
+        ...(payload ? { "Content-Type": "application/json" } : {}),
+        ...(window.Capacitor?.isNativePlatform?.() && readTrustedDeviceToken() ? { "X-Revela-Trusted-Device": readTrustedDeviceToken() } : {}),
+      },
     };
     if (payload) options.body = JSON.stringify(payload);
     const response = typeof authFetch === "function"
@@ -44,14 +49,14 @@ export default function MfaSettings() {
         const status = await mfaRequest("/api/auth/mfa/status");
         let devices = [];
         if (status.enabled) {
-          const devicePayload = await mfaRequest("/api/auth/mfa/devices");
+          const devicePayload = await mfaRequest("/api/auth/trusted-devices");
           devices = Array.isArray(devicePayload.devices) ? devicePayload.devices : [];
         }
         if (!cancelled) {
           setMfaStatus({
             enabled: Boolean(status.enabled),
             email_available: Boolean(status.email_available),
-            trusted_device_days: Number(status.trust_days || 365),
+            trusted_device_days: Number(status.trust_days || 90),
             recovery_codes_remaining: Number(status.recovery_codes_remaining || 0),
           });
           setTrustedDevices(devices);
@@ -69,11 +74,26 @@ export default function MfaSettings() {
     setMfaMessage("");
     try {
       setMfaBusy(true);
-      await mfaRequest(`/api/auth/mfa/devices/${encodeURIComponent(deviceId)}`, null, "DELETE");
+      await mfaRequest(`/api/auth/trusted-devices/${encodeURIComponent(deviceId)}`, null, "DELETE");
       setTrustedDevices((current) => current.filter((device) => device.id !== deviceId));
       setMfaMessage("Trusted device revoked. It will need authenticator verification at its next sign-in.");
     } catch (error) {
       setMfaError(error.message || "Could not revoke this device.");
+    } finally {
+      setMfaBusy(false);
+    }
+  };
+
+  const revokeAllTrustedDevices = async () => {
+    setMfaError("");
+    setMfaMessage("");
+    try {
+      setMfaBusy(true);
+      await mfaRequest("/api/auth/trusted-devices", null, "DELETE");
+      setTrustedDevices([]);
+      setMfaMessage("All trusted devices have been revoked. Every device will need two-step verification at its next sign-in.");
+    } catch (error) {
+      setMfaError(error.message || "Could not revoke trusted devices.");
     } finally {
       setMfaBusy(false);
     }
@@ -265,23 +285,26 @@ export default function MfaSettings() {
               <div className="mt-5 rounded-xl border border-slate-200 bg-white/80 p-4 dark:border-white/10 dark:bg-black/10">
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2 text-sm font-bold text-gray-900 dark:text-white"><MonitorSmartphone className="h-4 w-4 text-emerald-600"/> Trusted devices</div>
-                  <span className="text-xs text-gray-500 dark:text-gray-400">30-day trust</span>
+                  <span className="text-xs text-gray-500 dark:text-gray-400">{mfaStatus.trusted_device_days}-day trust</span>
                 </div>
-                <p className="mt-1 text-xs leading-5 text-gray-500 dark:text-gray-400">After you verify a new device, RevelaCode trusts that browser or app installation for a limited period. Revoke anything you do not recognize.</p>
+                <p className="mt-1 text-xs leading-5 text-gray-500 dark:text-gray-400">Only devices you explicitly trust after two-step verification can skip the code next time. Remove anything you do not recognize.</p>
                 {trustedDevices.length ? (
                   <div className="mt-3 space-y-2">
                     {trustedDevices.map((device) => (
                       <div key={device.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 px-3 py-2.5 dark:border-white/10">
                         <div className="min-w-0">
-                          <p className="truncate text-sm font-semibold text-gray-900 dark:text-white">{device.label || "Trusted device"}</p>
+                          <div className="flex min-w-0 items-center gap-2"><p className="truncate text-sm font-semibold text-gray-900 dark:text-white">{device.device_label || device.label || "Trusted device"}</p>{device.current_device && <span className="shrink-0 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300">This device</span>}</div>
                           <p className="mt-0.5 text-[11px] text-gray-500 dark:text-gray-400">Last used: {device.last_used_at ? new Date(device.last_used_at).toLocaleString() : "Not available"}</p>
                           <p className="text-[11px] text-gray-500 dark:text-gray-400">Expires: {device.expires_at ? new Date(device.expires_at).toLocaleDateString() : "Unknown"}</p>
                         </div>
                         <button type="button" onClick={() => revokeTrustedDevice(device.id)} disabled={mfaBusy} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-rose-200 px-3 text-xs font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-50 dark:border-rose-900/60 dark:text-rose-300 dark:hover:bg-rose-950/30"><Trash2 className="h-3.5 w-3.5"/> Revoke</button>
                       </div>
                     ))}
+                    <button type="button" onClick={revokeAllTrustedDevices} disabled={mfaBusy} className="mt-2 inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg border border-rose-200 px-3 text-xs font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-50 dark:border-rose-900/60 dark:text-rose-300 dark:hover:bg-rose-950/30">
+                      <Trash2 className="h-3.5 w-3.5"/> Remove all
+                    </button>
                   </div>
-                ) : <p className="mt-3 text-xs text-gray-500 dark:text-gray-400">No active trusted devices yet. Your current device will appear after your next successful authenticator sign-in.</p>}
+                ) : <p className="mt-3 text-xs text-gray-500 dark:text-gray-400">No trusted devices yet. You can trust a device after completing two-step verification at sign-in.</p>}
               </div>
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 <label className="block">
