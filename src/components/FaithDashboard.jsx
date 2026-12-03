@@ -436,7 +436,7 @@ function FaithHomeDashboard({
             </div>
           </div>
 
-          <section className="faith-home-hero" aria-labelledby="faith-home-title">
+          <section className="faith-home-hero" aria-labelledby="faith-home-title" data-tour-target="faith-overview">
             <span className="faith-home-cross" aria-hidden="true"><i /><b /></span>
             <h1 id="faith-home-title">
               Grow in Faith<br />
