@@ -9,7 +9,7 @@ import StudyFeed from "./study/StudyFeed.jsx";
 import SdaLessonAIChat from "./faith/SdaLessonAIChat.jsx";
 import { ATLAS_NODES } from "./faith/FaithAtlas.jsx";
 import ReferentialDiscoveryHub from "./faith/ReferentialDiscoveryHub.jsx";
-import { readReferentialLocal, writeReferentialLocal } from "../services/referentialOfflineStore.js";
+import { readReferentialLocal, writeReferentialLocal, pushReferentialChain, synchronizeReferentialChains } from "../services/referentialOfflineStore.js";
 import {
   AskBar, ConnectivityPill, StartChainCard, ChainList, ChainBuilder,
   AddPassageSheet, PassageDetailSheet, LibraryStatusCard
@@ -118,21 +118,44 @@ export default function ReferentialDashboard({ user, onOpenAI, onNavigate, onBac
 
   useEffect(() => {
     let active = true;
-    (async () => {
+    const loadAndSync = async () => {
       const local = await readReferentialLocal("chains:" + String(userId));
       if (!active) return;
-      if (Array.isArray(local)) {
-        setChains(local);
-        return;
-      }
-      const legacy = readSavedChains();
-      setChains(legacy);
-      if (legacy.length) {
-        try { await writeReferentialLocal("chains:" + String(userId), legacy); }
+      const initial = Array.isArray(local) ? local : readSavedChains();
+      setChains(initial);
+      if (!Array.isArray(local) && initial.length) {
+        try { await writeReferentialLocal("chains:" + String(userId), initial); }
         catch (error) { console.warn("Legacy Referential chains could not be migrated to local storage.", error); }
       }
-    })();
-    return () => { active = false; };
+      if (userId !== "guest" && typeof navigator !== "undefined" && navigator.onLine !== false) {
+        try {
+          const merged = await synchronizeReferentialChains(userId, initial);
+          if (!active) return;
+          setChains(merged);
+          await writeReferentialLocal("chains:" + String(userId), merged);
+        } catch (error) {
+          console.warn("Referential cloud synchronization is deferred; local research remains available.", error);
+        }
+      }
+    };
+    loadAndSync();
+    const onOnline = async () => {
+      if (userId === "guest") return;
+      try {
+        const local = await readReferentialLocal("chains:" + String(userId));
+        const merged = await synchronizeReferentialChains(userId, Array.isArray(local) ? local : []);
+        if (!active) return;
+        setChains(merged);
+        await writeReferentialLocal("chains:" + String(userId), merged);
+      } catch (error) {
+        console.warn("Referential synchronization will retry later.", error);
+      }
+    };
+    window.addEventListener("online", onOnline);
+    return () => {
+      active = false;
+      window.removeEventListener("online", onOnline);
+    };
   }, [userId]);
 
   const onLibraryStatusChange = useCallback(next => {
@@ -207,14 +230,23 @@ export default function ReferentialDashboard({ user, onOpenAI, onNavigate, onBac
       })),
     };
     try {
-      const current = readSavedChains();
-      const next = [saved, ...current.filter(chain => chain.id !== saved.id)].slice(0, 100);
+      let committed = { ...saved, syncStatus: "pending" };
+      await writeReferentialLocal("chains:" + String(userId), [committed, ...chains.filter(chain => chain.id !== committed.id)].slice(0, 100));
+      if (!connectionOffline && userId !== "guest") {
+        try {
+          const result = await pushReferentialChain(userId, committed);
+          if (result.synced) committed = { ...committed, ...(result.chain || {}), syncStatus: "synced" };
+        } catch (syncError) {
+          console.warn("Research chain saved locally; cloud sync is pending.", syncError);
+        }
+      }
+      const next = [committed, ...chains.filter(chain => chain.id !== committed.id)].slice(0, 100);
       await writeReferentialLocal("chains:" + String(userId), next);
       try { localStorage.setItem(CHAINS_KEY, JSON.stringify(next)); } catch { /* SQLite/IndexedDB is the primary store. */ }
       setChains(next);
-      setActiveChain(saved);
+      setActiveChain(committed);
       setSavedToast(true);
-      setSaveError("");
+      setSaveError(committed.syncStatus === "pending" && !connectionOffline && userId !== "guest" ? "Saved on this device. Cloud synchronization will retry when the server is available." : "");
       window.setTimeout(() => setSavedToast(false), 2400);
     } catch (error) {
       console.error("Referential chain save failed:", error);
