@@ -1,6 +1,6 @@
 # RevelaCode Offline Readiness Audit
 
-**Audit baseline:** 2026-12-03  
+**Audit baseline:** 2026-12-03 (updated after Phase 1 merges)  
 **Scope inspected:** Frontend, Backend, Android native SQLite bridge  
 **Target:** At least 90% of ordinary user workflows remain usable without a network connection; queued changes synchronize safely when connectivity returns.
 
@@ -14,7 +14,7 @@ Do not represent the whole ecosystem as 90% offline until each hub's critical wo
 
 | Capability | Current implementation | Assessment |
 |---|---|---|
-| Android persistence | `RevelaLocalDatabasePlugin`, SQLite, WAL, encrypted payloads using Android Keystore AES-GCM | Implemented |
+| Android persistence | `RevelaLocalDatabasePlugin`, SQLite, WAL, encrypted payloads using Android Keystore AES-GCM | Implemented; append-only schema parity PR #20 pending validation |
 | Desktop persistence | Tauri `offline_*` commands consumed by the shared local database adapter | Adapter present; desktop runtime verification still required |
 | Browser persistence | IndexedDB in `revelaOfflineDatabase.js` and `offlineHubSync.js` | Implemented; browser storage is not SQLite |
 | Offline event outbox | `sync_queue`, bounded batches, retry states and reconciliation for uncertain delivery | Implemented |
@@ -43,12 +43,12 @@ The local entity mapping also previously treated several valid Elimu and Shamba 
 
 | Hub / surface | Offline capabilities observed | Remaining work |
 |---|---|---|
-| Faith / Referential | Bundled Faith Atlas data, RootWord result caching, local research chains, local study caches and offline quarter work | Audit every reader, notes, bookmarks, progress and material download path; add a domain-specific outbox for supported user-generated Faith changes |
+| Faith / Referential | Bundled Faith Atlas data, RootWord result caching, local research chains, native SQLite study-material cache on Android, local study caches and offline quarter work | Audit every reader, notes, bookmarks, progress and material download path; add a domain-specific outbox for supported user-generated Faith changes |
 | Elimu | Selected student, fee, attendance and assessment writes can be queued; local database supports scoped records | Expand local reads and safe writes to timetable, marks, parent/student portal, library and reports; never queue invitations, permissions or sensitive finance actions without explicit contracts |
 | Biashara | Selected product, stock movement, sales and expense events have domain mappings | Audit order, contract, HR, manufacturing and storefront workflows; keep payments and wallet operations online-only |
 | Shamba | Crop, soil test, activity and harvest event mappings exist | Audit farm profile, inputs, buyers, orders, weather and market information; clearly mark live data stale/offline |
-| Jumuiya / Community | Shared local cache, activity and session persistence; generic queue can store selected requests | Verify each endpoint's idempotency and ownership rules; add domain-specific sync receipts before certifying replay |
-| Identity | Offline session and profile-related local infrastructure | Authentication, MFA, password, passkey and permission changes remain online-only; validate profile cache boundaries |
+| Jumuiya / Community | Shared local cache, activity and session persistence | Community writes are deliberately not queued generically until endpoint-level idempotency and ownership rules are implemented |
+| Identity | Offline session persistence, state-setting profile PUT and user-history replay | Authentication, MFA, password, passkey and permission changes remain online-only; validate profile cache boundaries |
 | RevelaAI | Local conversation/session support | AI inference is not guaranteed offline; retain drafts/history and label provider-dependent features accurately |
 
 ## 90% measurement standard
@@ -69,8 +69,8 @@ The 90% target is met only when the weighted critical-workflow coverage reaches 
 
 ## Phase plan
 
-1. **Phase 1 — Contract correctness:** align frontend event types with backend-supported operations, enforce append-only local entities, add regression tests. (In progress.)
-2. **Phase 2 — SQLite parity:** align Android SQLite tables and migrations with frontend entity mappings; verify Tauri command parity; keep IndexedDB as the web fallback.
+1. **Phase 1 — Contract correctness:** align frontend event types with backend-supported operations, enforce append-only local entities, add regression tests, and prevent generic replay of endpoints without proven idempotency. (Merged in frontend PRs #310, #311 and #312.)
+2. **Phase 2 — SQLite parity:** Android append-only table migration and product table mapping are proposed in Android PR #20; validation is pending. Verify Tauri command parity; keep IndexedDB as the web fallback.
 3. **Phase 3 — Hub data inventory:** enumerate every API read/write per hub and classify cacheability, local persistence, sync ownership and risk.
 4. **Phase 4 — Domain sync:** add missing domain-specific sync contracts only where the backend can validate ownership, permissions, idempotency and conflict handling.
 5. **Phase 5 — Offline UX:** expose pending, syncing, synced, failed, stale and needs-review states consistently; never show a false success for a server-only action.
