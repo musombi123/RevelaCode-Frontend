@@ -3147,6 +3147,7 @@ html[data-theme="light"] #revelacode-dashboard-content.rc-home-dashboard-content
    REVELACODE HOME — MOBILE REFERENCE LAYOUT
    Scoped to the Home workspace; desktop dashboards and hub
    workspaces retain their existing layout and behavior.
+   ========================================================= */
 @media (max-width: 640px) {
   #revelacode-dashboard-content.rc-home-dashboard-content {
     padding: 0 0 calc(5.2rem + env(safe-area-inset-bottom)) !important;
