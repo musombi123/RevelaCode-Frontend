@@ -503,7 +503,7 @@ export default function HumanizerWorkspace({ embedded = false, initialText = "",
                 </div>
                 <div className="mt-4 grid gap-3 sm:grid-cols-2">
                   <button onClick={getSuggestions} disabled={loading || !selection.text.trim()} className="rounded-xl bg-accent px-5 py-3 text-sm font-semibold text-inverse hover:bg-accent-hover disabled:opacity-40">{loading ? "Processing…" : "Local suggestions"}</button>
-                  <button onClick={generateWithGemini} disabled={loading || !selection.text.trim()} className="rounded-xl border border-chart-3/30 bg-chart-3/5 px-5 py-3 text-sm font-semibold text-chart-3 hover:bg-chart-3/10 disabled:opacity-40"> {loading ? "Rewriting…" : "Deep humanize"}</button>
+                  <button onClick={generateWithGemini} disabled={loading || !selection.text.trim()} className="rounded-xl border border-chart-3/30 bg-chart-3/5 px-5 py-3 text-sm font-semibold text-chart-3 hover:bg-chart-3/10 disabled:opacity-40"> {loading ? "Rewriting…" : "Produce with Gemini"}</button>
                 </div>
                 <p className="mt-2 text-[11px] leading-5 text-muted">Deep humanize sends only this selected passage and chosen style to the configured Gemini text model. It may use your Gemini API quota or incur provider charges. If Gemini is unavailable, no other model is substituted.</p>
               </div>

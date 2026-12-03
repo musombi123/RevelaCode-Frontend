@@ -1217,7 +1217,8 @@ function HomeDashboard({
   const handleHubOpen = (key) => {
     const nextUsage = recordHomeHubUsage(key);
     setHubUsage(nextUsage);
-    onNavigate?.(key);
+    if (key === "humanizer") onNavigate?.("humanizer");
+    else onNavigate?.(key);
   };
 
   const sortedHubs = useMemo(() => {
