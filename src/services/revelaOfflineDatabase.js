@@ -13,9 +13,37 @@ const ENTITY_TABLE = Object.freeze({
   expense: "transactions",
   transaction: "transactions",
   crop: "crops",
+  attendance: "attendance",
+  assessment: "assessments",
+  soil_test: "soil_tests",
+  activity: "activities",
+  harvest: "harvests",
+  product: "products",
 });
 
-const APPEND_ONLY_TABLES = new Set(["fees", "inventory", "transactions"]);
+const APPEND_ONLY_TABLES = new Set(["fees", "inventory", "transactions", "attendance", "assessments", "soil_tests", "activities", "harvests"]);
+
+const OFFLINE_EVENT_CONTRACTS = Object.freeze({
+  elimu: Object.freeze({
+    student: ["create", "append", "update"],
+    fee: ["append"],
+    attendance: ["append"],
+    assessment: ["append"],
+  }),
+  biashara: Object.freeze({
+    product: ["create", "update"],
+    inventory: ["append", "adjust"],
+    sale: ["create", "append"],
+    expense: ["create", "append"],
+  }),
+  shamba: Object.freeze({
+    crop: ["create", "update"],
+    soil_test: ["create", "append"],
+    activity: ["create", "append"],
+    harvest: ["create", "append"],
+  }),
+});
+
 let browserDbPromise;
 
 function clean(value, max = 160) {
@@ -37,10 +65,14 @@ export function normalizeOfflineEvent(input, defaults = {}) {
   const operation = clean(input.operation || "create", 16).toLowerCase();
   const recordId = clean(input.recordId ?? input.record_id ?? record.id ?? record._id, 180);
   if (!scope) throw new TypeError("An authenticated user/tenant scope is required.");
-  if (!["elimu", "biashara", "shamba", "community", "faith", "identity"].includes(module)) throw new TypeError("Unsupported offline module.");
+  if (!["elimu", "biashara", "shamba"].includes(module)) throw new TypeError("Unsupported offline sync module. Faith, Identity and Community require their own domain-specific sync contracts.");
   if (!entity) throw new TypeError("entity is required.");
   if (!["create", "append", "adjust", "update"].includes(operation)) throw new TypeError("Unsupported offline operation.");
   if (APPEND_ONLY_TABLES.has(ENTITY_TABLE[entity]) && operation === "update") throw new TypeError("Financial events are append-only and cannot be updated.");
+  const allowedOperations = OFFLINE_EVENT_CONTRACTS[module]?.[entity];
+  if (!allowedOperations || !allowedOperations.includes(operation)) {
+    throw new TypeError("Unsupported offline event for " + module + ": " + entity + "/" + operation + ".");
+  }
   if (operation === "update" && !recordId) throw new TypeError("recordId is required for an update.");
   const version = Number.isSafeInteger(input.version) && input.version > 0 ? input.version : 1;
   const updatedAt = clean(input.updatedAt ?? input.updated_at ?? new Date().toISOString(), 64);

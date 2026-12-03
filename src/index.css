@@ -1,3 +1,4 @@
+.rc-home-mobile-hub-heading{display:none}
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -3000,12 +3001,6 @@ html[data-theme="light"] #revelacode-dashboard-content.rc-home-dashboard-content
   }
 }
 
-
-/* =========================================================
-   REVELACODE HOME — MOBILE REFERENCE LAYOUT
-   Scoped to the Home shell so other workspaces retain their
-   own navigation, surfaces and responsive behavior.
-========================================================= */
 @media (max-width: 1000px) {
   #revelacode-dashboard-content.rc-home-dashboard-content {
     padding: 0 16px calc(82px + env(safe-area-inset-bottom)) !important;
@@ -3094,286 +3089,12 @@ html[data-theme="light"] #revelacode-dashboard-content.rc-home-dashboard-content
     line-height: 1.12;
     letter-spacing: -.035em;
   }
-  .rc-home-hero-copy > p,
-  .rc-home-hero-actions,
-  .rc-home-hero-mark {
-    display: none !important;
-  }
-
-  .rc-home-ai-card {
-    display: block;
-    min-height: 0;
-    padding: 14px 15px 12px;
-    overflow: hidden;
-    border: 1px solid rgba(148, 163, 184, .14);
-    border-radius: 27px;
-    background: #0d1528;
-    box-shadow: 0 14px 34px rgba(0, 0, 0, .16), inset 0 1px 0 rgba(255, 255, 255, .025);
-  }
-  .rc-home-ai-compose {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-height: 48px;
-  }
-  .rc-home-ai-sparkle {
-    display: grid;
-    width: 30px;
-    height: 30px;
-    flex: 0 0 auto;
-    place-items: center;
-    color: #a99aff;
-  }
-  .rc-home-ask-bar {
-    display: flex;
-    flex: 1;
-    align-items: center;
-    justify-content: space-between;
-    min-width: 0;
-    min-height: 48px;
-    padding: 0 0 0 2px;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    color: #aab5ca;
-    font-size: 15px;
-    font-weight: 600;
-  }
-  .rc-home-ask-submit {
-    display: grid;
-    width: 42px;
-    height: 42px;
-    flex: 0 0 auto;
-    place-items: center;
-    border-radius: 15px;
-    background: #7059e8;
-    color: #fff;
-  }
-  .rc-home-ai-divider {
-    height: 1px;
-    margin: 12px 0 10px;
-    background: rgba(148, 163, 184, .13);
-  }
-  .rc-home-ai-shortcuts {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    overflow-x: auto;
-    padding: 1px 0 2px;
-    scrollbar-width: none;
-  }
-  .rc-home-ai-shortcuts::-webkit-scrollbar { display: none; }
-  .rc-home-ai-shortcuts button {
-    min-height: 28px;
-    flex: 0 0 auto;
-    padding: 0 12px;
-    border: 1px solid rgba(148, 163, 184, .06);
-    border-radius: 999px;
-    background: #151e32;
-    color: #b8c2d7;
-    font-size: 11px;
-    font-weight: 750;
-    white-space: nowrap;
-  }
-  .rc-home-ai-shortcuts button:focus-visible {
-    outline: 2px solid #a99aff;
-    outline-offset: 2px;
-  }
-
-  .rc-home-hub-section {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    gap: 9px;
-  }
-  .rc-home-hub-section-heading {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 0 3px;
-  }
-  .rc-home-hub-section-heading > span:first-child {
-    color: #8492ab;
-    font-size: 11px;
-    font-weight: 850;
-    letter-spacing: .16em;
-    text-transform: uppercase;
-  }
-  .rc-home-hub-section-heading .rc-home-connected {
-    padding: 0;
-    border: 0;
-    background: transparent;
-    color: #63c7a4;
-    font-size: 11px;
-    font-weight: 750;
-  }
-  .rc-home-hubs {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    min-height: 0;
-    overflow: hidden;
-    gap: 0;
-    border: 1px solid rgba(148, 163, 184, .14);
-    border-radius: 27px;
-    background: #0b1325;
-    box-shadow: 0 12px 30px rgba(0, 0, 0, .14), inset 0 1px 0 rgba(255, 255, 255, .025);
-  }
-  .rc-home-hub {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: 13px;
-    width: 100%;
-    min-height: 68px;
-    padding: 10px 14px;
-    border: 0;
-    border-bottom: 1px solid rgba(148, 163, 184, .10);
-    border-radius: 0;
-    background: transparent;
-    color: #f1f5fb;
-    box-shadow: none;
-    text-align: left;
-  }
-  .rc-home-hub:last-child { border-bottom: 0; }
-  .rc-home-hub:hover {
-    transform: none;
-    border-color: rgba(148, 163, 184, .10);
-    background: rgba(255, 255, 255, .025);
-    box-shadow: none;
-  }
-  .rc-home-hub-icon {
-    display: grid;
-    width: 42px;
-    height: 42px;
-    flex: 0 0 42px;
-    place-items: center;
-    border: 1px solid rgba(var(--hub-rgb), .18);
-    border-radius: 15px;
-    color: rgb(var(--hub-rgb));
-    background: rgba(var(--hub-rgb), .13);
-  }
-  .rc-home-hub-copy {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    min-width: 0;
-    gap: 3px;
-  }
-  .rc-home-hub-group,
-  .rc-home-hub-footer { display: none !important; }
-  .rc-home-hub-title {
-    display: block;
-    margin: 0;
-    color: #edf2fa;
-    font-size: 14px;
-    font-weight: 800;
-    line-height: 1.2;
-    letter-spacing: -.015em;
-  }
-  .rc-home-hub-description {
-    display: block;
-    margin: 0;
-    color: #8592aa;
-    font-size: 11px;
-    line-height: 1.3;
-  }
-  .rc-home-hub-arrow {
-    flex: 0 0 auto;
-    color: #68758d;
-  }
-  .rc-home-top-badge {
-    flex: 0 0 auto;
-    padding: 5px 10px;
-    border: 1px solid rgba(167, 139, 250, .12);
-    border-radius: 999px;
-    background: rgba(124, 58, 237, .13);
-    color: #c4b5fd;
-    font-size: 10px;
-    font-weight: 750;
-    letter-spacing: 0;
-  }
-
-  .rc-home-overview {
-    display: block;
-    min-height: 0;
-    padding: 8px 10px;
-    border: 1px solid rgba(148, 163, 184, .14);
-    border-radius: 25px;
-    background: #0b1325;
-    box-shadow: 0 10px 26px rgba(0, 0, 0, .13);
-  }
-  .rc-home-stats {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 4px;
-    min-height: 0;
-    margin: 0;
-  }
-  .rc-home-stat {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: center;
-    min-width: 0;
-    min-height: 48px;
-    padding: 6px 7px;
-    border: 0;
-    border-right: 1px solid rgba(148, 163, 184, .09);
-    border-radius: 0;
-    background: transparent;
-  }
-  .rc-home-stat:last-child { border-right: 0; }
-  .rc-home-stat-icon { display: none; }
-  .rc-home-stat-label {
-    display: block;
-    margin: 0;
-    color: #8793aa;
-    font-size: 10px;
-    font-weight: 650;
-    line-height: 1.2;
-  }
-  .rc-home-stat strong {
-    display: block;
-    margin-top: 4px;
-    color: #edf2fa;
-    font-size: clamp(15px, 4vw, 18px);
-    font-weight: 800;
-    line-height: 1.1;
-  }
-
-  nav[data-dashboard="home"][aria-label="Main workspace navigation"] {
-    border-color: rgba(148, 163, 184, .14) !important;
-    background: rgba(7, 11, 21, .97) !important;
-    box-shadow: 0 -8px 28px rgba(0, 0, 0, .22) !important;
-  }
-  nav[data-dashboard="home"][aria-label="Main workspace navigation"] button {
-    color: #78859d !important;
-    background: transparent !important;
-  }
-  nav[data-dashboard="home"][aria-label="Main workspace navigation"] button[aria-current="page"] {
-    color: #a78bfa !important;
-  }
-}
-
-@media (max-width: 420px) {
-  #revelacode-dashboard-content.rc-home-dashboard-content { padding-left: 12px !important; padding-right: 12px !important; }
-  .rc-home-shell-header[data-dashboard="home"] .rc-home-shell-header-inner { padding-left: 12px; padding-right: 12px; }
-  .rc-home-one-screen { gap: 15px; }
-  .rc-home-hub { min-height: 66px; padding: 9px 12px; gap: 12px; }
-  .rc-home-hub-icon { width: 40px; height: 40px; flex-basis: 40px; }
-  .rc-home-overview { padding: 9px 6px; }
-  .rc-home-stat { padding: 6px 5px; }
-  .rc-home-stat-label { font-size: 10px; }
-  .rc-home-stat strong { font-size: 15px; }
-}
-
 /* Reference-matched mobile home layout */
 @media (max-width:1000px) {
  .rc-home-one-screen{display:flex!important;flex-direction:column!important;gap:18px!important;min-height:100%!important;padding:18px 16px 24px!important;overflow:visible!important;background:#070b17!important;color:#f8fafc!important}
  .rc-home-hero{order:1;display:block!important;min-height:0!important;padding:4px 2px 0!important;border:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important}
  .rc-home-hero::after,.rc-home-hero-mark,.rc-home-eyebrow,.rc-home-hero-copy>p,.rc-home-hero-actions,.rc-home-ai-top,.rc-home-ai-copy,.rc-home-hub-group,.rc-home-hub-footer,.rc-home-overview .rc-home-section-heading>div{display:none!important}
+ .rc-home-greeting{display:none!important}
  .rc-home-hero h1{margin:0!important;font-size:clamp(27px,7vw,36px)!important;line-height:1.18!important;letter-spacing:-.035em!important;font-weight:800!important;color:#f8fafc!important}
  .rc-home-hero h1::before{content:"Good afternoon";display:block;margin-bottom:8px;color:#8d99b0;font-size:14px;line-height:1.3;font-weight:600;letter-spacing:0}
  .rc-home-hero h1 span{color:#f8fafc!important;background:none!important;-webkit-text-fill-color:currentColor!important}
@@ -3382,7 +3103,9 @@ html[data-theme="light"] #revelacode-dashboard-content.rc-home-dashboard-content
  .rc-home-ask-submit{width:58px!important;height:58px!important;border-radius:20px!important;background:#7257ed!important}
  .rc-home-ai-card::after{content:"Plan my week     ·     Daily lesson     ·     Write";grid-column:1/-1;grid-row:2;display:block;padding-top:2px;color:#aab5ca;font-size:12px;font-weight:650;word-spacing:4px}
  .rc-home-hubs{order:3;display:flex!important;flex-direction:column!important;gap:0!important;min-height:0!important;padding:0!important;overflow:hidden!important;border:1px solid rgba(148,163,184,.14)!important;border-radius:30px!important;background:#0b1324!important}
- .rc-home-hubs::before{content:"YOUR HUBS                                      All connected";display:block;padding:22px 18px 16px;color:#8795ad;font-size:12px;font-weight:800;letter-spacing:.13em;white-space:pre}
+ .rc-home-hubs::before{display:none!important}
+ .rc-home-mobile-hub-heading{display:flex!important;align-items:center;justify-content:space-between;gap:10px;padding:22px 18px 16px;color:#8795ad;font-size:12px;font-weight:800;letter-spacing:.13em}
+ .rc-home-mobile-hub-heading>span:last-child{color:#4eb99b;letter-spacing:0;font-size:11px;font-weight:700}
  .rc-home-hub{display:grid!important;grid-template-columns:78px minmax(0,1fr) auto!important;grid-template-rows:auto!important;align-items:center!important;gap:0 14px!important;min-height:0!important;padding:18px!important;border:0!important;border-top:1px solid rgba(148,163,184,.1)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#f1f5f9!important;text-align:left!important}
  .rc-home-hub:hover{transform:none!important;background:rgba(148,163,184,.045)!important}
  .rc-home-hub-head{display:contents!important}
@@ -3406,4 +3129,283 @@ html[data-theme="light"] #revelacode-dashboard-content.rc-home-dashboard-content
  .rc-home-hub-icon{width:58px!important;height:58px!important}
  .rc-home-stat-label{font-size:10px!important}
  .rc-home-stat strong{font-size:17px!important}
+}
+
+@media(max-width:1000px){
+ header[data-dashboard="home"]{background:#070b17!important;border-bottom:1px solid rgba(148,163,184,.12)!important}
+ header[data-dashboard="home"]>div{position:relative;min-height:72px!important;padding-left:16px!important;padding-right:16px!important}
+ header[data-dashboard="home"]>div>div:first-child{gap:0!important}
+ header[data-dashboard="home"] img[alt="RevelaCode"]{display:none!important}
+ header[data-dashboard="home"] .rc-home-shell-title{position:absolute;left:50%;top:50%;width:max-content;max-width:44%;transform:translate(-50%,-50%);pointer-events:none}
+ header[data-dashboard="home"] .rc-home-shell-title h2{font-size:13px!important;font-weight:850!important;letter-spacing:.2em!important;color:#dce3f0!important;text-align:center}
+ header[data-dashboard="home"] button[aria-label="Open menu"],header[data-dashboard="home"] button[aria-label="Close menu"]{width:48px!important;height:48px!important;border-radius:17px!important;border-color:rgba(148,163,184,.16)!important;background:#0b1222!important;color:#aab6ca!important;box-shadow:none!important}
+ header[data-dashboard="home"] .rc-home-shell-title~div{background:transparent!important;border:0!important;box-shadow:none!important}
+}
+
+
+/* =========================================================
+   REVELACODE HOME — MOBILE REFERENCE LAYOUT
+   Scoped to the Home workspace; desktop dashboards and hub
+   workspaces retain their existing layout and behavior.
+@media (max-width: 640px) {
+  #revelacode-dashboard-content.rc-home-dashboard-content {
+    padding: 0 0 calc(5.2rem + env(safe-area-inset-bottom)) !important;
+    background: #070b16 !important;
+  }
+
+  .rc-home-one-screen {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 16px !important;
+    min-height: 100% !important;
+    padding: 16px 18px 20px !important;
+    border-radius: 0 !important;
+    overflow: visible !important;
+    color: #eef2ff !important;
+    background: #070b16 !important;
+  }
+
+  .rc-home-hero {
+    display: block !important;
+    min-height: 0 !important;
+    padding: 18px 0 2px !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  .rc-home-eyebrow,
+  .rc-home-hero-copy > p,
+  .rc-home-hero-actions,
+  .rc-home-hero-mark {
+    display: none !important;
+  }
+  .rc-home-hero h1 {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin: 0 !important;
+    color: #f8fafc !important;
+    font-size: 30px !important;
+    line-height: 1.12 !important;
+    letter-spacing: -.04em !important;
+    font-weight: 800 !important;
+  }
+  .rc-home-hero h1 .rc-home-greeting {
+    color: #8995ad !important;
+    font-size: 15px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0 !important;
+  }
+  .rc-home-hero h1 > span:last-child {
+    background: none !important;
+    color: #f8fafc !important;
+    -webkit-text-fill-color: #f8fafc !important;
+  }
+
+  .rc-home-ai-card {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 14px !important;
+    min-height: 0 !important;
+    padding: 18px !important;
+    border: 1px solid #1d2942 !important;
+    border-radius: 25px !important;
+    background: #0d1528 !important;
+    box-shadow: none !important;
+  }
+  .rc-home-ai-card::after,
+  .rc-home-ai-top,
+  .rc-home-ai-copy {
+    display: none !important;
+  }
+  .rc-home-ask-bar {
+    min-height: 76px !important;
+    padding: 8px 8px 8px 14px !important;
+    border: 0 !important;
+    border-radius: 15px !important;
+    background: transparent !important;
+    color: #aab6cc !important;
+    font-size: 15px !important;
+    font-weight: 650 !important;
+  }
+  .rc-home-ask-submit {
+    width: 56px !important;
+    height: 56px !important;
+    border-radius: 18px !important;
+    background: #7056ed !important;
+  }
+  .rc-home-ai-suggestions {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 9px;
+    overflow-x: auto;
+    padding-top: 12px;
+    border-top: 1px solid #1d2942;
+    scrollbar-width: none;
+  }
+  .rc-home-ai-suggestions::-webkit-scrollbar { display: none; }
+  .rc-home-ai-suggestions button {
+    flex: 0 0 auto;
+    min-height: 38px;
+    padding: 0 14px;
+    border: 1px solid #1a263c;
+    border-radius: 999px;
+    background: #111b30;
+    color: #aab6cc;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .rc-home-hubs {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0 !important;
+    overflow: hidden;
+    border: 1px solid #1c2941;
+    border-radius: 25px;
+    background: #0c1426;
+  }
+  .rc-home-mobile-hub-heading {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 58px;
+    padding: 0 18px;
+    border-bottom: 1px solid #1b263b;
+  }
+  .rc-home-mobile-hub-heading span:first-child {
+    color: #8794ad;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .15em;
+  }
+  .rc-home-mobile-hub-heading span:last-child {
+    color: #55c6a2;
+    font-size: 12px;
+    font-weight: 750;
+  }
+  .rc-home-hub {
+    position: relative !important;
+    display: block !important;
+    width: 100%;
+    min-height: 0 !important;
+    padding: 20px 18px 20px 84px !important;
+    border: 0 !important;
+    border-bottom: 1px solid #1b263b !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    text-align: left;
+  }
+  .rc-home-hub:last-child { border-bottom: 0 !important; }
+  .rc-home-hub-head {
+    position: static !important;
+    display: block !important;
+  }
+  .rc-home-hub-icon {
+    position: absolute;
+    left: 18px;
+    top: 50%;
+    width: 58px !important;
+    height: 58px !important;
+    transform: translateY(-50%);
+    border-radius: 17px !important;
+  }
+  .rc-home-hub-arrow {
+    position: absolute;
+    right: 18px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #64718b !important;
+  }
+  .rc-home-top-badge {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  .rc-home-hub-group,
+  .rc-home-hub-footer {
+    display: none !important;
+  }
+  .rc-home-hub-title {
+    display: block !important;
+    margin: 0 28px 3px 0 !important;
+    color: #f1f5f9 !important;
+    font-size: 16px !important;
+    line-height: 1.25 !important;
+    font-weight: 800 !important;
+  }
+  .rc-home-hub-description {
+    display: block !important;
+    margin: 0 22px 0 0 !important;
+    color: #8995ad !important;
+    font-size: 12px !important;
+    line-height: 1.35 !important;
+  }
+
+  .rc-home-overview {
+    display: block !important;
+    min-height: 0 !important;
+    padding: 16px !important;
+    border: 1px solid #1c2941 !important;
+    border-radius: 24px !important;
+    background: #0c1426 !important;
+    box-shadow: none !important;
+  }
+  .rc-home-section-heading { display: none !important; }
+  .rc-home-stats {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    margin: 0 !important;
+  }
+  .rc-home-stat {
+    align-items: flex-start !important;
+    padding: 4px 2px !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+  }
+  .rc-home-stat-icon { display: none !important; }
+  .rc-home-stat-label {
+    margin: 0 0 5px !important;
+    color: #8794ad !important;
+    font-size: 11px !important;
+    font-weight: 650 !important;
+  }
+  .rc-home-stat strong {
+    margin: 0 !important;
+    color: #f1f5f9 !important;
+    font-size: 17px !important;
+    font-weight: 800 !important;
+  }
+
+  .rc-home-humanizer { display: none !important; }
+  .rc-home-toast { bottom: calc(5.2rem + env(safe-area-inset-bottom)) !important; }
+}
+
+/* The mobile workspace bar follows the dark Home reference. */
+@media (max-width: 640px) {
+  #root:has(#revelacode-dashboard-content.rc-home-dashboard-content) nav[aria-label="Main workspace navigation"] {
+    border-color: #1b263b !important;
+    background: rgba(7, 11, 22, .97) !important;
+    box-shadow: none !important;
+    padding-top: 8px !important;
+  }
+  #root:has(#revelacode-dashboard-content.rc-home-dashboard-content) nav[aria-label="Main workspace navigation"] button {
+    min-height: 48px;
+    border-radius: 12px !important;
+    color: #77839a !important;
+    background: transparent !important;
+    font-size: 11px !important;
+  }
+  #root:has(#revelacode-dashboard-content.rc-home-dashboard-content) nav[aria-label="Main workspace navigation"] button[aria-current="page"] {
+    color: #a99aff !important;
+  }
+  #root:has(#revelacode-dashboard-content.rc-home-dashboard-content) nav[aria-label="Main workspace navigation"] button[aria-current="page"] svg {
+    color: #a99aff !important;
+  }
 }

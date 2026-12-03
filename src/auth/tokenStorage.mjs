@@ -16,12 +16,14 @@ export const AUTH_SNAPSHOT_KEY = "revela_auth";
 const ACCESS_TOKEN_ALIASES = ["revelacode_access_token", "access_token", "token"];
 const TOKEN_VAULT_KEY = "tokens";
 const SNAPSHOT_VAULT_KEY = "auth_snapshot";
+const TRUSTED_DEVICE_VAULT_KEY = "trusted_device";
 const LICENSE_KEYS = ["revela_license", "revela_license_token"];
 const LEGACY_LOCAL_KEYS = [ACCESS_TOKEN_KEY, ...ACCESS_TOKEN_ALIASES, REFRESH_TOKEN_KEY, TOKEN_TYPE_KEY, ...LICENSE_KEYS];
 
 let memoryTokens = { accessToken: "", refreshToken: "", tokenType: "Bearer" };
 let memorySnapshot = null;
 let memoryLicense = "";
+let memoryTrustedDevice = "";
 
 function browserStorage(name) {
   try {
@@ -107,6 +109,15 @@ export function readTokenType(_legacyLocalStorageRef = null, sessionStorageRef =
 
 export async function hydrateStoredTokens() {
   const session = browserStorage("sessionStorage");
+  try {
+    const trusted = await nativeSecureSessionCall("secureSessionGet", { key: TRUSTED_DEVICE_VAULT_KEY });
+    memoryTrustedDevice = String(trusted?.value || "").trim();
+  } catch (error) {
+    if (typeof window !== "undefined" && (window.Capacitor?.Plugins?.RevelaLocalDatabase || window.__TAURI__?.core?.invoke)) {
+      console.error("[RevelaCode auth] Trusted-device vault could not be opened.", error);
+      throw error;
+    }
+  }
   try {
     const native = await nativeSecureSessionCall("secureSessionGet", { key: TOKEN_VAULT_KEY });
     const parsed = native?.value ? JSON.parse(native.value) : null;
@@ -293,3 +304,39 @@ export async function persistLicenseToken(value) {
   return saved;
 }
 
+
+
+/**
+ * Trusted-device credentials are separate from login sessions so sign-out
+ * does not silently untrust this device. Native clients keep the opaque token
+ * only in the encrypted secure-session vault; browsers use the HttpOnly cookie.
+ */
+export function readTrustedDeviceToken() {
+  return memoryTrustedDevice;
+}
+
+export async function persistTrustedDeviceToken(value) {
+  const token = String(value || "").trim();
+  if (!token) return false;
+  try {
+    const native = await nativeSecureSessionCall("secureSessionSet", {
+      key: TRUSTED_DEVICE_VAULT_KEY,
+      value: token,
+    });
+    if (native === null) return false;
+    memoryTrustedDevice = token;
+    return native?.saved !== false;
+  } catch (error) {
+    console.error("[RevelaCode auth] Could not persist trusted-device credential.", error);
+    return false;
+  }
+}
+
+export async function clearTrustedDeviceToken() {
+  memoryTrustedDevice = "";
+  try {
+    await nativeSecureSessionCall("secureSessionDelete", { key: TRUSTED_DEVICE_VAULT_KEY });
+  } catch (error) {
+    console.warn("[RevelaCode auth] Could not clear trusted-device credential.", error);
+  }
+}

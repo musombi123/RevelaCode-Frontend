@@ -4,18 +4,21 @@ import {
   ArrowLeft, Copy, Filter, Save, X
 } from "lucide-react";
 import FaithWorkspaceLayout from "./faith/workspace/FaithWorkspaceLayout.jsx";
-import StudyReader from "./study/StudyReader.jsx";
-import StudyFeed from "./study/StudyFeed.jsx";
 import SdaLessonAIChat from "./faith/SdaLessonAIChat.jsx";
 import { ATLAS_NODES } from "./faith/FaithAtlas.jsx";
+import ReferentialDiscoveryHub from "./faith/ReferentialDiscoveryHub.jsx";
+import { readReferentialLocal, writeReferentialLocal, pushReferentialChain, synchronizeReferentialChains } from "../services/referentialOfflineStore.js";
 import {
   AskBar, ConnectivityPill, StartChainCard, ChainList, ChainBuilder,
-  AddPassageSheet, PassageDetailSheet, LibraryStatusCard
+  AddPassageSheet, PassageDetailSheet
 } from "./faith/ReferentialMobileComponents.jsx";
 
 const CHAINS_KEY = "revelacode_referential_saved_chains_v1";
 const ATLAS_HANDOFF_KEY = "revelacode_referential_pending_atlas_chain";
 const BIBLE_REFERENCE_KEY = "revelacode_pending_bible_reference";
+
+// Shared accessible button treatment used by compact controls in this dashboard.
+const touch = "inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100";
 
 function readSavedChains() {
   if (typeof window === "undefined") return [];
@@ -85,16 +88,11 @@ function makeChain(value) {
   };
 }
 
-function formatLibraryStatus(status) {
-  return status?.state || "loading";
-}
-
 export default function ReferentialDashboard({ user, onOpenAI, onNavigate, onBack }) {
   const userId = user?.id ?? user?._id ?? user?.user_id ?? user?.contact ?? "guest";
-  const [chains, setChains] = useState(readSavedChains);
+  const [chains, setChains] = useState([]);
   const [chainInput, setChainInput] = useState("");
   const [activeChain, setActiveChain] = useState(null);
-  const [selectedMaterial, setSelectedMaterial] = useState(null);
   const [activeFilter, setActiveFilter] = useState("all");
   const [activeSheet, setActiveSheet] = useState("");
   const [passageDetail, setPassageDetail] = useState(null);
@@ -103,18 +101,56 @@ export default function ReferentialDashboard({ user, onOpenAI, onNavigate, onBac
   const [addSubtitle, setAddSubtitle] = useState("");
   const [addText, setAddText] = useState("");
   const [connectionOffline, setConnectionOffline] = useState(() => typeof navigator !== "undefined" && navigator.onLine === false);
-  const [libraryStatus, setLibraryStatus] = useState({ state: "loading" });
-  const [libraryRetrying, setLibraryRetrying] = useState(false);
   const [aiMaterial, setAiMaterial] = useState(null);
   const [aiQuestion, setAiQuestion] = useState("");
   const [aiCopied, setAiCopied] = useState(false);
   const [savedToast, setSavedToast] = useState(false);
   const [saveError, setSaveError] = useState("");
 
-  const onLibraryStatusChange = useCallback(next => {
-    setLibraryStatus(next || { state: "loading" });
-    if (next?.state && next.state !== "loading") setLibraryRetrying(false);
-  }, []);
+  useEffect(() => {
+    let active = true;
+    const loadAndSync = async () => {
+      const local = await readReferentialLocal("chains:" + String(userId));
+      if (!active) return;
+      const legacy = userId === "guest" ? readSavedChains().map(chain => ({ ...chain, syncStatus: "local-only" })) : [];
+      const initial = Array.isArray(local) ? local : legacy;
+      setChains(initial);
+      if (!Array.isArray(local) && initial.length) {
+        try { await writeReferentialLocal("chains:" + String(userId), initial); }
+        catch (error) { console.warn("Legacy Referential chains could not be migrated to local storage.", error); }
+      }
+      if (userId !== "guest" && typeof navigator !== "undefined" && navigator.onLine !== false) {
+        try {
+          const merged = await synchronizeReferentialChains(userId, initial);
+          if (!active) return;
+          setChains(merged);
+          await writeReferentialLocal("chains:" + String(userId), merged);
+        } catch (error) {
+          console.warn("Referential cloud synchronization is deferred; local research remains available.", error);
+        }
+      }
+    };
+    loadAndSync();
+    const onOnline = async () => {
+      if (userId === "guest") return;
+      try {
+        const local = await readReferentialLocal("chains:" + String(userId));
+        const merged = await synchronizeReferentialChains(userId, Array.isArray(local) ? local : []);
+        if (!active) return;
+        setChains(merged);
+        await writeReferentialLocal("chains:" + String(userId), merged);
+      } catch (error) {
+        console.warn("Referential synchronization will retry later.", error);
+      }
+    };
+    window.addEventListener("online", onOnline);
+    window.addEventListener("focus", onOnline);
+    return () => {
+      active = false;
+      window.removeEventListener("online", onOnline);
+      window.removeEventListener("focus", onOnline);
+    };
+  }, [userId]);
 
   useEffect(() => {
     const update = () => setConnectionOffline(typeof navigator !== "undefined" && navigator.onLine === false);
@@ -131,11 +167,10 @@ export default function ReferentialDashboard({ user, onOpenAI, onNavigate, onBac
   const handleBack = useCallback(() => {
     if (activeSheet) { setActiveSheet(""); setPassageDetail(null); return; }
     if (activeChain) { setActiveChain(null); setSavedToast(false); setSaveError(""); return; }
-    if (selectedMaterial) { setSelectedMaterial(null); return; }
     if (typeof onBack === "function") onBack();
     else if (typeof onNavigate === "function") onNavigate("faith");
     else window.history.back();
-  }, [activeSheet, activeChain, selectedMaterial, onBack, onNavigate]);
+  }, [activeSheet, activeChain, onBack, onNavigate]);
 
   useEffect(() => {
     const onEscape = event => {
@@ -168,7 +203,7 @@ export default function ReferentialDashboard({ user, onOpenAI, onNavigate, onBac
     setSaveError("");
   };
 
-  const saveChain = () => {
+  const saveChain = async () => {
     if (!activeChain || !Array.isArray(activeChain.passages) || !activeChain.passages.length) return;
     const saved = {
       ...activeChain,
@@ -183,26 +218,29 @@ export default function ReferentialDashboard({ user, onOpenAI, onNavigate, onBac
       })),
     };
     try {
-      const current = readSavedChains();
-      const next = [saved, ...current.filter(chain => chain.id !== saved.id)].slice(0, 100);
-      localStorage.setItem(CHAINS_KEY, JSON.stringify(next));
+      let committed = { ...saved, syncStatus: "pending" };
+      await writeReferentialLocal("chains:" + String(userId), [committed, ...chains.filter(chain => chain.id !== committed.id)].slice(0, 100));
+      if (!connectionOffline && userId !== "guest") {
+        try {
+          const result = await pushReferentialChain(userId, committed);
+          if (result.synced) committed = { ...committed, ...(result.chain || {}), syncStatus: "synced" };
+        } catch (syncError) {
+          console.warn("Research chain saved locally; cloud sync is pending.", syncError);
+        }
+      }
+      const next = [committed, ...chains.filter(chain => chain.id !== committed.id)].slice(0, 100);
+      await writeReferentialLocal("chains:" + String(userId), next);
+      try { localStorage.setItem(CHAINS_KEY, JSON.stringify(next)); } catch { /* SQLite/IndexedDB is the primary store. */ }
       setChains(next);
-      setActiveChain(saved);
+      setActiveChain(committed);
       setSavedToast(true);
-      setSaveError("");
+      setSaveError(committed.syncStatus === "pending" && !connectionOffline && userId !== "guest" ? "Saved on this device. Cloud synchronization will retry when the server is available." : "");
       window.setTimeout(() => setSavedToast(false), 2400);
     } catch (error) {
       console.error("Referential chain save failed:", error);
       setSaveError("Couldn't save this chain on the device. Check available storage.");
       setSavedToast(false);
     }
-  };
-
-  const retryLibrary = () => {
-    if (typeof libraryStatus.retry !== "function") return;
-    setLibraryRetrying(true);
-    setLibraryStatus(current => ({ ...current, state: "retrying" }));
-    libraryStatus.retry();
   };
 
   const addSuggestions = useMemo(() => {
@@ -330,34 +368,11 @@ export default function ReferentialDashboard({ user, onOpenAI, onNavigate, onBac
     }
   };
 
-  const handleOpenMaterial = material => {
-    if (!material) return;
-    const id = material.id ?? material._id ?? material.material_id ?? material.materialId;
-    if (id == null) {
-      console.error("Study material has no usable ID:", material);
-      return;
-    }
-    setSelectedMaterial({ ...material, id: String(id) });
-  };
-
-  const currentLibraryState = formatLibraryStatus(libraryStatus);
-
-  if (selectedMaterial?.id) {
-    return <FaithWorkspaceLayout page="referential" title="Study reader" contextData={{ material: selectedMaterial.title || "Saved study material" }} onOpenAI={onOpenAI} onNavigate={onNavigate} onBack={handleBack} panel={false} showOfflineBanner={false} showHeader={false} showAskBar={false}>
-      <main className="min-w-0 space-y-3 overflow-x-clip pb-24">
-        <header className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900">
-          <button type="button" onClick={handleBack} aria-label="Back to study chains" className={touch + " border border-slate-200 text-slate-600 dark:border-slate-700 dark:text-slate-300"}><ArrowLeft size={18}/></button>
-          <div className="min-w-0"><p className="text-[0.65rem] text-slate-500">Faith / Referential / Reader</p><h1 className="truncate text-base font-black">{selectedMaterial.title || "Study material"}</h1></div>
-        </header>
-        <StudyReader materialId={selectedMaterial.id} userId={userId} initialMaterial={selectedMaterial} onBack={handleBack}/>
-      </main>
-    </FaithWorkspaceLayout>;
-  }
 
   return <FaithWorkspaceLayout
     page="referential"
-    title={activeChain ? activeChain.title : "Study chains"}
-    description="Build and save Scripture connections."
+    title={activeChain ? activeChain.title : "Referential Discovery"}
+    description="Investigate Scripture, discover connections and preserve your research."
     contextData={{ chain: activeChain?.title || "My chains", passages: activeChain?.passages?.length || 0 }}
     onOpenAI={onOpenAI}
     onNavigate={onNavigate}
@@ -392,10 +407,11 @@ export default function ReferentialDashboard({ user, onOpenAI, onNavigate, onBac
         <header className="flex min-w-0 items-center justify-between gap-2 px-1 pt-1">
           <div className="flex min-w-0 items-center gap-2">
             <button type="button" onClick={handleBack} aria-label="Back to Faith" className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100"><ArrowLeft size={19}/></button>
-            <div className="min-w-0"><p className="truncate text-[0.65rem] text-slate-500">Faith / Referential</p><h1 className="truncate text-lg font-black">Study chains</h1></div>
+            <div className="min-w-0"><p className="truncate text-[0.65rem] text-slate-500">Faith / Referential</p><h1 className="truncate text-lg font-black">Referential Discovery</h1></div>
           </div>
           <button type="button" onClick={() => setActiveSheet("filter")} aria-label="Filter saved chains" className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100"><Filter size={18}/></button>
         </header>
+        <ReferentialDiscoveryHub nodes={ATLAS_NODES} onOpenBible={openBible} onAskAI={askAI}/>
         <ConnectivityPill state={connectionOffline ? "offline" : "online"} offlineText="Offline · saved chains available"/>
         <AskBar online={!connectionOffline} onAsk={askAI} placeholder="Ask how passages connect" offlinePlaceholder="Ask how passages connect" storageKey="revelacode_referential_saved_questions_v1"/>
         <StartChainCard value={chainInput} onChange={setChainInput} onStart={startChain}/>
@@ -406,8 +422,6 @@ export default function ReferentialDashboard({ user, onOpenAI, onNavigate, onBac
           onOpen={chain => { setActiveChain({ ...chain, passages: [...chain.passages] }); setSavedToast(true); }}
           onStart={() => { setChainInput(""); const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches; window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" }); window.requestAnimationFrame(() => document.getElementById("referential-chain-start-input")?.focus()); }}
         />
-        <LibraryStatusCard state={currentLibraryState} onRetry={retryLibrary} retrying={libraryRetrying}/>
-        <StudyFeed userId={userId} onOpen={handleOpenMaterial} onStatusChange={onLibraryStatusChange}/>
       </>}
     </main>
 

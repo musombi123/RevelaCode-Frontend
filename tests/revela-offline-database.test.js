@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { normalizeOfflineEvent } from "../src/services/revelaOfflineDatabase.js";
-import { mapOfflineDomainMutation } from "../src/services/offlineHubSync.js";
+import { mapOfflineDomainMutation, shouldQueueOfflineMutation } from "../src/services/offlineHubSync.js";
 
 test("normalizes a student create event for local outbox", () => {
   const event = normalizeOfflineEvent({
@@ -127,4 +127,119 @@ test("ordinary offline events remain eligible for automatic retry", () => {
     eventId: "student-offline-02",
   });
   assert.equal(event.sync_status, "pending");
+});
+
+
+test("rejects modules without a server-side batch-sync contract", () => {
+  for (const module of ["faith", "identity", "community"]) {
+    assert.throws(() => normalizeOfflineEvent({
+      scope: "user:123",
+      module,
+      entity: "note",
+      operation: "create",
+      record: { text: "Local draft" },
+      eventId: "unsupported-" + module,
+    }), /require their own domain-specific sync contracts/);
+  }
+});
+
+test("keeps school attendance and assessments append-only in the local database", () => {
+  const attendance = normalizeOfflineEvent({
+    scope: "user:123",
+    module: "elimu",
+    entity: "attendance",
+    operation: "append",
+    record: { student_id: "student-01", date: "2026-12-03", status: "present" },
+    eventId: "attendance-01",
+  });
+  const assessment = normalizeOfflineEvent({
+    scope: "user:123",
+    module: "elimu",
+    entity: "assessment",
+    operation: "append",
+    record: { student_id: "student-01", score: 82 },
+    eventId: "assessment-01",
+  });
+  assert.equal(attendance.table, "attendance");
+  assert.equal(assessment.table, "assessments");
+  assert.throws(() => normalizeOfflineEvent({
+    scope: "user:123",
+    module: "elimu",
+    entity: "attendance",
+    operation: "update",
+    recordId: "attendance-01",
+    record: { status: "absent" },
+  }), /append-only/);
+});
+
+test("maps Shamba append events to stable local entity tables", () => {
+  const soilTest = normalizeOfflineEvent({
+    scope: "user:123",
+    module: "shamba",
+    entity: "soil_test",
+    operation: "append",
+    record: { farm_id: "farm-01", measured_ph: 5.8 },
+    eventId: "soil-01",
+  });
+  const harvest = normalizeOfflineEvent({
+    scope: "user:123",
+    module: "shamba",
+    entity: "harvest",
+    operation: "append",
+    record: { farm_id: "farm-01", quantity: 12 },
+    eventId: "harvest-01",
+  });
+  assert.equal(soilTest.table, "soil_tests");
+  assert.equal(harvest.table, "harvests");
+});
+
+
+test("rejects offline event types not supported by the backend domain processor", () => {
+  const invalidEvents = [
+    { module: "elimu", entity: "student", operation: "delete" },
+    { module: "elimu", entity: "attendance", operation: "update" },
+    { module: "biashara", entity: "inventory", operation: "update" },
+    { module: "shamba", entity: "harvest", operation: "update" },
+    { module: "shamba", entity: "farm_profile", operation: "create" },
+  ];
+  for (const item of invalidEvents) {
+    assert.throws(() => normalizeOfflineEvent({
+      scope: "user:123",
+      ...item,
+      record: { id: "record-01" },
+      eventId: "invalid-" + item.module + "-" + item.entity + "-" + item.operation,
+    }), /Unsupported offline (event|operation)|append-only/);
+  }
+});
+
+
+test("does not queue generic community and marketplace writes without server idempotency", () => {
+  assert.equal(shouldQueueOfflineMutation(
+    "https://api.revelacode.co.ke/api/jumuiya/community/posts",
+    "POST",
+    { body: "A community post" },
+  ), false);
+  assert.equal(shouldQueueOfflineMutation(
+    "https://api.revelacode.co.ke/api/jumuiya/marketplace/listings",
+    "POST",
+    { title: "Listing" },
+  ), false);
+});
+
+test("keeps only verified state-setting profile and idempotent history writes in generic queue", () => {
+  assert.equal(shouldQueueOfflineMutation(
+    "https://api.revelacode.co.ke/api/jumuiya/identity/profile",
+    "PUT",
+    { display_name: "William" },
+  ), true);
+  assert.equal(shouldQueueOfflineMutation(
+    "https://api.revelacode.co.ke/api/user/history",
+    "POST",
+    { id: "history-event-01", title: "Opened Faith" },
+  ), true);
+  assert.equal(shouldQueueOfflineMutation(
+    "https://api.revelacode.co.ke/api/jumuiya/identity/profile",
+    "POST",
+    { display_name: "William" },
+  ), false);
 });

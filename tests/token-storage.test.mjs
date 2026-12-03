@@ -69,3 +69,32 @@ test("does not persist an empty access token", async () => {
   assert.deepEqual(local.snapshot(), {});
   assert.deepEqual(session.snapshot(), {});
 });
+
+
+test("native trusted-device credential is persisted independently from the login session", async () => {
+  const { readTrustedDeviceToken, persistTrustedDeviceToken, clearTrustedDeviceToken } = await import("../src/auth/tokenStorage.mjs");
+  const saved = new Map();
+  globalThis.window = {
+    Capacitor: {
+      Plugins: {
+        RevelaLocalDatabase: {
+          async secureSessionGet({ key }) { return { value: saved.get(key) || "" }; },
+          async secureSessionSet({ key, value }) { saved.set(key, value); return { saved: true }; },
+          async secureSessionDelete({ key }) { saved.delete(key); return { deleted: true }; },
+        },
+      },
+    },
+  };
+  try {
+    await clearTrustedDeviceToken();
+    assert.equal(await persistTrustedDeviceToken("opaque-device-secret"), true);
+    assert.equal(readTrustedDeviceToken(), "opaque-device-secret");
+    const reloadedStorage = await import("../src/auth/tokenStorage.mjs?trusted-device-reload");
+    await reloadedStorage.hydrateStoredTokens();
+    assert.equal(reloadedStorage.readTrustedDeviceToken(), "opaque-device-secret");
+    await clearTrustedDeviceToken();
+    assert.equal(readTrustedDeviceToken(), "");
+  } finally {
+    delete globalThis.window;
+  }
+});
