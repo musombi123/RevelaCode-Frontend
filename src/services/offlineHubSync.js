@@ -226,18 +226,14 @@ export function shouldQueueOfflineMutation(url, method, body) {
   try { path = new URL(url, window.location.origin).pathname.toLowerCase(); }
   catch { return false; }
   if (isSensitiveOrUnsafePath(path)) return false;
-  const allowed = [
-    "/api/jumuiya/biashara/",
-    "/api/jumuiya/elimu/",
-    "/api/jumuiya/shamba/",
-    "/api/jumuiya/community/",
-    "/api/jumuiya/marketplace/",
-  ].some((prefix) => path.startsWith(prefix));
-  const profileWrite = path === "/api/jumuiya/identity/profile";
-  // User history is a small JSON mutation with a stable entry ID. The backend
-  // deduplicates it by ID, so replay after reconnect is safe.
+  // Domain events are handled by mapOfflineDomainMutation() and the
+  // authenticated /sync/batch receipt system. Do not fall back to replaying
+  // arbitrary hub URLs: most endpoints do not yet guarantee idempotency.
+  // A profile PUT is state-setting, while history POST has a server-side
+  // stable-entry-ID duplicate check.
+  const profileWrite = path === "/api/jumuiya/identity/profile" && verb === "PUT";
   const historyWrite = path === "/api/user/history" && verb === "POST";
-  return (allowed || profileWrite || historyWrite) && Boolean(path);
+  return (profileWrite || historyWrite) && Boolean(path);
 }
 
 export function createOfflineQueuedError({ needsReview = false } = {}) {
