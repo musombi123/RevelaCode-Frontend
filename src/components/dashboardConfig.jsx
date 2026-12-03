@@ -43,7 +43,6 @@ import {
   useNotifications,
 } from "./hooks/useNotifications.jsx";
 import usePreferences from "./hooks/usePreferences.jsx";
-import { useHistory } from "@/context/HistoryContext.jsx";
 import { ErrorBoundary } from "./common/ErrorBoundary.jsx";
 
 /* ======================================================
@@ -975,27 +974,6 @@ export const HOME_HUBS = Object.freeze([
 ]);
 
 
-const HOME_HUB_GROUPS = Object.freeze([
-  {
-    key: "learn",
-    title: "Learn & Faith",
-    description: "Knowledge, scripture and education",
-    hubKeys: ["faith", "education"],
-  },
-  {
-    key: "grow",
-    title: "Work & Grow",
-    description: "Business, farming and livelihoods",
-    hubKeys: ["biashara", "shamba"],
-  },
-  {
-    key: "community",
-    title: "People & Community",
-    description: "Relationships, groups and opportunities",
-    hubKeys: ["community"],
-  },
-]);
-
 const HOME_HUB_USAGE_KEY = "revelacode_home_hub_usage_v1";
 
 function readHomeHubUsage() {
@@ -1033,7 +1011,6 @@ function HomeDashboard({
   user,
 }) {
   const { language, t } = usePreferences();
-  const { history: userHistory = [] } = useHistory();
 
   const {
     notifications,
@@ -1220,20 +1197,6 @@ function HomeDashboard({
     if (key === "humanizer") onNavigate?.("humanizer");
     else onNavigate?.(key);
   };
-
-  const sortedHubs = useMemo(() => {
-    return [...HOME_HUBS].sort((a, b) => {
-      const countA = Number(hubUsage[a.key]?.count) || 0;
-      const countB = Number(hubUsage[b.key]?.count) || 0;
-      if (countA !== countB) return countB - countA;
-      return HOME_HUBS.findIndex((hub) => hub.key === a.key) -
-        HOME_HUBS.findIndex((hub) => hub.key === b.key);
-    });
-  }, [hubUsage]);
-
-  const hasHubHistory = HOME_HUBS.some(
-    (hub) => (Number(hubUsage[hub.key]?.count) || 0) > 0,
-  );
 
   /* ====================================================
      LOCAL ACTIVITY
@@ -1668,6 +1631,7 @@ function HomeDashboard({
                 type="button"
                 onClick={() => handleHubOpen(hub.key)}
                 data-demo={"home-hub-" + hub.key}
+                data-usage-count={Number(hubUsage[hub.key]?.count) || 0}
                 aria-label={t("Open") + " " + t(hub.title)}
                 className={"rc-home-hub rc-home-hub-" + hub.key}
               >
