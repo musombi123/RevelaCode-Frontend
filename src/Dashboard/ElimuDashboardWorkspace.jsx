@@ -1421,7 +1421,7 @@ export default function ElimuDashboardWorkspace({
 
   return (
     <div data-demo="elimu-overview" className="elimu-workspace-root min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-white lg:h-[100dvh] lg:min-h-0 lg:overflow-hidden">
-      <div className="elimu-workspace-layout flex min-h-screen lg:h-[100dvh] lg:min-h-0 lg:overflow-hidden">
+      <div className="elimu-workspace-layout flex min-h-screen lg:h-full lg:min-h-0 lg:overflow-hidden">
         <ElimuDashboardSidebar
           access={access}
           school={school}
@@ -1507,7 +1507,7 @@ export default function ElimuDashboardWorkspace({
             </div>
           </header>
 
-          <main className="min-w-0 flex-1 elimu-desktop-scroll-area px-4 py-5 sm:px-6 sm:py-7 lg:px-8 lg:min-h-0 lg:overflow-y-auto">
+          <main className="min-w-0 flex-1 elimu-desktop-scroll-area px-4 py-5 sm:px-6 sm:py-7 lg:px-8 lg:min-h-0 lg:overflow-y-auto lg:overscroll-y-contain">
             <div data-demo={isWebsiteCenter ? "elimu-school-pages" : normalizedPath === "elimu/students" ? "elimu-student-records" : undefined} className="mx-auto w-full max-w-[1600px] space-y-6">
               {!isOverviewDashboard && (
                 <ElimuDashboardHeader
