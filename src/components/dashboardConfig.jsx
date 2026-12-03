@@ -1758,6 +1758,7 @@ function HomeDashboard({
       <section className="rc-home-overview" aria-label={t("Ecosystem overview")}>
         <div className="rc-home-stats">
           {primaryOverview.map((item) => {
+            const Icon = item.icon || WalletCards;
             const loading = !isGuest && ecosystemLoading && item.key !== "wallet";
             return (
               <button
