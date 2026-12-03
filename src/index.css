@@ -3411,3 +3411,316 @@ html[data-theme="light"] #revelacode-dashboard-content.rc-home-dashboard-content
     color: #a99aff !important;
   }
 }
+
+
+/* Home dashboard compact mobile hero + grouped hub list (web and Android WebView). */
+@media (max-width: 640px) {
+  #revelacode-dashboard-content.rc-home-dashboard-content {
+    padding-bottom: calc(5rem + env(safe-area-inset-bottom)) !important;
+  }
+  .rc-home-one-screen {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0 !important;
+    min-height: 100% !important;
+    padding: 12px 16px calc(16px + env(safe-area-inset-bottom)) !important;
+    overflow: visible !important;
+    background: #070b16 !important;
+  }
+  .rc-home-hero {
+    display: block !important;
+    min-height: 0 !important;
+    margin: 0 0 10px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  .rc-home-hero-copy { margin: 0 !important; padding: 0 !important; }
+  .rc-home-hero-copy .rc-home-greeting {
+    display: block !important;
+    margin: 0 !important;
+    color: #7f8ba6 !important;
+    font-size: 12px !important;
+    line-height: 1.2 !important;
+    font-weight: 400 !important;
+    letter-spacing: 0 !important;
+  }
+  .rc-home-hero h1 {
+    display: block !important;
+    margin: 0 0 10px !important;
+    color: #f8fafc !important;
+    font-size: 24px !important;
+    line-height: 1.2 !important;
+    font-weight: 500 !important;
+    letter-spacing: -.02em !important;
+  }
+  .rc-home-hero-mark, .rc-home-eyebrow, .rc-home-hero-copy > p,
+  .rc-home-hero-actions { display: none !important; }
+
+  .rc-home-ai-card {
+    display: block !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+  }
+  .rc-home-ai-card::before, .rc-home-ai-card::after,
+  .rc-home-ai-divider, .rc-home-ai-shortcuts { display: none !important; }
+  .rc-home-ai-compose {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    width: 100% !important;
+    height: 52px !important;
+    min-height: 52px !important;
+    margin: 0 !important;
+    padding: 0 7px 0 14px !important;
+    border: .5px solid #263252 !important;
+    border-radius: 16px !important;
+    background: #0d1425 !important;
+    box-sizing: border-box !important;
+  }
+  .rc-home-ai-sparkle {
+    flex: 0 0 18px !important;
+    width: 18px !important;
+    height: 18px !important;
+    color: #9b8cff !important;
+  }
+  .rc-home-ai-input {
+    flex: 1 1 auto !important;
+    width: 0 !important;
+    min-width: 0 !important;
+    height: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    outline: 0 !important;
+    background: transparent !important;
+    color: #eef2ff !important;
+    font-size: 14px !important;
+    line-height: 1 !important;
+    box-shadow: none !important;
+  }
+  .rc-home-ai-input::placeholder { color: #8794b0 !important; opacity: 1 !important; }
+  .rc-home-ask-submit {
+    display: grid !important;
+    flex: 0 0 38px !important;
+    place-items: center !important;
+    width: 38px !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 12px !important;
+    background: #6d5ef0 !important;
+    color: #fff !important;
+  }
+  .rc-home-ai-suggestions {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 8px !important;
+    width: 100% !important;
+    margin: 8px 0 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    white-space: nowrap !important;
+    scrollbar-width: none !important;
+  }
+  .rc-home-ai-suggestions::-webkit-scrollbar { display: none !important; }
+  .rc-home-ai-suggestions button {
+    display: inline-flex !important;
+    flex: 0 0 auto !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-height: 28px !important;
+    height: 28px !important;
+    margin: 0 !important;
+    padding: 5px 12px !important;
+    border: .5px solid #1c2744 !important;
+    border-radius: 999px !important;
+    background: #10182b !important;
+    color: #aeb9d3 !important;
+    font-size: 12px !important;
+    line-height: 1 !important;
+    font-weight: 500 !important;
+    white-space: nowrap !important;
+  }
+
+  .rc-home-mobile-hub-heading {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    min-height: 0 !important;
+    margin: 16px 0 8px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+  }
+  .rc-home-mobile-hub-heading span:first-child {
+    color: #6b7794 !important;
+    font-size: 11px !important;
+    line-height: 1.2 !important;
+    font-weight: 600 !important;
+    letter-spacing: .1em !important;
+  }
+  .rc-home-mobile-hub-heading span:last-child {
+    color: #4fd1a5 !important;
+    font-size: 11px !important;
+    line-height: 1.2 !important;
+    font-weight: 500 !important;
+  }
+  .rc-home-hubs {
+    display: block !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    overflow: visible !important;
+  }
+  .rc-home-hub-list {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    overflow: hidden !important;
+    border: .5px solid #1b2540 !important;
+    border-radius: 18px !important;
+    background: #0b1120 !important;
+  }
+  .rc-home-hub {
+    position: relative !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+    width: 100% !important;
+    min-height: 64px !important;
+    margin: 0 !important;
+    padding: 10px 14px !important;
+    border: 0 !important;
+    border-bottom: .5px solid #151e35 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    text-align: left !important;
+  }
+  .rc-home-hub:last-child { border-bottom: 0 !important; }
+  .rc-home-hub-icon {
+    position: static !important;
+    display: grid !important;
+    flex: 0 0 36px !important;
+    place-items: center !important;
+    width: 36px !important;
+    height: 36px !important;
+    transform: none !important;
+    border: 0 !important;
+    border-radius: 11px !important;
+  }
+  .rc-home-hub-copy { display: flex !important; flex: 1 1 auto !important; flex-direction: column !important; min-width: 0 !important; gap: 2px !important; }
+  .rc-home-hub-title {
+    display: block !important;
+    margin: 0 !important;
+    color: #f1f5f9 !important;
+    font-size: 14px !important;
+    line-height: 1.2 !important;
+    font-weight: 500 !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+  .rc-home-hub-description {
+    display: block !important;
+    margin: 0 !important;
+    color: #8995ad !important;
+    font-size: 12px !important;
+    line-height: 1.2 !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+  .rc-home-hub-arrow { flex: 0 0 16px !important; color: #71809b !important; }
+  .rc-home-top-badge {
+    flex: 0 0 auto !important;
+    margin-left: auto !important;
+    padding: 3px 7px !important;
+    border-radius: 999px !important;
+    background: rgba(155,140,255,.12) !important;
+    color: #b8adff !important;
+    font-size: 10px !important;
+    line-height: 1.1 !important;
+    font-weight: 600 !important;
+  }
+  .rc-home-hub-group, .rc-home-hub-footer { display: none !important; }
+
+  .rc-home-overview { margin-top: 14px !important; }
+  .rc-home-toast { bottom: calc(5rem + env(safe-area-inset-bottom)) !important; }
+}
+
+
+@media (max-width: 640px) {
+  /* The previous mobile skin injected a second greeting via ::before. */
+  .rc-home-hero h1::before { content: none !important; display: none !important; }
+  /* Keep the floating RevelaAI launcher clear of the fixed bottom workspace bar. */
+  #root:has(#revelacode-dashboard-content.rc-home-dashboard-content)
+    button[aria-label^="Open RevelaAI Assistant for"] {
+    bottom: calc(5.5rem + env(safe-area-inset-bottom)) !important;
+  }
+  #revelacode-dashboard-content.rc-home-dashboard-content {
+    padding-bottom: calc(6.5rem + env(safe-area-inset-bottom)) !important;
+  }
+}
+
+
+/* Home markup now shares one responsive grouped-list structure. */
+.rc-home-hubs { display: block; min-width: 0; }
+.rc-home-hub-list {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(8px, 1vw, 14px);
+  min-width: 0;
+}
+.rc-home-hub {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 76px;
+  padding: 12px;
+}
+.rc-home-hub-icon { width: 36px; height: 36px; border-radius: 11px; }
+.rc-home-hub-copy { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
+.rc-home-hub-title { margin: 0; font-size: 14px; font-weight: 500; }
+.rc-home-hub-description { margin: 0; font-size: 12px; }
+.rc-home-ai-compose { display: flex; align-items: center; gap: 10px; position: relative; z-index: 1; }
+.rc-home-ai-sparkle { flex: 0 0 auto; color: #b8aaff; }
+.rc-home-ai-input { flex: 1 1 auto; min-width: 0; color: #eef2ff; background: transparent; border: 0; outline: 0; }
+
+@media (max-width: 640px) {
+  .rc-home-one-screen { padding-top: 0 !important; }
+  .rc-home-hero { margin-bottom: 0 !important; }
+  .rc-home-hub-list { grid-template-columns: minmax(0, 1fr) !important; gap: 0 !important; }
+}
+
+@media (max-width: 640px) {
+  .rc-home-hub-list {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0 !important;
+  }
+  .rc-home-hub {
+    display: flex !important;
+    min-height: 64px !important;
+    padding: 10px 14px !important;
+  }
+}
