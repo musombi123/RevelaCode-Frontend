@@ -202,3 +202,20 @@ test("optional two-step verification is manageable from Settings", () => {
   assert.match(mfaSettings, /mfa\/setup/);
   assert.match(mfaSettings, /mfa\/enable/);
 });
+
+
+test("trusted-device consent is explicit after MFA and never stored by browser JavaScript", () => {
+  assert.match(startModal, /setStep\("trust-device"\)/);
+  assert.match(startModal, /Do you trust this device\?/);
+  assert.match(startModal, /Only do this on your own phone/);
+  assert.match(startModal, /finishTrustedDeviceChoice\(true\)/);
+  assert.match(startModal, /finishTrustedDeviceChoice\(false\)/);
+  assert.match(startModal, /apiPost\("\/api\/auth\/trust-device"/);
+  assert.match(startModal, /persistTrustedDeviceToken\(result\.trusted_device_token\)/);
+  assert.doesNotMatch(startModal, /localStorage\.setItem\([^\n]*trusted_device/i);
+  assert.match(mfaSettings, /\/api\/auth\/trusted-devices/);
+  assert.match(mfaSettings, /current_device/);
+  assert.match(mfaSettings, /Remove all/);
+  assert.match(startModal, /trusted_device_token: trustedDeviceToken/);
+});
+

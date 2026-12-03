@@ -213,6 +213,7 @@ export default function StartModal({ onComplete }) {
   const [mfaEmailAvailable, setMfaEmailAvailable] = useState(false);
   const [mfaSetupData, setMfaSetupData] = useState(null);
   const [mfaRecoveryCodes, setMfaRecoveryCodes] = useState([]);
+  const [pendingTrustRole, setPendingTrustRole] = useState("user");
 
   const [
     resetNewPassword,
@@ -259,6 +260,7 @@ export default function StartModal({ onComplete }) {
     setMfaEmailAvailable(false);
     setMfaSetupData(null);
     setMfaRecoveryCodes([]);
+    setPendingTrustRole("user");
 
     setResetNewPassword("");
     setResetConfirmPassword("");
@@ -1044,19 +1046,48 @@ const completeLogin = async (data = {}) => {
         method: mfaMethod,
         client: isNative ? "android" : "web",
       });
-      if (isNative && data.trusted_device_token) {
-        const saved = await persistTrustedDeviceToken(data.trusted_device_token);
-        if (!saved) console.warn("[RevelaCode auth] Device verification succeeded, but the trusted-device credential could not be saved in the native vault.");
-      }
       setMfaChallengeToken("");
       setMfaCode("");
       const authResult = await completeLogin(data);
-      completeWorkspaceAccess(authResult.role);
+      setPendingTrustRole(authResult.role || "user");
+      setStep("trust-device");
+      setMessage("");
+      setError("");
     } catch (err) {
       setError(err?.message || "Authenticator verification failed.");
     } finally {
       setLoading(false);
     }
+  };
+
+
+  const finishTrustedDeviceChoice = async (trustThisDevice) => {
+    setError("");
+    setMessage("");
+    if (trustThisDevice) {
+      try {
+        setLoading(true);
+        const isNative = Boolean(window.Capacitor?.isNativePlatform?.());
+        const result = await apiPost("/api/auth/trust-device", {
+          client: isNative ? "android" : "web",
+        });
+        if (isNative) {
+          if (!result.trusted_device_token) {
+            throw new Error("The server did not return a device credential. This device was not remembered.");
+          }
+          const stored = await persistTrustedDeviceToken(result.trusted_device_token);
+          if (!stored) {
+            throw new Error("Secure storage could not save this device. Choose Not now and use a verification code next time.");
+          }
+        }
+      } catch (trustError) {
+        setError(trustError?.message || "Could not trust this device. You can continue without remembering it.");
+        return;
+      } finally {
+        setLoading(false);
+      }
+    }
+    completeWorkspaceAccess(pendingTrustRole);
   };
 
 
@@ -1771,7 +1802,7 @@ const completeLogin = async (data = {}) => {
                       "
                     >
                       {mode === "login" &&
-                        (step === "mfa" ? "Confirm it's you" : step === "mfa-setup" ? "Add an authenticator app" : step === "mfa-recovery" ? "Finish securing your account" : "Sign in to continue")}
+                        (step === "mfa" ? "Confirm it's you" : step === "mfa-setup" ? "Add an authenticator app" : step === "mfa-recovery" ? "Finish securing your account" : step === "trust-device" ? "Trust this device?" : "Sign in to continue")}
 
                       {mode === "register" &&
                         "Start with one RevelaCode identity"}
@@ -2341,7 +2372,7 @@ const completeLogin = async (data = {}) => {
                         </div>
                         <div className="min-w-0">
                           <h3 className="font-semibold text-slate-900 dark:text-white">Verify this new device</h3>
-                          <p className="mt-0.5 text-xs leading-5 text-slate-600 dark:text-slate-300">Choose email verification or your authenticator app. This device will be remembered after successful verification.</p>
+                          <p className="mt-0.5 text-xs leading-5 text-slate-600 dark:text-slate-300">Choose email verification or your authenticator app. After verification, you can choose whether to trust this device.</p>
                         </div>
                       </div>
                       <div className="grid grid-cols-2 gap-2">
@@ -2375,6 +2406,24 @@ const completeLogin = async (data = {}) => {
                       </button>
                       <button type="button" disabled={loading} onClick={() => { setStep("form"); setMfaChallengeToken(""); setMfaCode(""); setMessage(""); setError(""); }} className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-700 transition hover:bg-white dark:border-white/10 dark:text-slate-200 dark:hover:bg-white/5">
                         Cancel sign-in
+                      </button>
+                    </section>
+                  )}
+
+                  {step === "trust-device" && mode === "login" && (
+                    <section className="space-y-4 rounded-2xl border border-violet-300/30 bg-slate-950/70 p-5 text-white shadow-xl dark:border-violet-300/20">
+                      <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-violet-500/15 text-violet-300">
+                        <ShieldCheck size={26} />
+                      </div>
+                      <div className="text-center">
+                        <h3 className="text-lg font-semibold">Do you trust this device?</h3>
+                        <p className="mt-2 text-sm leading-6 text-slate-300">Trust this device? You won't need a verification code here next time. Only do this on your own phone.</p>
+                      </div>
+                      <button type="button" onClick={() => finishTrustedDeviceChoice(true)} disabled={loading} className="w-full rounded-xl bg-violet-600 px-4 py-3.5 text-sm font-semibold text-white transition hover:bg-violet-500 disabled:opacity-60">
+                        {loading ? "Saving device..." : "Trust this device"}
+                      </button>
+                      <button type="button" onClick={() => finishTrustedDeviceChoice(false)} disabled={loading} className="w-full rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm font-semibold text-slate-200 transition hover:bg-white/10 disabled:opacity-60">
+                        Not now
                       </button>
                     </section>
                   )}
