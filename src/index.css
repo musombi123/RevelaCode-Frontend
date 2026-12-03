@@ -3089,6 +3089,7 @@ html[data-theme="light"] #revelacode-dashboard-content.rc-home-dashboard-content
     line-height: 1.12;
     letter-spacing: -.035em;
   }
+}
 /* Reference-matched mobile home layout */
 @media (max-width:1000px) {
  .rc-home-one-screen{display:flex!important;flex-direction:column!important;gap:18px!important;min-height:100%!important;padding:18px 16px 24px!important;overflow:visible!important;background:#070b17!important;color:#f8fafc!important}
