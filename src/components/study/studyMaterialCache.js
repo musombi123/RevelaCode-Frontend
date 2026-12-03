@@ -1,5 +1,6 @@
 // Persistent cache for backend-processed Faith study materials.
-// IndexedDB is preferred because full lesson text can exceed localStorage limits.
+// Native Android/Tauri storage uses the shared encrypted SQLite key-value store.
+// IndexedDB is the browser fallback because standard browsers do not expose SQLite.
 
 const DB_NAME = "revelacode-faith-study-cache";
 const STORE_NAME = "records";
@@ -87,6 +88,26 @@ function openDatabase() {
   return databasePromise;
 }
 
+
+function nativeStore() {
+  if (typeof window === "undefined") return null;
+  const plugin = window.Capacitor?.Plugins?.RevelaLocalDatabase;
+  if (plugin && typeof plugin.kvGet === "function" && typeof plugin.kvPut === "function") {
+    return {
+      get: (payload) => plugin.kvGet(payload),
+      put: (payload) => plugin.kvPut(payload),
+    };
+  }
+  const invoke = window.__TAURI__?.core?.invoke;
+  if (typeof invoke === "function") {
+    return {
+      get: (payload) => invoke("offline_kv_get", payload),
+      put: (payload) => invoke("offline_kv_put", payload),
+    };
+  }
+  return null;
+}
+
 function readLocalFallback(key) {
   try {
     if (typeof window === "undefined") return null;
@@ -100,6 +121,27 @@ function readLocalFallback(key) {
 }
 
 async function readRecord(key) {
+  const native = nativeStore();
+  if (native) {
+    try {
+      const result = await native.get({ storeName: "faith_study_cache", key });
+      const value = result && Object.prototype.hasOwnProperty.call(result, "value") ? result.value : result;
+      if (value && typeof value === "object") return value;
+    } catch (error) {
+      console.warn("[Faith offline cache] Native SQLite read failed; checking browser storage.", error);
+    }
+  }
+
+  const native = nativeStore();
+  if (native) {
+    try {
+      const result = await native.put({ storeName: "faith_study_cache", key, value: record });
+      if (result?.saved !== false && result !== false) return record;
+    } catch (error) {
+      console.warn("[Faith offline cache] Native SQLite write failed; checking browser storage.", error);
+    }
+  }
+
   const db = await openDatabase();
 
   if (db) {
