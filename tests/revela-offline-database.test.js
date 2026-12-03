@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { normalizeOfflineEvent } from "../src/services/revelaOfflineDatabase.js";
-import { mapOfflineDomainMutation } from "../src/services/offlineHubSync.js";
+import { mapOfflineDomainMutation, shouldQueueOfflineMutation } from "../src/services/offlineHubSync.js";
 
 test("normalizes a student create event for local outbox", () => {
   const event = normalizeOfflineEvent({
@@ -210,4 +210,36 @@ test("rejects offline event types not supported by the backend domain processor"
       eventId: "invalid-" + item.module + "-" + item.entity + "-" + item.operation,
     }), /Unsupported offline (event|operation)|append-only/);
   }
+});
+
+
+test("does not queue generic community and marketplace writes without server idempotency", () => {
+  assert.equal(shouldQueueOfflineMutation(
+    "https://api.revelacode.co.ke/api/jumuiya/community/posts",
+    "POST",
+    { body: "A community post" },
+  ), false);
+  assert.equal(shouldQueueOfflineMutation(
+    "https://api.revelacode.co.ke/api/jumuiya/marketplace/listings",
+    "POST",
+    { title: "Listing" },
+  ), false);
+});
+
+test("keeps only verified state-setting profile and idempotent history writes in generic queue", () => {
+  assert.equal(shouldQueueOfflineMutation(
+    "https://api.revelacode.co.ke/api/jumuiya/identity/profile",
+    "PUT",
+    { display_name: "William" },
+  ), true);
+  assert.equal(shouldQueueOfflineMutation(
+    "https://api.revelacode.co.ke/api/user/history",
+    "POST",
+    { id: "history-event-01", title: "Opened Faith" },
+  ), true);
+  assert.equal(shouldQueueOfflineMutation(
+    "https://api.revelacode.co.ke/api/jumuiya/identity/profile",
+    "POST",
+    { display_name: "William" },
+  ), false);
 });
