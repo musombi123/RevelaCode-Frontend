@@ -1239,37 +1239,6 @@ function HomeDashboard({
      LOCAL ACTIVITY
   ==================================================== */
 
-  const lastActivityText =
-    safeLocalStorage(
-      "revelacode_last_activity",
-      "",
-    );
-
-  const lastActivityTime =
-    safeLocalStorage(
-      "revelacode_last_activity_time",
-      "",
-    );
-
-  const prettyTime =
-    lastActivityTime
-      ? new Date(
-          lastActivityTime,
-        ).toLocaleString()
-      : "";
-
-  const displayName = (
-    user?.fullName ||
-    user?.full_name ||
-    user?.name ||
-    user?.display_name ||
-    user?.username ||
-    ""
-  )
-    .toString()
-    .trim() ||
-    "Guest User";
-
   /*
    * Home is the offline-first shell, not a hub aggregator. Never fan out to
    * every hub dashboard during startup. Render only eligible, user-scoped
@@ -1586,23 +1555,6 @@ function HomeDashboard({
      REAL RECENT ACTIVITY
   ==================================================== */
 
-  const activities =
-    useMemo(
-      () =>
-        buildRecentActivities({
-          history: userHistory,
-          walletTransactions,
-          biashara,
-          communityPosts,
-        }),
-      [
-        userHistory,
-        walletTransactions,
-        biashara,
-        communityPosts,
-      ],
-    );
-
   /* ====================================================
      HUBS
      Defined centrally in HOME_HUBS above.
@@ -1613,14 +1565,6 @@ function HomeDashboard({
   const primaryStatKeys = ["wallet", "biashara-orders", "shamba-farms", "community-activity"];
   const primaryOverview = overview.filter((item) => primaryStatKeys.includes(item.key));
   const resumeTarget = activities.find((activity) => activity.route)?.route || sortedHubs[0]?.key || "faith";
-
-  const hubToneByKey = {
-    faith: { surface: "border-violet-200/80 bg-gradient-to-br from-violet-50 via-white to-violet-100/80 dark:border-violet-900/60 dark:from-violet-950/50 dark:via-slate-900 dark:to-violet-950/25", icon: "bg-violet-100 text-violet-800 dark:bg-violet-900/60 dark:text-violet-200", dot: "bg-violet-500" },
-    education: { surface: "border-emerald-200/80 bg-gradient-to-br from-emerald-50 via-white to-emerald-100/80 dark:border-emerald-900/60 dark:from-emerald-950/50 dark:via-slate-900 dark:to-emerald-950/25", icon: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200", dot: "bg-emerald-500" },
-    shamba: { surface: "border-amber-200/80 bg-gradient-to-br from-amber-50 via-white to-amber-100/80 dark:border-amber-900/60 dark:from-amber-950/50 dark:via-slate-900 dark:to-amber-950/25", icon: "bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-200", dot: "bg-amber-500" },
-    biashara: { surface: "border-blue-200/80 bg-gradient-to-br from-blue-50 via-white to-blue-100/80 dark:border-blue-900/60 dark:from-blue-950/50 dark:via-slate-900 dark:to-blue-950/25", icon: "bg-blue-100 text-blue-800 dark:bg-blue-900/60 dark:text-blue-200", dot: "bg-blue-500" },
-    community: { surface: "border-cyan-200/80 bg-gradient-to-br from-cyan-50 via-white to-cyan-100/80 dark:border-cyan-900/60 dark:from-cyan-950/50 dark:via-slate-900 dark:to-cyan-950/25", icon: "bg-cyan-100 text-cyan-800 dark:bg-cyan-900/60 dark:text-cyan-200", dot: "bg-cyan-500" },
-  };
 
   const displayHubs = ["faith", "education", "biashara", "shamba", "community"]
     .map((key) => HOME_HUBS.find((hub) => hub.key === key))
