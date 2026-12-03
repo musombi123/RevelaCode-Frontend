@@ -1527,7 +1527,14 @@ function HomeDashboard({
   const greetingKey = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
   const primaryStatKeys = ["wallet", "biashara-orders", "shamba-farms", "community-activity"];
   const primaryOverview = overview.filter((item) => primaryStatKeys.includes(item.key));
-  const resumeTarget = activities.find((activity) => activity.route)?.route || sortedHubs[0]?.key || "faith";
+  const displayName = (
+    user?.fullName ||
+    user?.full_name ||
+    user?.name ||
+    user?.display_name ||
+    user?.username ||
+    ""
+  ).toString().trim() || "Guest User";
 
   const displayHubs = ["faith", "education", "biashara", "shamba", "community"]
     .map((key) => HOME_HUBS.find((hub) => hub.key === key))
@@ -1546,8 +1553,6 @@ function HomeDashboard({
     shamba: "Farms, crops and markets",
     community: "People, groups and opportunities",
   };
-  const mostUsedKey = hasHubHistory ? sortedHubs[0]?.key : null;
-  const resumeActivity = activities.find((activity) => activity.route);
   const unreadTotal = (Number(unreadCount) || 0) + systemUpdateRows.filter((item) => !item.read).length;
   const statLabelByKey = {
     wallet: "Wallet",
