@@ -2,8 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Capacitor } from "@capacitor/core";
 import { SpeechSynthesis } from "@capgo/capacitor-speech-synthesis";
 import { useAuth } from "@/context/AuthContext";
-import { sendRevelaAIMessage, loadSmartMemory, formatSmartMemoryContext } from "@/ai/revelaAIClient";
-import { REVELAAI_API_BASE } from "@/ai/revelaAIClient";
+import { sendRevelaAIMessage, loadSmartMemory, formatSmartMemoryContext, REVELAAI_API_BASE } from "@/ai/revelaAIClient";
 import { prepareSpeechSegments } from "@/ai/voiceSpeech";
 import { PhoneOff, Sparkles, Volume2 } from "lucide-react";
 import VoiceOrbFree from "@/ai/v2-free/VoiceOrbFree";
@@ -111,6 +110,14 @@ export default function RevelaAIVoiceChat({
 
     for (const segment of payload.audio_segments) {
       if (speechRunRef.current !== runId) return false;
+      if (!segment?.audio_url && segment?.fallback) {
+        if (Capacitor.isNativePlatform()) {
+          await speakNativeChunk(segment.text, "sw-KE");
+        } else {
+          await speakBrowserChunk(segment.text, "sw-KE");
+        }
+        continue;
+      }
       if (!segment?.audio_url) throw new Error("The speech provider returned an invalid audio segment.");
       const audio = new Audio(segment.audio_url);
       audio.preload = "auto";
@@ -123,7 +130,7 @@ export default function RevelaAIVoiceChat({
       if (audioRef.current === audio) audioRef.current = null;
     }
     return true;
-  }, [authFetch, sessionId]);
+  }, [authFetch, sessionId, speakNativeChunk, speakBrowserChunk]);
 
   const speakResponse = useCallback(async (text, selectedLanguage = "en-KE") => {
     const segments = prepareSpeechSegments(text, selectedLanguage);
@@ -194,6 +201,8 @@ export default function RevelaAIVoiceChat({
       } else {
         window.speechSynthesis?.cancel?.();
       }
+      audioRef.current?.pause?.();
+      audioRef.current = null;
     };
   }, []);
 
@@ -276,6 +285,8 @@ export default function RevelaAIVoiceChat({
     } else {
       window.speechSynthesis?.cancel?.();
     }
+    audioRef.current?.pause?.();
+    audioRef.current = null;
     setSpeaking(false);
     onClose?.();
   };
