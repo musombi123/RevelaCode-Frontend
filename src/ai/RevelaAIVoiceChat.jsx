@@ -4,7 +4,7 @@ import { SpeechSynthesis } from "@capgo/capacitor-speech-synthesis";
 import { useAuth } from "@/context/AuthContext";
 import { sendRevelaAIMessage, loadSmartMemory, formatSmartMemoryContext, REVELAAI_API_BASE } from "@/ai/revelaAIClient";
 import { prepareSpeechSegments } from "@/ai/voiceSpeech";
-import { PhoneOff, Sparkles, Volume2 } from "lucide-react";
+import { PhoneOff, Sparkles, Volume2, VolumeX } from "lucide-react";
 import VoiceOrbFree from "@/ai/v2-free/VoiceOrbFree";
 import LivingHubSelector from "@/ai/v2-free/LivingHubSelector";
 import { composeLivingResponse, getLocalBrainMemory } from "@/ai/v2-free/livingBrain";
@@ -124,6 +124,7 @@ export default function RevelaAIVoiceChat({
       audioRef.current = audio;
       await new Promise((resolve, reject) => {
         audio.onended = resolve;
+        audio.onpause = () => { if (speechRunRef.current !== runId) resolve(); };
         audio.onerror = () => reject(new Error("A generated speech segment could not be played."));
         Promise.resolve(audio.play()).catch(reject);
       });
@@ -278,6 +279,19 @@ export default function RevelaAIVoiceChat({
     await speakResponse(response, recognizedLanguage || "en-KE");
   };
 
+  const stopSpeaking = () => {
+    speechRunRef.current += 1;
+    audioRef.current?.pause?.();
+    if (audioRef.current) audioRef.current.currentTime = 0;
+    audioRef.current = null;
+    if (Capacitor.isNativePlatform()) {
+      void SpeechSynthesis.cancel().catch(() => {});
+    } else {
+      window.speechSynthesis?.cancel?.();
+    }
+    setSpeaking(false);
+  };
+
   const close = () => {
     speechRunRef.current += 1;
     if (Capacitor.isNativePlatform()) {
@@ -332,13 +346,23 @@ export default function RevelaAIVoiceChat({
           <div className="mt-3 rounded-2xl border border-accent/20 bg-accent/5 p-3">
             <div className="flex items-center justify-between gap-2">
               <p className="text-xs font-bold text-fg">RevelaAI's reply</p>
-              <button
-                type="button"
-                onClick={() => void speakResponse(reply)}
-                className="inline-flex items-center gap-1 rounded-lg border border-line px-2 py-1.5 text-[10px] text-fg-secondary"
-              >
-                <Volume2 size={13} /> Replay
-              </button>
+              {speaking ? (
+                <button
+                  type="button"
+                  onClick={stopSpeaking}
+                  className="inline-flex items-center gap-1 rounded-lg border border-line px-2 py-1.5 text-[10px] text-fg-secondary"
+                >
+                  <VolumeX size={13} /> Stop
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => void speakResponse(reply)}
+                  className="inline-flex items-center gap-1 rounded-lg border border-line px-2 py-1.5 text-[10px] text-fg-secondary"
+                >
+                  <Volume2 size={13} /> Replay
+                </button>
+              )}
             </div>
             <p className="mt-2 max-h-48 overflow-y-auto whitespace-pre-wrap text-xs leading-5 text-fg-secondary">{reply}</p>
             {speaking && <p className="mt-2 text-[10px] text-accent">Speaking naturally…</p>}
