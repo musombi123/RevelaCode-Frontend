@@ -3,36 +3,12 @@ import { Capacitor } from "@capacitor/core";
 import { SpeechSynthesis } from "@capgo/capacitor-speech-synthesis";
 import { useAuth } from "@/context/AuthContext";
 import { sendRevelaAIMessage, loadSmartMemory, formatSmartMemoryContext } from "@/ai/revelaAIClient";
+import { REVELAAI_API_BASE } from "@/ai/revelaAIClient";
+import { prepareSpeechSegments } from "@/ai/voiceSpeech";
 import { PhoneOff, Sparkles, Volume2 } from "lucide-react";
 import VoiceOrbFree from "@/ai/v2-free/VoiceOrbFree";
 import LivingHubSelector from "@/ai/v2-free/LivingHubSelector";
 import { composeLivingResponse, getLocalBrainMemory } from "@/ai/v2-free/livingBrain";
-
-const splitForSpeech = (value, maximum = 900) => {
-  const remaining = String(value || "").replace(/\s+/g, " ").trim();
-  if (!remaining) return [];
-  const chunks = [];
-  let text = remaining;
-
-  while (text.length > maximum) {
-    let boundary = text.lastIndexOf(" ", maximum);
-    if (boundary < Math.floor(maximum * 0.55)) {
-      boundary = text.indexOf(" ", maximum);
-    }
-    if (boundary < 1) boundary = maximum;
-    chunks.push(text.slice(0, boundary).trim());
-    text = text.slice(boundary).trim();
-  }
-  if (text) chunks.push(text);
-  return chunks;
-};
-
-const getSpeechLanguage = (text, selectedLanguage) => {
-  if (/\b(habari|asante|tafadhali|karibu|pole|ndiyo|hapana|kwaheri|ninaweza|unaweza|kwa nini|maana yake)\b/i.test(text)) {
-    return "sw-KE";
-  }
-  return selectedLanguage || "en-KE";
-};
 
 export default function RevelaAIVoiceChat({
   sessionId,
@@ -49,6 +25,7 @@ export default function RevelaAIVoiceChat({
   const [speechError, setSpeechError] = useState("");
   const mountedRef = useRef(true);
   const speechRunRef = useRef(0);
+  const audioRef = useRef(null);
 
   useEffect(() => {
     setActiveHub(hub || "auto");
@@ -113,37 +90,88 @@ export default function RevelaAIVoiceChat({
     window.speechSynthesis.speak(utterance);
   }), []);
 
-  const speakResponse = useCallback(async (text, selectedLanguage = "en-KE") => {
-    const chunks = splitForSpeech(text);
-    if (!chunks.length) return;
+  const speakHostedSegments = useCallback(async (segments, runId) => {
+    const response = await authFetch(`${REVELAAI_API_BASE}/voice/speak`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({
+        segments,
+        sessionId: String(sessionId || "voice"),
+      }),
+    });
+    let payload = {};
+    try { payload = await response.json(); } catch { /* Use the stable fallback error below. */ }
+    if (!response.ok || payload?.status !== "success" || !Array.isArray(payload?.audio_segments)) {
+      throw new Error(
+        payload?.error?.message ||
+        payload?.message ||
+        `Hosted speech synthesis failed (HTTP ${response.status}).`
+      );
+    }
 
+    for (const segment of payload.audio_segments) {
+      if (speechRunRef.current !== runId) return false;
+      if (!segment?.audio_url) throw new Error("The speech provider returned an invalid audio segment.");
+      const audio = new Audio(segment.audio_url);
+      audio.preload = "auto";
+      audioRef.current = audio;
+      await new Promise((resolve, reject) => {
+        audio.onended = resolve;
+        audio.onerror = () => reject(new Error("A generated speech segment could not be played."));
+        Promise.resolve(audio.play()).catch(reject);
+      });
+      if (audioRef.current === audio) audioRef.current = null;
+    }
+    return true;
+  }, [authFetch, sessionId]);
+
+  const speakResponse = useCallback(async (text, selectedLanguage = "en-KE") => {
+    const segments = prepareSpeechSegments(text, selectedLanguage);
+    if (!segments.length) return;
+
+    const previousAudio = audioRef.current;
+    if (previousAudio) {
+      previousAudio.pause();
+      previousAudio.currentTime = 0;
+      audioRef.current = null;
+    }
     const runId = speechRunRef.current + 1;
     speechRunRef.current = runId;
     setSpeechError("");
     setSpeaking(true);
 
     try {
-      if (Capacitor.isNativePlatform()) {
+      let hosted = false;
+      if (!freeMode && isAuthenticated && !isGuest && typeof authFetch === "function") {
+        try {
+          hosted = await speakHostedSegments(segments, runId);
+        } catch (hostedError) {
+          console.warn("Hosted natural speech is unavailable; using device speech fallback:", hostedError);
+        }
+      }
+
+      if (speechRunRef.current !== runId) return;
+      if (!hosted && Capacitor.isNativePlatform()) {
         const availability = await SpeechSynthesis.isAvailable();
         if (!availability?.isAvailable) {
-          throw new Error("Android Text-to-Speech is unavailable. Enable or install a speech engine in device settings.");
+          throw new Error("Speech output is unavailable. Enable a speech engine in Android settings.");
         }
         await SpeechSynthesis.cancel().catch(() => {});
         await SpeechSynthesis.initialize().catch(() => {});
-        const language = getSpeechLanguage(text, selectedLanguage);
-        for (const chunk of chunks) {
+        for (const segment of segments) {
           if (speechRunRef.current !== runId) return;
-          await speakNativeChunk(chunk, language);
+          const language = segment.language === "sw" ? "sw-KE" : "en-KE";
+          await speakNativeChunk(segment.text, language);
         }
-      } else {
+      } else if (!hosted) {
         if (!("speechSynthesis" in window)) {
           throw new Error("Speech output is unavailable in this browser.");
         }
         window.speechSynthesis.cancel();
-        const language = getSpeechLanguage(text, selectedLanguage);
-        for (const chunk of chunks) {
+        for (const segment of segments) {
           if (speechRunRef.current !== runId) return;
-          await speakBrowserChunk(chunk, language);
+          const language = segment.language === "sw" ? "sw-KE" : "en-KE";
+          await speakBrowserChunk(segment.text, language);
         }
       }
     } catch (error) {
@@ -151,7 +179,7 @@ export default function RevelaAIVoiceChat({
     } finally {
       if (mountedRef.current && speechRunRef.current === runId) setSpeaking(false);
     }
-  }, [speakNativeChunk, speakBrowserChunk]);
+  }, [speakNativeChunk, speakBrowserChunk, speakHostedSegments, freeMode, isAuthenticated, isGuest, authFetch]);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -302,13 +330,13 @@ export default function RevelaAIVoiceChat({
               </button>
             </div>
             <p className="mt-2 max-h-48 overflow-y-auto whitespace-pre-wrap text-xs leading-5 text-fg-secondary">{reply}</p>
-            {speaking && <p className="mt-2 text-[10px] text-accent">Speaking through the device's native audio output…</p>}
+            {speaking && <p className="mt-2 text-[10px] text-accent">Speaking naturally…</p>}
             {speechError && <p role="status" className="mt-2 text-[10px] leading-4 text-warning">{speechError}</p>}
           </div>
         )}
 
         <p className="mt-3 text-[10px] leading-4 text-muted">
-          Voice turns are processed as text by the existing RevelaAI gateway. The device handles microphone recognition and reads the answer aloud; recognition pauses while RevelaAI speaks.
+          Voice turns are processed as text by the existing RevelaAI gateway. RevelaAI generates hosted natural speech when enabled; device speech remains the fallback. English and Kiswahili are selected per sentence.
         </p>
       </section>
     </div>
