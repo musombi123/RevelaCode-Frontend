@@ -254,7 +254,7 @@ export default function PlatformWelcomePage() {
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const [greetingIndex, setGreetingIndex] = React.useState(0);
   const [greetingVisible, setGreetingVisible] = React.useState(true);
-  const [androidRelease, setAndroidRelease] = React.useState(null);
+  const [androidRelease, setAndroidRelease] = React.useState({ version: "2.2.5", publishedAt: null });
 
   React.useEffect(() => {
     const controller = new AbortController();
@@ -552,10 +552,10 @@ export default function PlatformWelcomePage() {
                 {androidRelease.publishedAt
                   ? ` · Published ${new Date(androidRelease.publishedAt).toLocaleDateString()}`
                   : ""}
-                {" · "}The download link always serves the latest published APK.
+                {" · "}The download link always serves the latest published APK.{" "}<a href="https://github.com/musombi123/RevelaCode-Android/releases/tag/v2.2.5" target="_blank" rel="noreferrer" className="font-semibold text-blue-600 underline underline-offset-2 hover:text-blue-500 dark:text-blue-400">View release</a>
               </>
             ) : (
-              "Android downloads always point to the latest published APK. Release details appear here after the first signed release is published."
+              "Latest Android release: v2.2.5. Download the signed APK or view the release details on GitHub."
             )}
           </p>
           <p className="welcome-entrance mt-2 max-w-2xl text-[11px] leading-5 text-slate-400 dark:text-slate-500" style={{ "--welcome-delay": "1.3s" }}>
