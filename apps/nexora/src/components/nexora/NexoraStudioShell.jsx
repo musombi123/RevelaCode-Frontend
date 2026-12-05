@@ -31,6 +31,7 @@ const ADVANCED_NAV_ITEMS = [
   { id: "backups", label: "Backup & Versions", icon: Archive },
   { id: "release-center", label: "Release Center", icon: PackageCheck },
   { id: "billing", label: "Export Credits & Billing", icon: Wallet },
+  { id: "publishing-setup", label: "Publishing & Monetization", icon: PackageCheck },
 ];
 
 export default function NexoraStudioShell({
