@@ -1499,7 +1499,7 @@ export default function NexoraFoundryWorkspace() {
       setNotice(issues.join(" "));
       return;
     }
-    if (android?.build_type === "release" && !window.confirm("Queue a signed release candidate? The worker must have a protected release keystore configured. This does not publish the game.")) return;
+    if (android?.build_type === "release" && !window.confirm("Queue a signed release candidate? This project must have a valid Android keystore saved in Publishing & Monetization on this computer. This does not publish the game.")) return;
     try {
       const result = await apiRequest(`/api/v1/workspace/projects/${activeProject.id}/jobs`, {
         method: "POST",
