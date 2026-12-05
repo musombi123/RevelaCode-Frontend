@@ -3,7 +3,7 @@ import {
   Activity, Archive, BarChart3, Box, Gamepad2, HardDrive, Home, Layers3, LayoutGrid, HelpCircle, Play, Plus, Settings2, Smartphone,
   ShieldCheck, Sparkles, FolderOpen, MoreHorizontal, X, ChevronRight,
   RefreshCw, Search, Bell, Menu, ChevronDown, Users, ShoppingCart, Calendar,
-  Wrench, PackageCheck, Laptop
+  Wrench, PackageCheck, Laptop, Wallet
 } from "lucide-react";
 
 const NAV_GROUPS = [
@@ -30,6 +30,7 @@ const ADVANCED_NAV_ITEMS = [
   { id: "toolchains", label: "Toolchain Manager", icon: Wrench },
   { id: "backups", label: "Backup & Versions", icon: Archive },
   { id: "release-center", label: "Release Center", icon: PackageCheck },
+  { id: "billing", label: "Export Credits & Billing", icon: Wallet },
 ];
 
 export default function NexoraStudioShell({
@@ -150,15 +151,15 @@ export default function NexoraStudioShell({
           <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#20334B]"><div className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-sky-300" style={{width: storagePercent == null ? "0%" : Math.max(0,Math.min(100,storagePercent))+"%"}}/></div>
           <p className="mt-2 truncate text-[10px] text-slate-400">{storageLabel}</p>
         </div>
-        <button type="button" onClick={() => navigate("ai")} className="flex w-full items-center gap-3 rounded-xl border border-violet-500/40 bg-violet-500/10 p-3 text-left hover:bg-violet-500/15">
+        <button type="button" onClick={() => navigate("billing")} className="flex w-full items-center gap-3 rounded-xl border border-violet-500/40 bg-violet-500/10 p-3 text-left hover:bg-violet-500/15">
           <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-violet-500/20 text-violet-300"><Sparkles size={18}/></span>
-          <span className="min-w-0 flex-1"><span className="block text-xs font-extrabold text-white">STUDIO PLANS</span><span className="mt-1 block text-[10px] text-violet-300">View plans & billing</span></span>
+          <span className="min-w-0 flex-1"><span className="block text-xs font-extrabold text-white">EXPORT CREDITS</span><span className="mt-1 block text-[10px] text-violet-300">Bundles & advanced services</span></span>
           <ChevronRight size={15} className="text-violet-300"/>
         </button>
       </div>}
       {collapsed && !mobile && <div className="border-t border-[#20334B] p-2 space-y-1">
         <button type="button" onClick={()=>navigate("device-lab")} title={localAgentConnected ? "Local Agent connected — manage" : "Local Agent offline — connect"} className="flex w-full justify-center rounded-lg p-3 text-cyan-200 hover:bg-cyan-500/10"><span className={"h-2.5 w-2.5 rounded-full "+(localAgentConnected ? "bg-emerald-400" : localAgentState === "checking" ? "bg-amber-300" : "bg-slate-500")}/></button>
-        <button type="button" onClick={()=>navigate("ai")} title="Creator plans" className="flex w-full justify-center rounded-lg p-3 text-violet-300 hover:bg-violet-500/10"><Sparkles size={18}/></button>
+        <button type="button" onClick={()=>navigate("billing")} title="Export credits & billing" className="flex w-full justify-center rounded-lg p-3 text-violet-300 hover:bg-violet-500/10"><Sparkles size={18}/></button>
       </div>}
     </div>
   );
