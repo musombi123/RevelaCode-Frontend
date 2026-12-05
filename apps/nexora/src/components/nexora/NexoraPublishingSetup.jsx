@@ -68,7 +68,10 @@ export default function NexoraPublishingSetup({ project, apiRequest, localAgentC
   const updateAddon = (key, value) => setSettings(current => ({
     ...current,
     addons: { ...current.addons, [key]: value },
-    ads: key === "rewarded_ads" && value ? { ...current.ads, provider: "admob" } : current.ads,
+    ads: key === "rewarded_ads"
+      ? { ...current.ads, provider: value ? "admob" : "none", placements: value ? current.ads.placements : [] }
+      : current.ads,
+    player_subscriptions: key === "in_app_purchases" && !value ? [] : current.player_subscriptions,
   }));
   const updateAds = (key, value) => setSettings(current => ({ ...current, ads: { ...current.ads, [key]: value } }));
   const updateSubscription = (index, key, value) => setSettings(current => ({
@@ -158,7 +161,7 @@ export default function NexoraPublishingSetup({ project, apiRequest, localAgentC
       <div className="flex flex-wrap items-center justify-between gap-2"><div><h3 className="text-sm font-black text-white">How will this game earn revenue?</h3><p className="mt-1 text-[10px] text-slate-400">Configure your own game's revenue model. Revenue goes to your connected publisher/payment accounts.</p></div><div className={"rounded-full border px-2 py-1 text-[9px] font-black " + (hasAdvanced ? "border-emerald-700 text-emerald-200" : "border-violet-800 text-violet-200")}>{hasAdvanced ? "ADVANCED SERVICES ACTIVE" : "OPTIONAL ADVANCED PASS"}</div></div>
       <div className="mt-3 grid gap-2 sm:grid-cols-2">
         {[
-          ["rewarded_ads","Advertisements / rewarded ads","Connect your AdMob app and ad-unit IDs."],
+          ["rewarded_ads","Mobile advertisements (AdMob)","Connect your Android AdMob app and ad-unit IDs."],
           ["in_app_purchases","Player purchases and subscriptions","Create your own in-game product and subscription IDs."],
           ["premium_content","Premium levels / content","Use game-side entitlement checks for paid content."],
           ["analytics","Game analytics","Collect the local event schema for your game."],
