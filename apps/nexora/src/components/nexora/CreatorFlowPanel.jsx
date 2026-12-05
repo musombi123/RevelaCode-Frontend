@@ -241,7 +241,7 @@ export default function CreatorFlowPanel({ activeProject, apiRequest, cloudProje
         <section className="border border-violet-800/60 bg-[#0d1420] p-3">
           <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
             <div>
-              <h3 className="text-sm font-black tracking-wider text-violet-200">NEXORA PRODUCTION CAPACITY</h3>
+              <h3 className="text-sm font-black tracking-wider text-violet-200">NEXORA CREATOR PLANS</h3>
               <p className="mt-1 text-[10px] text-slate-400">Choose a capacity preset for the size of your game. Presets set workload limits; they are not subscriptions or export bundles.</p>
             </div>
             <span className="border border-slate-700 px-2 py-1 text-[9px] text-slate-400">PROJECT CREATION INCLUDED</span>
