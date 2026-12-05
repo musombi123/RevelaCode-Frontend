@@ -50,9 +50,9 @@ export default function CreatorFlowPanel({ activeProject, apiRequest, cloudProje
   const projectId = activeProject?.id;
   const planRank = { basic: 0, standard: 1, pro: 2, studio: 3 };
   const entitlementCurrent = entitlement?.status === "active" && (!entitlement.expires_at || new Date(entitlement.expires_at).getTime() > Date.now());
-  const selectedPlanCovered = Boolean(entitlementCurrent && planRank[entitlement?.plan] >= planRank[workflow.plan]);
-  const canGenerate = cloudProjectActive && selectedPlanCovered;
-  const needsCheckout = !selectedPlanCovered;
+  const selectedPlanCovered = true;
+  const canGenerate = Boolean(cloudProjectActive);
+  const needsCheckout = false;
   const workflowPlan = plans.find((item) => item.id === workflow.plan);
   const workload = useMemo(() => {
     const episodeUnits = workflow.episodes.length * 2;
@@ -235,29 +235,29 @@ export default function CreatorFlowPanel({ activeProject, apiRequest, cloudProje
     <section className="border border-violet-800/60 bg-[#0b1118] text-slate-100">
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-violet-900/50 bg-[#0e1420] px-3 py-3">
         <div className="flex items-center gap-3"><div className="flex h-10 w-10 items-center justify-center border border-violet-500/60 bg-violet-950/40 text-violet-200"><BookOpen size={22}/></div><div><h2 className="text-sm font-black tracking-[.16em] text-violet-200">NEXORA CREATOR FLOW</h2><p className="text-[9px] text-slate-400">DOCUMENT-DRIVEN GAME PRODUCTION · EPISODE BY EPISODE</p></div></div>
-        <div className="flex items-center gap-2"><span className={"border px-2 py-1 text-[9px] font-bold "+(canGenerate?"border-emerald-700 text-emerald-200":"border-amber-700 text-amber-200")}>{canGenerate?`${entitlement.plan.toUpperCase()} ACTIVE`:"PLAN LOCKED"}</span><button type="button" onClick={() => setExpanded((value) => !value)} className="border border-slate-700 px-3 py-1.5 text-[10px]">{expanded?"COLLAPSE":"OPEN CREATOR FLOW"}</button></div>
+        <div className="flex items-center gap-2"><span className={"border px-2 py-1 text-[9px] font-bold "+(canGenerate?"border-emerald-700 text-emerald-200":"border-amber-700 text-amber-200")}>{canGenerate?"CREATION INCLUDED":"CONNECT DESKTOP"}</span><button type="button" onClick={() => setExpanded((value) => !value)} className="border border-slate-700 px-3 py-1.5 text-[10px]">{expanded?"COLLAPSE":"OPEN CREATOR FLOW"}</button></div>
       </header>
       {expanded && <div className="space-y-3 p-3">
         <section className="border border-violet-800/60 bg-[#0d1420] p-3">
           <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
             <div>
-              <h3 className="text-sm font-black tracking-wider text-violet-200">NEXORA CREATOR PLANS</h3>
-              <p className="mt-1 text-[10px] text-slate-400">Choose a production tier. Limits are enforced by the NEXORA API when you save and generate.</p>
+              <h3 className="text-sm font-black tracking-wider text-violet-200">NEXORA PRODUCTION CAPACITY</h3>
+              <p className="mt-1 text-[10px] text-slate-400">Choose a capacity preset for the size of your game. Presets set workload limits; they are not subscriptions or export bundles.</p>
             </div>
-            <span className="border border-slate-700 px-2 py-1 text-[9px] text-slate-400">{entitlementCurrent ? `${entitlement.plan.toUpperCase()} ACTIVE` : "NO ACTIVE PLAN"}</span>
+            <span className="border border-slate-700 px-2 py-1 text-[9px] text-slate-400">"PROJECT CREATION INCLUDED"</span>
           </div>
           {catalogLoading && <p className="py-4 text-center text-xs text-slate-400">Loading available plans…</p>}
           {!catalogLoading && plans.length === 0 && <div className="border border-amber-800/50 bg-amber-950/15 p-3 text-xs text-amber-100">NEXORA could not retrieve the plan catalogue. {error || "Check the NEXORA service connection and retry."}</div>}
           {!catalogLoading && plans.length > 0 && <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
             {plans.map((plan) => {
               const selected = workflow.plan === plan.id;
-              const active = entitlementCurrent && entitlement?.plan === plan.id;
+              const active = selected;
               return <article key={plan.id} className={"flex min-w-0 flex-col border p-3 transition " + (selected ? "border-violet-400 bg-violet-950/25" : "border-slate-700 bg-[#080d12]")}>
                 <div className="flex items-start justify-between gap-2">
                   <div><h4 className="text-sm font-black text-white">{plan.name}</h4><p className="mt-0.5 text-[9px] uppercase tracking-wider text-cyan-200">{plan.target_class === "mobile" ? "Mobile production" : "PC production"}</p></div>
-                  {active && <span className="border border-emerald-700 px-1.5 py-0.5 text-[8px] font-bold text-emerald-200">ACTIVE</span>}
+                  {active && <span className="border border-emerald-700 px-1.5 py-0.5 text-[8px] font-bold text-emerald-200">SELECTED</span>}
                 </div>
-                <div className="mt-3 text-xl font-black text-amber-200">{plan.price_configured ? money(plan.price_kes) : "Price pending"}</div>
+                <div className="mt-3 text-xl font-black text-emerald-200">Included</div><div className="text-[9px] text-slate-500">No monthly Creator Flow charge</div>
                 <div className="mt-1 text-[10px] text-slate-300">{(Number(plan.video_limit_seconds) || 0) >= 60 ? `${Number(plan.video_limit_seconds) / 60} min` : `${Number(plan.video_limit_seconds) || 0} sec`} maximum movie clip</div>
                 <div className="my-3 h-px bg-slate-800"/>
                 <dl className="grid grid-cols-2 gap-x-3 gap-y-2 text-[10px]">
@@ -271,11 +271,10 @@ export default function CreatorFlowPanel({ activeProject, apiRequest, cloudProje
               </article>;
             })}
           </div>}
-          {!catalogLoading && plans.length > 0 && plans.some((plan) => !plan.price_configured) && <p className="mt-3 text-[9px] text-amber-200">Some plan prices have not been configured yet. Selection is available, but checkout stays locked until the approved KES prices are set on the NEXORA API.</p>}
         </section>
         <div className="grid gap-3 2xl:grid-cols-[minmax(0,1fr)_320px]">
         <div className="space-y-3">
-          {!cloudProjectActive && <div className="border border-amber-700/60 bg-amber-950/20 p-3 text-xs text-amber-100">Connect the paired computer and open a saved project before using paid Creator Flow tools.</div>}
+          {!cloudProjectActive && <div className="border border-amber-700/60 bg-amber-950/20 p-3 text-xs text-amber-100">Connect the paired computer and open a saved project to run local Creator Flow production stages.</div>}
           {error && <div role="alert" className="border border-rose-800/60 bg-rose-950/20 p-2 text-xs text-rose-200">{error}</div>}
           <div className="grid gap-2 md:grid-cols-2">
             <label className="text-[10px] text-slate-400">PROJECT MODE<select value={workflow.mode} onChange={(e)=>update({mode:e.target.value})} className="mt-1 w-full border border-slate-700 bg-[#080d12] p-2 text-xs text-white"><option value="story">Original story / document</option><option value="movie">Movie-to-game adaptation</option></select></label>
@@ -318,7 +317,7 @@ export default function CreatorFlowPanel({ activeProject, apiRequest, cloudProje
             ].map(([key,label]) => <label key={key} className="mt-2 flex items-start gap-2 text-[10px] text-slate-200"><input type="checkbox" checked={Boolean(workflow[key])} onChange={e=>update({[key]:e.target.checked})} className="mt-0.5"/><span>{label}</span></label>)}
             <label className="mt-2 flex items-start gap-2 text-[10px] text-slate-200"><input type="checkbox" checked={Boolean(workflow.avoids_performer_likeness)} onChange={e=>update({avoids_performer_likeness:e.target.checked,has_performer_consents:e.target.checked?false:workflow.has_performer_consents})} className="mt-0.5"/><span>Do not reproduce identifiable real performers or their likenesses; use original generic player and NPC designs.</span></label>
             <label className="mt-3 block text-[10px] text-slate-400">COPYRIGHT STATUS<select value={workflow.copyright_declaration} onChange={e=>update({copyright_declaration:e.target.value})} className="mt-1 w-full border border-slate-700 bg-[#080d12] p-2 text-xs text-white"><option value="original">Original / owned</option><option value="licensed">Licensed adaptation</option><option value="public_domain">Public domain</option></select></label>
-            <p className="mt-2 text-[10px] text-amber-100">Movie upload is enabled only after the rights declaration, a paid plan and a supported clip duration have been checked.</p>
+            <p className="mt-2 text-[10px] text-amber-100">Movie upload is enabled only after ownership / consent declarations and the supported source clip duration are checked.</p>
           </div>}
           <div className="flex flex-wrap gap-2"><button type="button" onClick={saveDocument} disabled={Boolean(busy)||!cloudProjectActive} className="border border-cyan-700 bg-cyan-950/40 px-3 py-2 text-[10px] font-black text-cyan-100 disabled:opacity-40">SAVE GAME DESIGN DOCUMENT</button><button type="button" onClick={createPipeline} disabled={Boolean(busy)||!cloudProjectActive||!canGenerate} className="border border-violet-600 bg-violet-950/40 px-3 py-2 text-[10px] font-black text-violet-100 disabled:opacity-40">CREATE PRODUCTION PIPELINE</button><button type="button" onClick={refreshPipeline} disabled={Boolean(busy)} className="border border-slate-700 px-3 py-2 text-[10px]"><RefreshCw size={12} className="mr-1 inline"/> REFRESH STAGES</button></div>
           {workflow.mode==="movie" && pipeline?.stages?.length > 0 && <div className="border border-slate-800 p-3"><div className="mb-2 text-xs font-black text-amber-200">MOVIE SOURCE INTAKE</div><label className="flex cursor-pointer items-center gap-2 border border-dashed border-amber-800 p-3 text-xs text-amber-100"><UploadCloud size={18}/> SELECT CLIP · PLAN DURATION IS ENFORCED<input type="file" accept=".mp4,.mov,.mkv,.webm,.avi,video/*" className="hidden" onChange={e=>{const file=e.target.files?.[0];e.target.value="";if(file)uploadMovie(file);}}/></label>{analysis&&<div className="mt-2 text-[10px] text-slate-300">Analysis: {analysis.scene_detection?.scenes?.length||0} scenes · {analysis.keyframes?.length||0} keyframes · review before approving</div>}</div>}
