@@ -129,7 +129,7 @@ export default function NexoraPublishingSetup({ project, apiRequest, localAgentC
       <h2 className="mt-2 text-xl font-black text-white">Publish your game</h2>
       <p className="mt-1 text-xs leading-5 text-slate-400">Choose the platforms you intend to ship to. The actual builds run on your paired computer, not on a hosted build worker.</p>
       <div className="mt-4 grid gap-2 sm:grid-cols-3">
-        {[["android","Android",Smartphone,"APK / AAB"],["web","Web",Globe,"HTML5 / Web"],["windows","Desktop",Monitor,"Windows build"]].map(([id,label,Icon,description]) =>
+        {[["android","Android",Smartphone,"APK / AAB"],["web","Web",Globe,"HTML5 / Web"],["windows","Windows",Monitor,"Desktop build"],["linux","Linux",Monitor,"Desktop build"]].map(([id,label,Icon,description]) =>
           <button key={id} type="button" onClick={() => toggleTarget(id)} aria-pressed={targets.includes(id)}
             className={"flex items-center gap-3 rounded-xl border p-3 text-left " + (targets.includes(id) ? "border-cyan-500/70 bg-cyan-500/10" : "border-[#29415F] bg-[#07111D]")}>
             <Icon size={19} className={targets.includes(id) ? "text-cyan-200" : "text-slate-500"}/>
