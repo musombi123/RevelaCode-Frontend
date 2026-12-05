@@ -1694,6 +1694,7 @@ export default function NexoraFoundryWorkspace() {
     backups:["Backup & Versions","Create and restore integrity-checked local project snapshots"],
     "release-center":["Release Center","Prepare release manifests and verify your publisher setup"],
     billing:["Export Credits & Billing","Purchase export bundles and optional advanced services"],
+    "publishing-setup":["Publishing & Monetization","Configure platform releases, signing credentials and your game revenue model"],
     "game-editor":["Game Editor","Edit scenes, inspect objects and work with the production timeline"],
     ai:["AI Studio","Review production tools, AI jobs and Creator Flow"],
     world:["World Builder","Organize scene nodes, inspect transforms and add procedural templates"],
