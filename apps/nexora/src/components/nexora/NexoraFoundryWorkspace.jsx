@@ -3,6 +3,7 @@ const NexoraDeviceBridge = lazy(() => import("./NexoraDeviceBridge.jsx"));
 const NexoraBuildTestCenter = lazy(() => import("./NexoraBuildTestCenter.jsx"));
 const CreatorFlowPanel = lazy(() => import("./CreatorFlowPanel.jsx"));
 const NexoraBillingCenter = lazy(() => import("./NexoraBillingCenter.jsx"));
+const NexoraPublishingSetup = lazy(() => import("./NexoraPublishingSetup.jsx"));
 import NexoraAuthGate from "./NexoraAuthGate.jsx";
 import NexoraStudioShell from "./NexoraStudioShell.jsx";
 const NexoraDesktopFactoryPanel = lazy(() => import("./NexoraDesktopFactoryPanel.jsx"));
@@ -1944,6 +1945,7 @@ export default function NexoraFoundryWorkspace() {
       />}
 
       {studioView === "billing" && <NexoraBillingCenter apiRequest={apiRequest} />}
+      {studioView === "publishing-setup" && <NexoraPublishingSetup project={activeProject} apiRequest={apiRequest} localAgentConnected={localAgentConnected} onNavigate={setStudioView} />}
 
       {studioView === "projects" && <NexoraProjectsPage
         projects={projects}
