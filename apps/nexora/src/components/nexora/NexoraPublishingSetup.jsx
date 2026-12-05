@@ -28,11 +28,13 @@ export default function NexoraPublishingSetup({ project, apiRequest, localAgentC
   const load = useCallback(async () => {
     if (!projectId) return;
     setError("");
-    const [monetization, signingStatus, billing] = await Promise.all([
+    const [publishing, monetization, signingStatus, billing] = await Promise.all([
+      apiRequest("/api/v1/desktop/projects/" + encodeURIComponent(projectId) + "/publishing"),
       apiRequest("/api/v1/desktop/projects/" + encodeURIComponent(projectId) + "/monetization"),
       apiRequest("/api/v1/desktop/projects/" + encodeURIComponent(projectId) + "/credentials/android-signing"),
       apiRequest("/api/v1/billing/account"),
     ]);
+    setTargets(Array.isArray(publishing.targets) ? publishing.targets : ["android", "web", "windows"]);
     setSettings({
       addons: { ...DEFAULT_SETTINGS.addons, ...(monetization.addons || {}) },
       ads: { ...DEFAULT_SETTINGS.ads, ...(monetization.ads || {}) },
@@ -78,6 +80,12 @@ export default function NexoraPublishingSetup({ project, apiRequest, localAgentC
       player_subscriptions: [...current.player_subscriptions, { product_id: "", display_name: "", billing_period: "monthly", price_label: "" }] }));
   };
   const removeSubscription = index => setSettings(current => ({ ...current, player_subscriptions: current.player_subscriptions.filter((_, itemIndex) => itemIndex !== index) }));
+
+  const saveTargets = () => run("targets", async () => {
+    return await apiRequest("/api/v1/desktop/projects/" + encodeURIComponent(projectId) + "/publishing", {
+      method: "PUT", body: JSON.stringify({ targets }),
+    });
+  }, "Release platforms saved to this project.");
 
   const saveMonetization = () => run("monetization", async () => {
     const response = await apiRequest("/api/v1/desktop/projects/" + encodeURIComponent(projectId) + "/monetization", {
@@ -129,7 +137,7 @@ export default function NexoraPublishingSetup({ project, apiRequest, localAgentC
             <span className={"ml-auto h-4 w-4 rounded-full border " + (targets.includes(id) ? "border-cyan-300 bg-cyan-300" : "border-slate-600")}/>
           </button>)}
       </div>
-      <p className="mt-3 text-[10px] text-slate-500">Each new platform export consumes one export credit after the build completes. Re-exporting an improved version also uses one credit. Project access and editing do not expire.</p>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2"><p className="text-[10px] text-slate-500">Each new platform export consumes one export credit after the build completes. Re-exporting an improved version also uses one credit. Project access and editing do not expire.</p><button type="button" disabled={!localAgentConnected || Boolean(busy) || !targets.length} onClick={saveTargets} className={button}>{busy === "targets" ? "SAVING…" : "SAVE RELEASE TARGETS"}</button></div>
     </section>
 
     {targets.includes("android") && <section className={panel}>
