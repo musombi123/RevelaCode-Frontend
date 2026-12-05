@@ -2,6 +2,8 @@ import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useStat
 const NexoraDeviceBridge = lazy(() => import("./NexoraDeviceBridge.jsx"));
 const NexoraBuildTestCenter = lazy(() => import("./NexoraBuildTestCenter.jsx"));
 const CreatorFlowPanel = lazy(() => import("./CreatorFlowPanel.jsx"));
+const NexoraBillingCenter = lazy(() => import("./NexoraBillingCenter.jsx"));
+const NexoraPublishingSetup = lazy(() => import("./NexoraPublishingSetup.jsx"));
 import NexoraAuthGate from "./NexoraAuthGate.jsx";
 import NexoraStudioShell from "./NexoraStudioShell.jsx";
 const NexoraDesktopFactoryPanel = lazy(() => import("./NexoraDesktopFactoryPanel.jsx"));
@@ -471,7 +473,7 @@ export default function NexoraFoundryWorkspace() {
     // Account, plans and Pochi billing remain on the NEXORA cloud control plane.
     // All project, media, generation, asset conversion and build operations go
     // to the paired computer's loopback Foundry engine.
-    const cloudControlRequest = /^\/api\/v1\/creator-flow\/(?:plans|packs|checkout|payments(?:\/|$))/.test(String(path));
+    const cloudControlRequest = /^\/api\/v1\/(?:creator-flow\/(?:plans|packs|checkout|payments(?:\/|$))|billing(?:\/|$))/.test(String(path));
     const response = cloudControlRequest
       ? await nexoraAuthFetch(path, { ...options, headers })
       : await localEngineFetch(path, { ...options, headers });
@@ -1497,7 +1499,7 @@ export default function NexoraFoundryWorkspace() {
       setNotice(issues.join(" "));
       return;
     }
-    if (android?.build_type === "release" && !window.confirm("Queue a signed release candidate? The worker must have a protected release keystore configured. This does not publish the game.")) return;
+    if (android?.build_type === "release" && !window.confirm("Queue a signed release candidate? This project must have a valid Android keystore saved in Publishing & Monetization on this computer. This does not publish the game.")) return;
     try {
       const result = await apiRequest(`/api/v1/workspace/projects/${activeProject.id}/jobs`, {
         method: "POST",
@@ -1691,6 +1693,8 @@ export default function NexoraFoundryWorkspace() {
     toolchains:["Toolchain Manager","Detect and install the desktop game-development toolchain"],
     backups:["Backup & Versions","Create and restore integrity-checked local project snapshots"],
     "release-center":["Release Center","Prepare release manifests and verify your publisher setup"],
+    billing:["Export Credits & Billing","Purchase export bundles and optional advanced services"],
+    "publishing-setup":["Publishing & Monetization","Configure platform releases, signing credentials and your game revenue model"],
     "game-editor":["Game Editor","Edit scenes, inspect objects and work with the production timeline"],
     ai:["AI Studio","Review production tools, AI jobs and Creator Flow"],
     world:["World Builder","Organize scene nodes, inspect transforms and add procedural templates"],
@@ -1940,6 +1944,9 @@ export default function NexoraFoundryWorkspace() {
         onRefresh={refreshWorkspace}
         onRetryJob={(job) => queueProductionJob(job.kind, job.target || "desktop")}
       />}
+
+      {studioView === "billing" && <NexoraBillingCenter apiRequest={apiRequest} />}
+      {studioView === "publishing-setup" && <NexoraPublishingSetup project={activeProject} apiRequest={apiRequest} localAgentConnected={localAgentConnected} onNavigate={setStudioView} />}
 
       {studioView === "projects" && <NexoraProjectsPage
         projects={projects}

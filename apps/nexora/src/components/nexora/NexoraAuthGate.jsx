@@ -65,7 +65,7 @@ export default function NexoraAuthGate({ apiBase, onAuthenticated }) {
           <div className="relative max-w-md">
             <div className="mb-4 flex items-center gap-2 text-[10px] font-black tracking-[.25em] text-cyan-300"><Zap size={14}/> INDEPENDENT GAME PRODUCTION</div>
             <h1 className="text-4xl font-black leading-tight text-white">Your worlds.<br/>Your pipeline.<br/><span className="text-cyan-300">Your account.</span></h1>
-            <p className="mt-5 max-w-sm text-sm leading-7 text-slate-400">Design, build, test and export games from one production workspace. Your NEXORA identity and subscription are separate from RevelaCode.</p>
+            <p className="mt-5 max-w-sm text-sm leading-7 text-slate-400">Design, build, test and own games from one production workspace. Buy export bundles when you're ready to release; your projects remain yours.</p>
           </div>
           <div className="relative flex flex-wrap gap-2 text-[9px] font-bold tracking-wider text-slate-500"><span className="border border-slate-700 px-3 py-2">3D ASSET FACTORY</span><span className="border border-slate-700 px-3 py-2">GODOT PIPELINE</span><span className="border border-slate-700 px-3 py-2">PC + MOBILE EXPORTS</span></div>
         </section>
@@ -77,7 +77,7 @@ export default function NexoraAuthGate({ apiBase, onAuthenticated }) {
           </div>
           <div className="mb-2 text-[10px] font-black tracking-[.24em] text-cyan-300">{mode === "login" ? "WELCOME BACK" : "CREATE YOUR ACCOUNT"}</div>
           <h2 className="text-3xl font-black text-white">{mode === "login" ? "Sign in to NEXORA" : "Start building in NEXORA"}</h2>
-          <p className="mt-2 text-sm leading-6 text-slate-400">This is an independent NEXORA account. Your RevelaCode credentials are not used here.</p>
+          <p className="mt-2 text-sm leading-6 text-slate-400">This is an independent NEXORA account. Your RevelaCode credentials are not used here. Project creation and editing are included; platform exports use prepaid credits.</p>
 
           <form onSubmit={submit} className="mt-7 space-y-4">
             {mode === "register" && <label className="block text-xs font-bold text-slate-300">DISPLAY NAME<div className="mt-2 flex items-center gap-2 border border-slate-700 bg-[#070c12] px-3"><User size={16} className="text-slate-500"/><input required minLength={2} maxLength={80} autoComplete="name" value={displayName} onChange={(event)=>setDisplayName(event.target.value)} placeholder="Your name" className="min-h-12 w-full bg-transparent text-sm text-white outline-none placeholder:text-slate-600"/></div></label>}

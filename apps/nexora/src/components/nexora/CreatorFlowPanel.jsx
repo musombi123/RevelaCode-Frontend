@@ -23,10 +23,7 @@ const DEFAULT_WORKFLOW = {
   copyright_declaration: "original", has_adaptation_rights: false,
   has_music_rights: false, has_performer_consents: false, avoids_performer_likeness: false,
 };
-const PLATFORMS = {
-  basic: ["android", "web"], standard: ["android", "web"],
-  pro: ["windows", "linux", "web"], studio: ["windows", "linux", "web"],
-};
+const SUPPORTED_EXPORT_TARGETS = ["android", "web", "windows", "linux"];
 const money = (value) => Number.isFinite(Number(value)) ? `KES ${Number(value).toLocaleString("en-KE")}` : "Price not configured";
 
 export default function CreatorFlowPanel({ activeProject, apiRequest, cloudProjectActive, setNotice, localAgentFetch }) {
@@ -50,9 +47,9 @@ export default function CreatorFlowPanel({ activeProject, apiRequest, cloudProje
   const projectId = activeProject?.id;
   const planRank = { basic: 0, standard: 1, pro: 2, studio: 3 };
   const entitlementCurrent = entitlement?.status === "active" && (!entitlement.expires_at || new Date(entitlement.expires_at).getTime() > Date.now());
-  const selectedPlanCovered = Boolean(entitlementCurrent && planRank[entitlement?.plan] >= planRank[workflow.plan]);
-  const canGenerate = cloudProjectActive && selectedPlanCovered;
-  const needsCheckout = !selectedPlanCovered;
+  const selectedPlanCovered = true;
+  const canGenerate = Boolean(cloudProjectActive);
+  const needsCheckout = false;
   const workflowPlan = plans.find((item) => item.id === workflow.plan);
   const workload = useMemo(() => {
     const episodeUnits = workflow.episodes.length * 2;
@@ -131,10 +128,15 @@ export default function CreatorFlowPanel({ activeProject, apiRequest, cloudProje
 
   const update = (patch) => setWorkflow((old) => ({ ...old, ...patch }));
   const setPlan = (plan) => {
-    const targetClass = ["basic", "standard"].includes(plan) ? "mobile" : "pc";
-    const platform = PLATFORMS[plan]?.includes(workflow.platform) ? workflow.platform : (targetClass === "mobile" ? "android" : "windows");
-    update({ plan, target_class: targetClass, platform,
+    // Capacity changes workload limits only; keep the creator's chosen target.
+    update({ plan,
       world_scale: plan === "basic" ? "small" : plan === "standard" ? "medium" : "large" });
+  };
+  const setExportTarget = (platform) => {
+    const targetClass = platform === "android" ? "mobile"
+      : platform === "windows" || platform === "linux" ? "pc"
+      : workflow.target_class;
+    update({ platform, target_class: targetClass });
   };
   const saveDocument = () => run("save-flow", () => apiRequest(`/api/v1/workspace/projects/${projectId}/creator-workflow`, {
     method: "PUT", body: JSON.stringify(workflow),
@@ -235,29 +237,30 @@ export default function CreatorFlowPanel({ activeProject, apiRequest, cloudProje
     <section className="border border-violet-800/60 bg-[#0b1118] text-slate-100">
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-violet-900/50 bg-[#0e1420] px-3 py-3">
         <div className="flex items-center gap-3"><div className="flex h-10 w-10 items-center justify-center border border-violet-500/60 bg-violet-950/40 text-violet-200"><BookOpen size={22}/></div><div><h2 className="text-sm font-black tracking-[.16em] text-violet-200">NEXORA CREATOR FLOW</h2><p className="text-[9px] text-slate-400">DOCUMENT-DRIVEN GAME PRODUCTION · EPISODE BY EPISODE</p></div></div>
-        <div className="flex items-center gap-2"><span className={"border px-2 py-1 text-[9px] font-bold "+(canGenerate?"border-emerald-700 text-emerald-200":"border-amber-700 text-amber-200")}>{canGenerate?`${entitlement.plan.toUpperCase()} ACTIVE`:"PLAN LOCKED"}</span><button type="button" onClick={() => setExpanded((value) => !value)} className="border border-slate-700 px-3 py-1.5 text-[10px]">{expanded?"COLLAPSE":"OPEN CREATOR FLOW"}</button></div>
+        <div className="flex items-center gap-2"><span className={"border px-2 py-1 text-[9px] font-bold "+(canGenerate?"border-emerald-700 text-emerald-200":"border-amber-700 text-amber-200")}>{canGenerate?"CREATION INCLUDED":"CONNECT DESKTOP"}</span><button type="button" onClick={() => setExpanded((value) => !value)} className="border border-slate-700 px-3 py-1.5 text-[10px]">{expanded?"COLLAPSE":"OPEN CREATOR FLOW"}</button></div>
       </header>
       {expanded && <div className="space-y-3 p-3">
         <section className="border border-violet-800/60 bg-[#0d1420] p-3">
           <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
             <div>
               <h3 className="text-sm font-black tracking-wider text-violet-200">NEXORA CREATOR PLANS</h3>
-              <p className="mt-1 text-[10px] text-slate-400">Choose a production tier. Limits are enforced by the NEXORA API when you save and generate.</p>
+              <p className="mt-1 text-[10px] text-slate-400">Choose a capacity preset for the size of your game. Presets set workload limits; they are not subscriptions or export bundles.</p>
+              <p className="mt-1 text-[9px] text-slate-500">Export bundle prices are separate from capacity selection: Price pending approval in Export Credits & Billing.</p>
             </div>
-            <span className="border border-slate-700 px-2 py-1 text-[9px] text-slate-400">{entitlementCurrent ? `${entitlement.plan.toUpperCase()} ACTIVE` : "NO ACTIVE PLAN"}</span>
+            <span className="border border-slate-700 px-2 py-1 text-[9px] text-slate-400">PROJECT CREATION INCLUDED</span>
           </div>
           {catalogLoading && <p className="py-4 text-center text-xs text-slate-400">Loading available plans…</p>}
           {!catalogLoading && plans.length === 0 && <div className="border border-amber-800/50 bg-amber-950/15 p-3 text-xs text-amber-100">NEXORA could not retrieve the plan catalogue. {error || "Check the NEXORA service connection and retry."}</div>}
           {!catalogLoading && plans.length > 0 && <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
             {plans.map((plan) => {
               const selected = workflow.plan === plan.id;
-              const active = entitlementCurrent && entitlement?.plan === plan.id;
+              const active = selected;
               return <article key={plan.id} className={"flex min-w-0 flex-col border p-3 transition " + (selected ? "border-violet-400 bg-violet-950/25" : "border-slate-700 bg-[#080d12]")}>
                 <div className="flex items-start justify-between gap-2">
-                  <div><h4 className="text-sm font-black text-white">{plan.name}</h4><p className="mt-0.5 text-[9px] uppercase tracking-wider text-cyan-200">{plan.target_class === "mobile" ? "Mobile production" : "PC production"}</p></div>
-                  {active && <span className="border border-emerald-700 px-1.5 py-0.5 text-[8px] font-bold text-emerald-200">ACTIVE</span>}
+                  <div><h4 className="text-sm font-black text-white">{plan.name}</h4><p className="mt-0.5 text-[9px] uppercase tracking-wider text-cyan-200">CAPACITY PRESET</p></div>
+                  {active && <span className="border border-emerald-700 px-1.5 py-0.5 text-[8px] font-bold text-emerald-200">SELECTED</span>}
                 </div>
-                <div className="mt-3 text-xl font-black text-amber-200">{plan.price_configured ? money(plan.price_kes) : "Price pending"}</div>
+                <div className="mt-3 text-xl font-black text-emerald-200">Included</div><div className="text-[9px] text-slate-500">No monthly Creator Flow charge</div>
                 <div className="mt-1 text-[10px] text-slate-300">{(Number(plan.video_limit_seconds) || 0) >= 60 ? `${Number(plan.video_limit_seconds) / 60} min` : `${Number(plan.video_limit_seconds) || 0} sec`} maximum movie clip</div>
                 <div className="my-3 h-px bg-slate-800"/>
                 <dl className="grid grid-cols-2 gap-x-3 gap-y-2 text-[10px]">
@@ -266,22 +269,22 @@ export default function CreatorFlowPanel({ activeProject, apiRequest, cloudProje
                   <div><dt className="text-slate-500">Vehicles</dt><dd className="font-bold text-slate-200">Up to {plan.max_vehicles}</dd></div>
                   <div><dt className="text-slate-500">Workload</dt><dd className="font-bold text-slate-200">{plan.max_workload_units} units</dd></div>
                 </dl>
-                <p className="mt-3 min-h-8 text-[9px] text-slate-500">Exports: {(plan.allowed_platforms || []).map((item) => item.toUpperCase()).join(" · ") || "Not specified"}</p>
+                <p className="mt-3 min-h-8 text-[9px] text-slate-500">Exports: {SUPPORTED_EXPORT_TARGETS.map((item) => item.toUpperCase()).join(" · ")}</p>
                 <button type="button" aria-pressed={selected} onClick={() => setPlan(plan.id)} className={"mt-auto w-full border px-3 py-2 text-[10px] font-black " + (selected ? "border-violet-400 bg-violet-900/40 text-violet-100" : "border-cyan-800 text-cyan-100 hover:bg-cyan-950/40")}>{selected ? "SELECTED PLAN" : "SELECT PLAN"}</button>
               </article>;
             })}
           </div>}
-          {!catalogLoading && plans.length > 0 && plans.some((plan) => !plan.price_configured) && <p className="mt-3 text-[9px] text-amber-200">Some plan prices have not been configured yet. Selection is available, but checkout stays locked until the approved KES prices are set on the NEXORA API.</p>}
         </section>
         <div className="grid gap-3 2xl:grid-cols-[minmax(0,1fr)_320px]">
         <div className="space-y-3">
-          {!cloudProjectActive && <div className="border border-amber-700/60 bg-amber-950/20 p-3 text-xs text-amber-100">Connect the paired computer and open a saved project before using paid Creator Flow tools.</div>}
+          {!cloudProjectActive && <div className="border border-amber-700/60 bg-amber-950/20 p-3 text-xs text-amber-100">Connect the paired computer and open a saved project to run local Creator Flow production stages.</div>}
           {error && <div role="alert" className="border border-rose-800/60 bg-rose-950/20 p-2 text-xs text-rose-200">{error}</div>}
           <div className="grid gap-2 md:grid-cols-2">
             <label className="text-[10px] text-slate-400">PROJECT MODE<select value={workflow.mode} onChange={(e)=>update({mode:e.target.value})} className="mt-1 w-full border border-slate-700 bg-[#080d12] p-2 text-xs text-white"><option value="story">Original story / document</option><option value="movie">Movie-to-game adaptation</option></select></label>
             <label className="text-[10px] text-slate-400">GAME TITLE<input value={workflow.title} onChange={(e)=>update({title:e.target.value})} className="mt-1 w-full border border-slate-700 bg-[#080d12] p-2 text-xs text-white"/></label>
             <label className="text-[10px] text-slate-400">GENRE<select value={workflow.genre} onChange={(e)=>update({genre:e.target.value})} className="mt-1 w-full border border-slate-700 bg-[#080d12] p-2 text-xs text-white">{["science-fiction","fantasy","modern","survival","adventure"].map((x)=><option key={x}>{x}</option>)}</select></label>
             <label className="text-[10px] text-slate-400">DEFAULT WORLD PACK<select value={workflow.world_pack} onChange={(e)=>update({world_pack:e.target.value})} className="mt-1 w-full border border-slate-700 bg-[#080d12] p-2 text-xs text-white">{packs.map((p)=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
+            <label className="text-[10px] text-slate-400">PLATFORM TARGET<select value={workflow.platform} onChange={(e)=>setExportTarget(e.target.value)} className="mt-1 w-full border border-slate-700 bg-[#080d12] p-2 text-xs text-white"><option value="android">Android · APK / AAB</option><option value="web">Web · Browser</option><option value="windows">Windows · Desktop</option><option value="linux">Linux · Desktop</option></select></label>
           </div>
           <label className="block text-[10px] text-slate-400">GAME WORLD / STORY PREMISE<textarea value={workflow.synopsis} onChange={(e)=>update({synopsis:e.target.value})} rows={3} placeholder="Describe the world, atmosphere, conflict, locations and how the player should experience it…" className="mt-1 w-full border border-slate-700 bg-[#080d12] p-2 text-xs text-white"/></label>
           <div className="border border-slate-800 bg-[#0d141c] p-3">
@@ -318,7 +321,7 @@ export default function CreatorFlowPanel({ activeProject, apiRequest, cloudProje
             ].map(([key,label]) => <label key={key} className="mt-2 flex items-start gap-2 text-[10px] text-slate-200"><input type="checkbox" checked={Boolean(workflow[key])} onChange={e=>update({[key]:e.target.checked})} className="mt-0.5"/><span>{label}</span></label>)}
             <label className="mt-2 flex items-start gap-2 text-[10px] text-slate-200"><input type="checkbox" checked={Boolean(workflow.avoids_performer_likeness)} onChange={e=>update({avoids_performer_likeness:e.target.checked,has_performer_consents:e.target.checked?false:workflow.has_performer_consents})} className="mt-0.5"/><span>Do not reproduce identifiable real performers or their likenesses; use original generic player and NPC designs.</span></label>
             <label className="mt-3 block text-[10px] text-slate-400">COPYRIGHT STATUS<select value={workflow.copyright_declaration} onChange={e=>update({copyright_declaration:e.target.value})} className="mt-1 w-full border border-slate-700 bg-[#080d12] p-2 text-xs text-white"><option value="original">Original / owned</option><option value="licensed">Licensed adaptation</option><option value="public_domain">Public domain</option></select></label>
-            <p className="mt-2 text-[10px] text-amber-100">Movie upload is enabled only after the rights declaration, a paid plan and a supported clip duration have been checked.</p>
+            <p className="mt-2 text-[10px] text-amber-100">Movie upload is enabled only after ownership / consent declarations and the supported source clip duration are checked.</p>
           </div>}
           <div className="flex flex-wrap gap-2"><button type="button" onClick={saveDocument} disabled={Boolean(busy)||!cloudProjectActive} className="border border-cyan-700 bg-cyan-950/40 px-3 py-2 text-[10px] font-black text-cyan-100 disabled:opacity-40">SAVE GAME DESIGN DOCUMENT</button><button type="button" onClick={createPipeline} disabled={Boolean(busy)||!cloudProjectActive||!canGenerate} className="border border-violet-600 bg-violet-950/40 px-3 py-2 text-[10px] font-black text-violet-100 disabled:opacity-40">CREATE PRODUCTION PIPELINE</button><button type="button" onClick={refreshPipeline} disabled={Boolean(busy)} className="border border-slate-700 px-3 py-2 text-[10px]"><RefreshCw size={12} className="mr-1 inline"/> REFRESH STAGES</button></div>
           {workflow.mode==="movie" && pipeline?.stages?.length > 0 && <div className="border border-slate-800 p-3"><div className="mb-2 text-xs font-black text-amber-200">MOVIE SOURCE INTAKE</div><label className="flex cursor-pointer items-center gap-2 border border-dashed border-amber-800 p-3 text-xs text-amber-100"><UploadCloud size={18}/> SELECT CLIP · PLAN DURATION IS ENFORCED<input type="file" accept=".mp4,.mov,.mkv,.webm,.avi,video/*" className="hidden" onChange={e=>{const file=e.target.files?.[0];e.target.value="";if(file)uploadMovie(file);}}/></label>{analysis&&<div className="mt-2 text-[10px] text-slate-300">Analysis: {analysis.scene_detection?.scenes?.length||0} scenes · {analysis.keyframes?.length||0} keyframes · review before approving</div>}</div>}
@@ -327,7 +330,7 @@ export default function CreatorFlowPanel({ activeProject, apiRequest, cloudProje
         <aside className="space-y-3">
           <div className="border border-slate-800 bg-[#0d141c] p-3"><h3 className="mb-2 text-xs font-black text-cyan-200">WORKLOAD / CAPACITY</h3><div className="text-2xl font-black text-cyan-100">{workload.units} <span className="text-[10px] text-slate-400">/ {workflowPlan?.max_workload_units||"—"} units</span></div><div className="mt-2 h-2 overflow-hidden bg-slate-800"><div className="h-full bg-cyan-500" style={{width:`${Math.min(100,workload.units/Math.max(1,workflowPlan?.max_workload_units||1)*100)}%`}}/></div><div className="mt-2 text-[9px] text-slate-400">Episode count, world size, environment variants, enemies, vehicles and gameplay beats determine the workload tier.</div></div>
           {needsCheckout && <div className="border border-amber-800/60 bg-amber-950/15 p-3"><h3 className="mb-2 text-xs font-black text-amber-200"><CreditCard size={14} className="mr-1 inline"/> PAY DIRECTLY TO POCHI</h3><p className="mb-2 text-[10px] leading-5 text-slate-300">Creator Flow plans are paid. Payment goes directly to the personal Pochi la Biashara merchant account configured for NEXORA. NEXORA does not unlock access from a self-declared receipt.</p><input type="tel" inputMode="tel" autoComplete="tel" value={payerPhone} onChange={e=>setPayerPhone(e.target.value)} placeholder="M-PESA phone number" className="mb-2 w-full border border-slate-700 bg-[#080d12] p-2 text-xs text-white"/><button type="button" onClick={createCheckout} disabled={Boolean(busy)||!payerPhone.trim()||!workflowPlan?.price_configured||!paymentConfig?.merchant_number_configured||!plans.length} className="w-full border border-amber-700 px-3 py-2 text-[10px] font-black text-amber-100 disabled:opacity-40">CREATE POCHI PAYMENT REFERENCE</button>{payment&&<div className="mt-2 border border-slate-700 bg-[#080d12] p-2 text-[10px]"><b className="text-white">{money(payment.amount_kes)}</b><div className="mt-1">Pay to Pochi number: <b>{payment.merchant_number}</b></div><div>Reference: <b className="select-all text-cyan-200">{payment.reference}</b></div><ol className="mt-2 list-decimal pl-4 text-slate-400">{(payment.instructions||[]).map(item=><li key={item} className="mt-1">{item}</li>)}</ol><input value={receipt} onChange={e=>setReceipt(e.target.value.toUpperCase())} placeholder="M-PESA receipt code" className="mt-2 w-full border border-slate-700 bg-[#101820] p-2 text-xs text-white"/><button type="button" onClick={submitReceipt} disabled={Boolean(busy)||!receipt.trim()} className="mt-2 w-full border border-amber-700 p-2 text-[10px] text-amber-100">SUBMIT RECEIPT FOR VERIFICATION</button><button type="button" onClick={checkPayment} disabled={Boolean(busy)} className="mt-2 w-full border border-slate-700 p-2 text-[10px] text-cyan-100">CHECK PAYMENT STATUS · {paymentStatus.toUpperCase()}</button></div>}{!workflowPlan?.price_configured&&<p className="mt-2 text-[9px] text-rose-200">{!paymentConfig?.merchant_number_configured ? "Checkout is locked until the NEXORA Pochi la Biashara destination is configured on the NEXORA API." : "Checkout is disabled until NEXORA_PLAN_PRICES_KES contains the approved price for this plan."}</p>}</div>}
-          {canGenerate&&<div className="border border-emerald-800/60 bg-emerald-950/10 p-3"><h3 className="text-xs font-black text-emerald-200"><CheckCircle2 size={14} className="mr-1 inline"/> PLAN ACTIVE</h3><p className="mt-1 text-[10px] text-slate-300">{entitlement.plan.toUpperCase()} entitlement is verified for this NEXORA account.</p><p className="mt-1 text-[9px] text-slate-500">Valid until: {entitlement.expires_at?new Date(entitlement.expires_at).toLocaleDateString():"Not provided"}</p></div>}
+          {canGenerate&&<div className="border border-emerald-800/60 bg-emerald-950/10 p-3"><h3 className="text-xs font-black text-emerald-200"><CheckCircle2 size={14} className="mr-1 inline"/> CREATION INCLUDED</h3><p className="mt-1 text-[10px] text-slate-300">Create, edit, generate and playtest projects without a monthly Creator Flow plan.</p><p className="mt-1 text-[9px] text-slate-500">One export credit is used only after a platform export completes successfully.</p></div>}
           <div className="border border-slate-800 p-3"><h3 className="mb-2 text-xs font-black text-cyan-200">TOOLS / WORKERS</h3><div className="space-y-2 text-[10px]"><div className="flex justify-between"><span>Blender model conversion</span><b className={capabilities?.model_conversion?.available?"text-emerald-300":"text-amber-200"}>{capabilities?.model_conversion?.available?"READY":"NOT INSTALLED"}</b></div><div className="flex justify-between"><span>Image → 3D GPU worker</span><b className={capabilities?.image_to_3d?.available?"text-emerald-300":"text-amber-200"}>{capabilities?.image_to_3d?.available?"READY":"NOT INSTALLED"}</b></div><div className="flex justify-between"><span>Blender environment packs</span><b className="text-emerald-300">AVAILABLE ON WORKER</b></div><div className="flex justify-between"><span>Godot assembly</span><b className="text-slate-300">CHECKS AT BUILD</b></div></div><p className="mt-2 text-[9px] text-slate-500">Image reconstruction requires a dedicated CUDA worker. Uploaded 3D meshes can be converted with Blender; static meshes need rigging before character animation.</p></div>
         </aside>
         </div>
