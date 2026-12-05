@@ -2,6 +2,7 @@ import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useStat
 const NexoraDeviceBridge = lazy(() => import("./NexoraDeviceBridge.jsx"));
 const NexoraBuildTestCenter = lazy(() => import("./NexoraBuildTestCenter.jsx"));
 const CreatorFlowPanel = lazy(() => import("./CreatorFlowPanel.jsx"));
+const NexoraBillingCenter = lazy(() => import("./NexoraBillingCenter.jsx"));
 import NexoraAuthGate from "./NexoraAuthGate.jsx";
 import NexoraStudioShell from "./NexoraStudioShell.jsx";
 const NexoraDesktopFactoryPanel = lazy(() => import("./NexoraDesktopFactoryPanel.jsx"));
@@ -1691,6 +1692,7 @@ export default function NexoraFoundryWorkspace() {
     toolchains:["Toolchain Manager","Detect and install the desktop game-development toolchain"],
     backups:["Backup & Versions","Create and restore integrity-checked local project snapshots"],
     "release-center":["Release Center","Prepare release manifests and verify your publisher setup"],
+    billing:["Export Credits & Billing","Purchase export bundles and optional advanced services"],
     "game-editor":["Game Editor","Edit scenes, inspect objects and work with the production timeline"],
     ai:["AI Studio","Review production tools, AI jobs and Creator Flow"],
     world:["World Builder","Organize scene nodes, inspect transforms and add procedural templates"],
@@ -1940,6 +1942,8 @@ export default function NexoraFoundryWorkspace() {
         onRefresh={refreshWorkspace}
         onRetryJob={(job) => queueProductionJob(job.kind, job.target || "desktop")}
       />}
+
+      {studioView === "billing" && <NexoraBillingCenter apiRequest={apiRequest} />}
 
       {studioView === "projects" && <NexoraProjectsPage
         projects={projects}
