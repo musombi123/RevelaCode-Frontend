@@ -3713,15 +3713,116 @@ html[data-theme="light"] #revelacode-dashboard-content.rc-home-dashboard-content
 }
 
 @media (max-width: 640px) {
+  /* Home "Your hubs": force each button into one compact horizontal row.
+     The base .rc-home-hub rule declares flex-direction: column; override it here. */
   .rc-home-hub-list {
     display: flex !important;
     flex-direction: column !important;
+    flex-wrap: nowrap !important;
     gap: 0 !important;
+    width: 100% !important;
+    padding: 0 !important;
+    border: .5px solid #1b2540 !important;
+    border-radius: 18px !important;
+    background: #0b1120 !important;
+    overflow: hidden !important;
   }
-  .rc-home-hub {
+  button.rc-home-hub {
+    position: relative !important;
     display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 12px !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    min-width: 0 !important;
     min-height: 64px !important;
-    padding: 10px 14px !important;
+    margin: 0 !important;
+    padding: 12px 14px !important;
+    border: 0 !important;
+    border-bottom: .5px solid #151e35 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    text-align: left !important;
+    white-space: normal !important;
+  }
+  button.rc-home-hub:last-child { border-bottom: 0 !important; }
+  button.rc-home-hub .rc-home-hub-icon {
+    display: flex !important;
+    flex: 0 0 36px !important;
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+    min-height: 36px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border-radius: 11px !important;
+  }
+  button.rc-home-hub .rc-home-hub-copy {
+    display: flex !important;
+    flex: 1 1 0% !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    justify-content: center !important;
+    gap: 2px !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    text-align: left !important;
+  }
+  button.rc-home-hub .rc-home-hub-title {
+    display: block !important;
+    width: 100% !important;
+    margin: 0 !important;
+    color: #f3f5fb !important;
+    font-size: 14px !important;
+    line-height: 1.2 !important;
+    font-weight: 500 !important;
+    text-align: left !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+  button.rc-home-hub .rc-home-hub-description {
+    display: block !important;
+    width: 100% !important;
+    margin: 0 !important;
+    color: #7f8ba6 !important;
+    font-size: 12px !important;
+    line-height: 1.2 !important;
+    text-align: left !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+  button.rc-home-hub .rc-home-hub-arrow {
+    display: block !important;
+    flex: 0 0 16px !important;
+    width: 16px !important;
+    height: 16px !important;
+    margin-left: auto !important;
+    color: #44506e !important;
+  }
+  button.rc-home-hub .rc-home-top-badge {
+    display: inline-flex !important;
+    flex: 0 0 auto !important;
+    align-items: center !important;
+    justify-content: center !important;
+    margin-left: auto !important;
+    padding: 3px 9px !important;
+    border-radius: 999px !important;
+    font-size: 11px !important;
+    line-height: 1.1 !important;
+    font-weight: 600 !important;
+    letter-spacing: 0 !important;
+  }
+  .rc-home-hubs {
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)) !important;
   }
 }
 
