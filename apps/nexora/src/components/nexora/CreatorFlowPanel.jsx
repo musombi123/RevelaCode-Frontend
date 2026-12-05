@@ -243,6 +243,7 @@ export default function CreatorFlowPanel({ activeProject, apiRequest, cloudProje
             <div>
               <h3 className="text-sm font-black tracking-wider text-violet-200">NEXORA CREATOR PLANS</h3>
               <p className="mt-1 text-[10px] text-slate-400">Choose a capacity preset for the size of your game. Presets set workload limits; they are not subscriptions or export bundles.</p>
+              <p className="mt-1 text-[9px] text-slate-500">Export bundle prices are separate from capacity selection: Price pending approval in Export Credits & Billing.</p>
             </div>
             <span className="border border-slate-700 px-2 py-1 text-[9px] text-slate-400">PROJECT CREATION INCLUDED</span>
           </div>
