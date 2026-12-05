@@ -23,10 +23,7 @@ const DEFAULT_WORKFLOW = {
   copyright_declaration: "original", has_adaptation_rights: false,
   has_music_rights: false, has_performer_consents: false, avoids_performer_likeness: false,
 };
-const PLATFORMS = {
-  basic: ["android", "web"], standard: ["android", "web"],
-  pro: ["windows", "linux", "web"], studio: ["windows", "linux", "web"],
-};
+const SUPPORTED_EXPORT_TARGETS = ["android", "web", "windows", "linux"];
 const money = (value) => Number.isFinite(Number(value)) ? `KES ${Number(value).toLocaleString("en-KE")}` : "Price not configured";
 
 export default function CreatorFlowPanel({ activeProject, apiRequest, cloudProjectActive, setNotice, localAgentFetch }) {
@@ -131,10 +128,15 @@ export default function CreatorFlowPanel({ activeProject, apiRequest, cloudProje
 
   const update = (patch) => setWorkflow((old) => ({ ...old, ...patch }));
   const setPlan = (plan) => {
-    const targetClass = ["basic", "standard"].includes(plan) ? "mobile" : "pc";
-    const platform = PLATFORMS[plan]?.includes(workflow.platform) ? workflow.platform : (targetClass === "mobile" ? "android" : "windows");
-    update({ plan, target_class: targetClass, platform,
+    // Capacity changes workload limits only; keep the creator's chosen target.
+    update({ plan,
       world_scale: plan === "basic" ? "small" : plan === "standard" ? "medium" : "large" });
+  };
+  const setExportTarget = (platform) => {
+    const targetClass = platform === "android" ? "mobile"
+      : platform === "windows" || platform === "linux" ? "pc"
+      : workflow.target_class;
+    update({ platform, target_class: targetClass });
   };
   const saveDocument = () => run("save-flow", () => apiRequest(`/api/v1/workspace/projects/${projectId}/creator-workflow`, {
     method: "PUT", body: JSON.stringify(workflow),
@@ -255,7 +257,7 @@ export default function CreatorFlowPanel({ activeProject, apiRequest, cloudProje
               const active = selected;
               return <article key={plan.id} className={"flex min-w-0 flex-col border p-3 transition " + (selected ? "border-violet-400 bg-violet-950/25" : "border-slate-700 bg-[#080d12]")}>
                 <div className="flex items-start justify-between gap-2">
-                  <div><h4 className="text-sm font-black text-white">{plan.name}</h4><p className="mt-0.5 text-[9px] uppercase tracking-wider text-cyan-200">{plan.target_class === "mobile" ? "Mobile production" : "PC production"}</p></div>
+                  <div><h4 className="text-sm font-black text-white">{plan.name}</h4><p className="mt-0.5 text-[9px] uppercase tracking-wider text-cyan-200">CAPACITY PRESET</p></div>
                   {active && <span className="border border-emerald-700 px-1.5 py-0.5 text-[8px] font-bold text-emerald-200">SELECTED</span>}
                 </div>
                 <div className="mt-3 text-xl font-black text-emerald-200">Included</div><div className="text-[9px] text-slate-500">No monthly Creator Flow charge</div>
@@ -267,7 +269,7 @@ export default function CreatorFlowPanel({ activeProject, apiRequest, cloudProje
                   <div><dt className="text-slate-500">Vehicles</dt><dd className="font-bold text-slate-200">Up to {plan.max_vehicles}</dd></div>
                   <div><dt className="text-slate-500">Workload</dt><dd className="font-bold text-slate-200">{plan.max_workload_units} units</dd></div>
                 </dl>
-                <p className="mt-3 min-h-8 text-[9px] text-slate-500">Exports: {(plan.allowed_platforms || []).map((item) => item.toUpperCase()).join(" · ") || "Not specified"}</p>
+                <p className="mt-3 min-h-8 text-[9px] text-slate-500">Exports: {SUPPORTED_EXPORT_TARGETS.map((item) => item.toUpperCase()).join(" · ")}</p>
                 <button type="button" aria-pressed={selected} onClick={() => setPlan(plan.id)} className={"mt-auto w-full border px-3 py-2 text-[10px] font-black " + (selected ? "border-violet-400 bg-violet-900/40 text-violet-100" : "border-cyan-800 text-cyan-100 hover:bg-cyan-950/40")}>{selected ? "SELECTED PLAN" : "SELECT PLAN"}</button>
               </article>;
             })}
@@ -282,6 +284,7 @@ export default function CreatorFlowPanel({ activeProject, apiRequest, cloudProje
             <label className="text-[10px] text-slate-400">GAME TITLE<input value={workflow.title} onChange={(e)=>update({title:e.target.value})} className="mt-1 w-full border border-slate-700 bg-[#080d12] p-2 text-xs text-white"/></label>
             <label className="text-[10px] text-slate-400">GENRE<select value={workflow.genre} onChange={(e)=>update({genre:e.target.value})} className="mt-1 w-full border border-slate-700 bg-[#080d12] p-2 text-xs text-white">{["science-fiction","fantasy","modern","survival","adventure"].map((x)=><option key={x}>{x}</option>)}</select></label>
             <label className="text-[10px] text-slate-400">DEFAULT WORLD PACK<select value={workflow.world_pack} onChange={(e)=>update({world_pack:e.target.value})} className="mt-1 w-full border border-slate-700 bg-[#080d12] p-2 text-xs text-white">{packs.map((p)=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
+            <label className="text-[10px] text-slate-400">PLATFORM TARGET<select value={workflow.platform} onChange={(e)=>setExportTarget(e.target.value)} className="mt-1 w-full border border-slate-700 bg-[#080d12] p-2 text-xs text-white"><option value="android">Android · APK / AAB</option><option value="web">Web · Browser</option><option value="windows">Windows · Desktop</option><option value="linux">Linux · Desktop</option></select></label>
           </div>
           <label className="block text-[10px] text-slate-400">GAME WORLD / STORY PREMISE<textarea value={workflow.synopsis} onChange={(e)=>update({synopsis:e.target.value})} rows={3} placeholder="Describe the world, atmosphere, conflict, locations and how the player should experience it…" className="mt-1 w-full border border-slate-700 bg-[#080d12] p-2 text-xs text-white"/></label>
           <div className="border border-slate-800 bg-[#0d141c] p-3">
