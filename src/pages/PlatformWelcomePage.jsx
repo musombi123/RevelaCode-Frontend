@@ -5,6 +5,7 @@ import {
   ChevronDown,
   Download,
   GraduationCap,
+  Gamepad2,
   Layers3,
   Menu,
   MonitorDown,
@@ -190,7 +191,7 @@ function ProductCard({ product }) {
           <ProductIcon size={23} strokeWidth={1.9} aria-hidden="true" />
         </span>
         <span className="rounded-full border border-slate-200 px-3 py-1 text-[11px] font-semibold text-slate-500 dark:border-slate-800 dark:text-slate-400">
-          RevelaCode ecosystem · Connected
+          {product.badge || "RevelaCode ecosystem · Connected"}
         </span>
       </div>
       <h3 className="mt-6 text-2xl font-extrabold tracking-tight text-slate-950 dark:text-white">
@@ -401,6 +402,20 @@ export default function PlatformWelcomePage() {
       ],
     },
     {
+      name: "NEXORA Studio Pro",
+      description: "A dedicated desktop game foundry for turning ideas and stories into playable, testable and exportable games.",
+      icon: Gamepad2,
+      tone: "blue",
+      badge: "Independent product · Separate account",
+      href: "/dev_nexora/",
+      cta: "Open NEXORA Studio",
+      features: [
+        "Create games from concepts, stories and visual references",
+        "Build, test and export through the local-first creator workflow",
+        "Desktop or laptop required for the full development workspace",
+      ],
+    },
+    {
       name: "Jumuiya OS",
       description: "One connected ecosystem for the tools you need.",
       icon: Layers3,
@@ -432,6 +447,7 @@ export default function PlatformWelcomePage() {
 
           <nav aria-label="Primary navigation" className="hidden items-center gap-8 md:flex">
             <a href="#products" className="text-sm font-semibold text-slate-600 hover:text-blue-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-slate-300 dark:hover:text-blue-400">Products</a>
+            <a href="/dev_nexora/" className="text-sm font-extrabold text-amber-600 hover:text-amber-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 dark:text-amber-400">NEXORA</a>
             <a href="#sectors" className="text-sm font-semibold text-slate-600 hover:text-blue-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-slate-300 dark:hover:text-blue-400">Sectors</a>
             <a href="#impact" className="text-sm font-semibold text-slate-600 hover:text-blue-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-slate-300 dark:hover:text-blue-400">Impact</a>
             <a href="#contact" className="text-sm font-semibold text-slate-600 hover:text-blue-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-slate-300 dark:hover:text-blue-400">Contact</a>
@@ -462,6 +478,7 @@ export default function PlatformWelcomePage() {
         >
           <nav aria-label="Mobile navigation" className="mx-auto grid max-w-7xl gap-1 py-3">
             <a onClick={closeMobileMenu} tabIndex={mobileOpen ? 0 : -1} href="#products" className="rounded-lg px-3 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-slate-200 dark:hover:bg-slate-900">Products</a>
+            <a onClick={closeMobileMenu} tabIndex={mobileOpen ? 0 : -1} href="/dev_nexora/" className="rounded-lg px-3 py-3 text-sm font-extrabold text-amber-700 hover:bg-amber-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 dark:text-amber-400 dark:hover:bg-slate-900">Open NEXORA Studio</a>
             <a onClick={closeMobileMenu} tabIndex={mobileOpen ? 0 : -1} href="#sectors" className="rounded-lg px-3 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-slate-200 dark:hover:bg-slate-900">Sectors</a>
             <a onClick={closeMobileMenu} tabIndex={mobileOpen ? 0 : -1} href="#impact" className="rounded-lg px-3 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-slate-200 dark:hover:bg-slate-900">Impact</a>
             <a onClick={closeMobileMenu} tabIndex={mobileOpen ? 0 : -1} href="#contact" className="rounded-lg px-3 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-slate-200 dark:hover:bg-slate-900">Contact</a>
@@ -590,7 +607,7 @@ export default function PlatformWelcomePage() {
             <p className="mt-4 text-base leading-7 text-slate-600 dark:text-slate-400">Move between the tools you need without losing sight of the bigger picture.</p>
           </div>
 
-          <div className="mt-10 grid gap-5 md:grid-cols-2">
+          <div className="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
             {products.map((product) => <div key={product.name} className="welcome-reveal h-full"><ProductCard product={product} /></div>)}
           </div>
         </div>
