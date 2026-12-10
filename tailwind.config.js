@@ -33,6 +33,11 @@ module.exports = {
         danger: "rgb(var(--danger-rgb) / <alpha-value>)",
         premium: "rgb(var(--premium-rgb) / <alpha-value>)",
         focus: "rgb(var(--focus-rgb) / <alpha-value>)",
+        ink: "rgb(var(--text-primary) / <alpha-value>)",
+        "ink-secondary": "rgb(var(--text-secondary) / <alpha-value>)",
+        "ink-muted": "rgb(var(--text-muted) / <alpha-value>)",
+        "ink-inverse": "rgb(var(--text-inverse) / <alpha-value>)",
+        link: "rgb(var(--text-link) / <alpha-value>)",
         chart: {
           1: "rgb(var(--chart-1) / <alpha-value>)",
           2: "rgb(var(--chart-2) / <alpha-value>)",

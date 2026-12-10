@@ -3942,3 +3942,94 @@ html[data-theme="light"] #revelacode-dashboard-content.rc-home-dashboard-content
     padding-bottom: calc(6.5rem + env(safe-area-inset-bottom)) !important;
   }
 }
+
+
+/* =========================================================
+   GLOBAL THEME-AWARE TYPOGRAPHY
+   Shared readable text roles for the entire RevelaCode app.
+   Keep semantic text colours independent from surface colours.
+========================================================= */
+:root,
+html[data-theme="light"] {
+  --text-primary: 22 35 40;
+  --text-secondary: 66 82 88;
+  --text-muted: 91 109 116;
+  --text-inverse: 255 255 255;
+  --text-link: 4 105 128;
+  --text-link-hover: 3 78 96;
+  --text-placeholder: 105 119 125;
+  --text-on-accent: 255 255 255;
+}
+
+html[data-theme="dark"] {
+  --text-primary: 241 245 249;
+  --text-secondary: 203 213 225;
+  --text-muted: 174 188 202;
+  --text-inverse: 15 23 42;
+  --text-link: 125 211 252;
+  --text-link-hover: 186 230 253;
+  --text-placeholder: 148 163 184;
+  --text-on-accent: 8 31 28;
+}
+
+/* Explicit semantic classes for new and migrated components. */
+.text-ink { color: rgb(var(--text-primary)) !important; }
+.text-ink-secondary { color: rgb(var(--text-secondary)) !important; }
+.text-ink-muted { color: rgb(var(--text-muted)) !important; }
+.text-ink-inverse { color: rgb(var(--text-inverse)) !important; }
+.text-link { color: rgb(var(--text-link)) !important; }
+.text-link:hover { color: rgb(var(--text-link-hover)) !important; }
+
+#root :where(input, textarea, select) {
+  color: rgb(var(--text-primary));
+}
+#root :where(input, textarea, select)::placeholder {
+  color: rgb(var(--text-placeholder));
+  opacity: 1;
+}
+
+/* Neutral Tailwind text utilities are adapted in dark mode only.
+   Components with an explicit dark:text-* class keep their own choice.
+   Brand, status, and intentionally coloured text are not remapped. */
+html.dark #root [class~="text-slate-950"]:not([class*="dark:text-"]),
+html.dark #root [class~="text-slate-900"]:not([class*="dark:text-"]),
+html.dark #root [class~="text-slate-800"]:not([class*="dark:text-"]),
+html.dark #root [class~="text-slate-700"]:not([class*="dark:text-"]),
+html.dark #root [class~="text-gray-950"]:not([class*="dark:text-"]),
+html.dark #root [class~="text-gray-900"]:not([class*="dark:text-"]),
+html.dark #root [class~="text-gray-800"]:not([class*="dark:text-"]),
+html.dark #root [class~="text-gray-700"]:not([class*="dark:text-"]),
+html.dark #root [class~="text-zinc-950"]:not([class*="dark:text-"]),
+html.dark #root [class~="text-zinc-900"]:not([class*="dark:text-"]),
+html.dark #root [class~="text-zinc-800"]:not([class*="dark:text-"]),
+html.dark #root [class~="text-neutral-900"]:not([class*="dark:text-"]),
+html.dark #root [class~="text-neutral-800"]:not([class*="dark:text-"]) {
+  color: rgb(var(--text-primary)) !important;
+}
+
+html.dark #root [class~="text-slate-600"]:not([class*="dark:text-"]),
+html.dark #root [class~="text-slate-500"]:not([class*="dark:text-"]),
+html.dark #root [class~="text-slate-400"]:not([class*="dark:text-"]),
+html.dark #root [class~="text-gray-600"]:not([class*="dark:text-"]),
+html.dark #root [class~="text-gray-500"]:not([class*="dark:text-"]),
+html.dark #root [class~="text-gray-400"]:not([class*="dark:text-"]),
+html.dark #root [class~="text-zinc-600"]:not([class*="dark:text-"]),
+html.dark #root [class~="text-zinc-500"]:not([class*="dark:text-"]),
+html.dark #root [class~="text-zinc-400"]:not([class*="dark:text-"]),
+html.dark #root [class~="text-neutral-600"]:not([class*="dark:text-"]),
+html.dark #root [class~="text-neutral-500"]:not([class*="dark:text-"]),
+html.dark #root [class~="text-neutral-400"]:not([class*="dark:text-"]) {
+  color: rgb(var(--text-secondary)) !important;
+}
+
+html.dark #root [class~="text-slate-300"]:not([class*="dark:text-"]),
+html.dark #root [class~="text-gray-300"]:not([class*="dark:text-"]),
+html.dark #root [class~="text-zinc-300"]:not([class*="dark:text-"]),
+html.dark #root [class~="text-neutral-300"]:not([class*="dark:text-"]) {
+  color: rgb(var(--text-muted)) !important;
+}
+
+/* Keep disabled controls distinguishable without making their labels vanish. */
+html.dark #root :where(button:disabled, input:disabled, select:disabled, textarea:disabled) {
+  color: rgb(var(--text-muted));
+}
