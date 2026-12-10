@@ -4033,3 +4033,117 @@ html.dark #root [class~="text-neutral-300"]:not([class*="dark:text-"]) {
 html.dark #root :where(button:disabled, input:disabled, select:disabled, textarea:disabled) {
   color: rgb(var(--text-muted));
 }
+
+
+/* =========================================================
+   REVELACODE HOME — COMPLETE LIGHT THEME SURFACES
+   The Home overview is intentionally designed with custom CSS
+   rather than Tailwind theme utilities. Give every home surface
+   an explicit light palette when the resolved theme is light.
+========================================================= */
+html[data-theme="light"] .rc-home-one-screen {
+  --home-panel: rgba(255,255,255,.94);
+  --home-border: rgba(71,85,105,.18);
+  --home-muted: #64748b;
+  color: #172b3a !important;
+  background:
+    radial-gradient(ellipse at 8% 4%, rgba(37,99,235,.09), transparent 34%),
+    radial-gradient(ellipse at 92% 5%, rgba(124,58,237,.08), transparent 32%),
+    linear-gradient(145deg,#f8fbff 0%,#f1f6fb 52%,#f7f8fc 100%) !important;
+}
+html[data-theme="light"] .rc-home-glass {
+  border-color: rgba(100,116,139,.2);
+  background: linear-gradient(145deg,rgba(255,255,255,.97),rgba(247,250,255,.94));
+  box-shadow: 0 10px 28px rgba(15,23,42,.055), inset 0 1px 0 rgba(255,255,255,.95);
+  backdrop-filter: blur(14px);
+}
+html[data-theme="light"] .rc-home-hero h1,
+html[data-theme="light"] .rc-home-section-heading h2,
+html[data-theme="light"] .rc-home-stat strong,
+html[data-theme="light"] .rc-home-hub-title {
+  color: #172b3a !important;
+}
+html[data-theme="light"] .rc-home-hero-copy > p,
+html[data-theme="light"] .rc-home-hub-description,
+html[data-theme="light"] .rc-home-hub-footer,
+html[data-theme="light"] .rc-home-stat-label {
+  color: #526579 !important;
+}
+html[data-theme="light"] .rc-home-meta-chip,
+html[data-theme="light"] .rc-home-last-activity {
+  color: #40566b;
+  border-color: rgba(100,116,139,.24);
+  background: rgba(255,255,255,.82);
+}
+html[data-theme="light"] .rc-home-last-activity > b { color: #1e3a5f; }
+html[data-theme="light"] .rc-home-notification-popover {
+  border-color: #dbe4ee;
+  background: #fff;
+  box-shadow: 0 18px 48px rgba(15,23,42,.16);
+}
+html[data-theme="light"] .rc-home-notification-popover h2 { color: #172b3a !important; }
+html[data-theme="light"] .rc-home-notification-popover p,
+html[data-theme="light"] .rc-home-notification-popover span { color: #526579 !important; }
+html[data-theme="light"] .rc-home-ai-card {
+  color: #172b3a;
+  border-color: rgba(99,102,241,.22);
+  background:
+    radial-gradient(circle at 85% 10%,rgba(96,165,250,.13),transparent 38%),
+    linear-gradient(135deg,#f0f4ff,#f6f2ff 58%,#eef4ff);
+  box-shadow: 0 12px 30px rgba(49,46,129,.08);
+}
+html[data-theme="light"] .rc-home-ai-copy h2 { color: #172b3a; }
+html[data-theme="light"] .rc-home-ai-copy > p { color: #5b5fc7; }
+html[data-theme="light"] .rc-home-ai-copy > span { color: #526579; }
+html[data-theme="light"] .rc-home-ask-bar {
+  color: #40566b;
+  border-color: #d5deed;
+  background: rgba(255,255,255,.88);
+}
+html[data-theme="light"] .rc-home-hub {
+  color: #172b3a;
+  border-color: rgba(var(--hub-rgb),.28);
+  background:
+    radial-gradient(ellipse at 100% 0%,rgba(var(--hub-rgb),.09),transparent 54%),
+    linear-gradient(150deg,rgba(255,255,255,.98),rgba(246,249,253,.98));
+  box-shadow: 0 8px 22px rgba(15,23,42,.045),inset 0 1px 0 rgba(255,255,255,.95);
+}
+html[data-theme="light"] .rc-home-hub-title { color: #172b3a !important; }
+html[data-theme="light"] .rc-home-section-heading > div > span { color: #64748b; }
+html[data-theme="light"] .rc-home-connected {
+  color: #08764f;
+  border-color: rgba(16,185,129,.24);
+  background: rgba(16,185,129,.07);
+}
+html[data-theme="light"] .rc-home-stat {
+  border-color: rgba(100,116,139,.18);
+  background: rgba(255,255,255,.82);
+}
+html[data-theme="light"] button.rc-home-stat:not(:disabled):hover {
+  background: #fff;
+}
+html[data-theme="light"] .rc-home-humanizer {
+  border-color: rgba(139,92,246,.2);
+  background:
+    radial-gradient(ellipse at 0% 100%,rgba(124,58,237,.08),transparent 58%),
+    linear-gradient(130deg,#f5f2ff,#f8f7ff);
+}
+html[data-theme="light"] .rc-home-humanizer-copy > span { color: #6d4bc3; }
+html[data-theme="light"] .rc-home-humanizer-copy h2 { color: #282044; }
+html[data-theme="light"] .rc-home-humanizer-copy p { color: #625b78; }
+html[data-theme="light"] .rc-home-toast {
+  color: #172b3a;
+  border-color: #dbe4ee;
+  background: rgba(255,255,255,.98);
+  box-shadow: 0 18px 48px rgba(15,23,42,.16);
+}
+html[data-theme="light"] .rc-home-toast small { color: #64748b; }
+html[data-theme="light"] #revelacode-dashboard-content.rc-home-dashboard-content > section[aria-label="Recent notifications"] {
+  border-color: rgba(100,116,139,.2);
+  color: #172b3a;
+  background: rgba(255,255,255,.97);
+  box-shadow: 0 18px 48px rgba(15,23,42,.14);
+}
+html[data-theme="light"] #revelacode-dashboard-content.rc-home-dashboard-content > section[aria-label="Recent notifications"] > div:first-child {
+  color: #172b3a;
+}
