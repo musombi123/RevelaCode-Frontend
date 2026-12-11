@@ -1815,7 +1815,7 @@ const BIASHARA_SECTION_KEYS = new Set(
 
           {/* Context-aware floating RevelaAI widget */}
           <AnimatePresence>
-            {aiWidgetOpen && !showStartModal && Boolean(user) && activeView !== "community" && (
+            {aiWidgetOpen && !showStartModal && Boolean(user) && activeView !== "community" && activeView !== "shamba" && (
               <motion.section
                 key="revela-ai-floating-widget"
                 initial={{ opacity: 0, y: 18, scale: 0.97 }}
@@ -1872,7 +1872,7 @@ const BIASHARA_SECTION_KEYS = new Set(
             )}
           </AnimatePresence>
 
-          {!showStartModal && user && activeView !== "community" && (
+          {!showStartModal && user && activeView !== "community" && activeView !== "shamba" && (
           <button
             type="button"
             onClick={openAIWidget}
