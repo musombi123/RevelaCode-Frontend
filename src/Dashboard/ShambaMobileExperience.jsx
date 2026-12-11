@@ -222,6 +222,8 @@ export default function ShambaMobileExperience({ user, location, onOpenAI, onNav
   const [moreOpen, setMoreOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [locationSaving, setLocationSaving] = useState(false);
+  const [locationNotice, setLocationNotice] = useState("");
   const [error, setError] = useState("");
   const [dashboard, setDashboard] = useState(null);
   const [farmer, setFarmer] = useState(null);
@@ -273,6 +275,12 @@ export default function ShambaMobileExperience({ user, location, onOpenAI, onNav
   const farmerVerified = farmerStatus(farmer) === "verified";
   const currentFarmId = getId(selectedFarm);
   const farmVerified = rightsVerified(selectedFarm);
+  const marketLocation = first(
+    farmLocation(selectedFarm) !== "Location not recorded" ? farmLocation(selectedFarm) : null,
+    [farmer?.town, farmer?.county].filter(Boolean).join(", "),
+    farmer?.location,
+    "Location not recorded",
+  );
   const profileStatus = farmerStatus(farmer);
   const firstName = displayUserName(user, farmer);
   const weather = weatherPayload(weatherResponse);
@@ -610,9 +618,62 @@ export default function ShambaMobileExperience({ user, location, onOpenAI, onNav
 
   const refresh = useCallback(async () => {
     setRefreshing(true);
-    try { await loadCore(); }
-    finally { setRefreshing(false); }
-  }, [loadCore]);
+    try {
+      await loadCore();
+      if (currentFarmId) {
+        const results = await Promise.allSettled([
+          getFarmWeather(currentFarmId, { refresh: true }),
+          getFarmMarket(currentFarmId, { refresh: true }),
+        ]);
+        if (results[0].status === "fulfilled") setWeatherResponse(results[0].value);
+        if (results[1].status === "fulfilled") setMarketResponse(results[1].value);
+        const failed = results.filter((item) => item.status === "rejected");
+        if (failed.length) setError(failed[0].reason?.message || "One or more live data providers could not be refreshed.");
+      }
+    } finally { setRefreshing(false); }
+  }, [loadCore, currentFarmId, getFarmWeather, getFarmMarket]);
+
+  const saveDeviceLocation = useCallback(() => {
+    setLocationNotice("");
+    if (!currentFarmId) {
+      setLocationNotice("Register a farm before saving its location.");
+      return;
+    }
+    if (!navigator.geolocation) {
+      setLocationNotice("Device location is not supported by this browser.");
+      return;
+    }
+    if (!window.confirm("Use this device's current GPS position as the farm's location pin? Only continue if you are physically at the farm. This does not measure farm boundaries.")) return;
+    setLocationSaving(true);
+    navigator.geolocation.getCurrentPosition(async (position) => {
+      try {
+        const coordinates = {
+          latitude: position.coords.latitude,
+          longitude: position.coords.longitude,
+          accuracy: position.coords.accuracy,
+          source: "device_gps",
+        };
+        const saved = await updateFarmLocation(currentFarmId, coordinates);
+        const updatedFarm = saved?.farm || saved?.data?.farm || saved?.data || saved;
+        setFarms((items) => items.map((farm) => String(getId(farm)) === String(currentFarmId) ? { ...farm, ...updatedFarm, ...coordinates } : farm));
+        setFarmDetail((farm) => farm ? { ...farm, ...updatedFarm, ...coordinates } : farm);
+        setLocationNotice("GPS location saved. Add the farm's town or county in Farm Management to match local KAMIS markets.");
+        const [weatherResult, marketResult] = await Promise.allSettled([
+          getFarmWeather(currentFarmId, { refresh: true }),
+          getFarmMarket(currentFarmId, { refresh: true }),
+        ]);
+        if (weatherResult.status === "fulfilled") setWeatherResponse(weatherResult.value);
+        if (marketResult.status === "fulfilled") setMarketResponse(marketResult.value);
+      } catch (locationError) {
+        setLocationNotice(locationError?.message || "The farm location could not be saved.");
+      } finally {
+        setLocationSaving(false);
+      }
+    }, (geoError) => {
+      setLocationSaving(false);
+      setLocationNotice(geoError?.code === 1 ? "Location permission was denied. Allow location access and try again." : "Device GPS could not determine a location. Try again outdoors.");
+    }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+  }, [currentFarmId, updateFarmLocation, getFarmWeather, getFarmMarket]);
 
   const go = useCallback((next, farm) => {
     if (farm) setSelectedFarmId(String(getId(farm) || ""));
@@ -698,7 +759,7 @@ export default function ShambaMobileExperience({ user, location, onOpenAI, onNav
               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#173E58] text-amber-300"><WeatherGlyph condition={currentCondition} size={29}/></div>
               <div className="min-w-0 flex-1">
                 <div className="flex items-baseline gap-2"><span className="text-[25px] font-black">{numberText(currentTemperature, "°C")}</span><span className="truncate text-[11px] text-[#B9CBD6]">{currentCondition || (farmVerified ? "Conditions unavailable" : "Farm review pending")}</span></div>
-                <p className={"mt-0.5 truncate text-[10px] " + MUTED}>{farmLocation(selectedFarm)}</p>
+                <p className={"mt-0.5 truncate text-[10px] " + MUTED}>{marketLocation}</p>
               </div>
               <div className="grid shrink-0 grid-cols-2 gap-x-3 gap-y-1 text-right text-[10px]">
                 <span className={MUTED}>Humidity</span><b>{numberText(humidity, "%")}</b>
@@ -797,7 +858,7 @@ export default function ShambaMobileExperience({ user, location, onOpenAI, onNav
               <div className="mt-3 flex gap-2 border-b border-[#17384F] pb-2">
                 {["Overview", "Crops", "Soil", "History"].map((tab) => <button key={tab} type="button" onClick={() => setDetailTab(tab)} className={"flex-1 pb-1 text-[11px] font-bold " + (detailTab === tab ? "border-b-2 border-[#2AD38F] text-[#47DBA0]" : "text-[#86A1B2]")}>{tab}</button>)}
               </div>
-              {!farmVerified && <div className="mt-3 rounded-xl border border-amber-800/60 bg-amber-950/30 p-3 text-[11px] leading-5 text-amber-200">This farm has not passed its separate rights review. Farm-linked weather, alerts and intelligence remain unavailable until the review is approved. <button type="button" onClick={() => go("trust")} className="font-bold underline">Review status</button></div>}
+              {!farmVerified && <div className="mt-3 rounded-xl border border-amber-800/60 bg-amber-950/30 p-3 text-[11px] leading-5 text-amber-200">This farm has not passed its separate rights review. Private crop records, farm operations and intelligence remain restricted; public weather and official market information remain available. <button type="button" onClick={() => go("trust")} className="font-bold underline">Review status</button></div>}
               {detailTab === "Overview" && <>
                 <button type="button" onClick={() => go("manage")} className={"mt-3 flex w-full items-center justify-center gap-2 rounded-xl py-3 text-[11px] font-extrabold " + ACTION}><Tractor size={15}/>Farm specifications & registration</button>
                 <div className="mt-3 grid grid-cols-2 gap-2">
@@ -919,17 +980,17 @@ export default function ShambaMobileExperience({ user, location, onOpenAI, onNav
           <section className="pt-4">
             <div className="flex items-center gap-2 text-[12px] font-bold text-[#4BDD9D]"><MapPin size={16}/>{farmLocation(selectedFarm)}</div>
             <p className={"mt-1 text-[10px] " + MUTED}>{weather?.updated_at ? "Updated " + dateLabel(weather.updated_at) : "Live farm forecast"}</p>
-            {!farmVerified && selectedFarm && <div className="mt-3 rounded-xl border border-amber-800/60 bg-amber-950/30 p-3 text-[11px] leading-5 text-amber-200">Weather for this farm is available after its separate rights review is approved.</div>}
+
             <div className={PANEL + " mt-3 p-4"}>
               <div className="flex items-center justify-between">
-                <div><div className="text-[35px] font-black">{farmVerified ? numberText(currentTemperature, "°C") : "—"}</div><div className="text-[12px] text-[#D8E6EC]">{farmVerified ? currentCondition || "Condition unavailable" : "Farm forecast locked"}</div></div>
+                <div><div className="text-[35px] font-black">{numberText(currentTemperature, "°C")}</div><div className="text-[12px] text-[#D8E6EC]">{currentCondition || "Condition unavailable"}</div></div>
                 <WeatherGlyph condition={currentCondition} size={48}/>
               </div>
               <div className="mt-4 grid grid-cols-3 gap-2 border-t border-[#17384F] pt-3">
-                {[["Humidity", humidity, "%", Droplets], ["Wind", wind, " km/h", Wind], ["Rain chance", rainChance, "%", CloudRain]].map(([label, value, suffix, Icon]) => <div key={label}><Icon size={15} className="text-[#50D69B]"/><p className="mt-1 text-[14px] font-extrabold">{farmVerified ? numberText(value, suffix) : "—"}</p><p className={"text-[9px] " + MUTED}>{label}</p></div>)}
+                {[["Humidity", humidity, "%", Droplets], ["Wind", wind, " km/h", Wind], ["Rain chance", rainChance, "%", CloudRain]].map(([label, value, suffix, Icon]) => <div key={label}><Icon size={15} className="text-[#50D69B]"/><p className="mt-1 text-[14px] font-extrabold">{numberText(value, suffix)}</p><p className={"text-[9px] " + MUTED}>{label}</p></div>)}
               </div>
             </div>
-            {farmVerified && forecast.length > 0 && (
+            {forecast.length > 0 && (
               <div className={PANEL + " mt-3 grid grid-cols-5 gap-1 p-2"}>
                 {forecast.slice(0, 5).map((day, index) => (
                   <div key={day?.date || day?.day || index} className="flex min-w-0 flex-col items-center gap-1 rounded-xl bg-[#102D43] px-1 py-2 text-center">
@@ -942,7 +1003,7 @@ export default function ShambaMobileExperience({ user, location, onOpenAI, onNav
             )}
             <div className="mt-5"><SectionHeading title="7-Day Forecast"/></div>
             <div className={PANEL + " divide-y divide-[#17384F] px-3"}>
-              {farmVerified && forecast.length ? forecast.slice(0, 7).map((day, index) => <div key={day?.date || day?.day || index} className="flex items-center gap-3 py-3"><WeatherGlyph condition={day?.condition || day?.description || day?.weather} size={18}/><span className="min-w-0 flex-1 text-[11px] font-semibold text-white">{day?.day || day?.date || dateLabel(day?.time)}</span><span className="text-[11px] text-[#C1D1DA]">{numberText(first(day?.temperature_min_c, day?.min, day?.temperature_min, day?.temp_min))}°–{numberText(first(day?.temperature_max_c, day?.max, day?.temperature_max, day?.temp_max))}°</span><span className="text-[10px] text-[#73DDA7]">{numberText(first(day?.rain_probability_percent, day?.precipitation_probability, day?.rain_chance), "%")}</span></div>) : <div className="py-5 text-center"><p className="text-[12px] font-bold text-white">{farmVerified ? "Forecast data not returned" : "No farm forecast available"}</p><p className={"mt-1 text-[10px] " + MUTED}>Shamba displays forecast values only when supplied by the weather service.</p></div>}
+              {forecast.length ? forecast.slice(0, 7).map((day, index) => <div key={day?.date || day?.day || index} className="flex items-center gap-3 py-3"><WeatherGlyph condition={day?.condition || day?.description || day?.weather} size={18}/><span className="min-w-0 flex-1 text-[11px] font-semibold text-white">{day?.day || day?.date || dateLabel(day?.time)}</span><span className="text-[11px] text-[#C1D1DA]">{numberText(first(day?.temperature_min_c, day?.min, day?.temperature_min, day?.temp_min))}°–{numberText(first(day?.temperature_max_c, day?.max, day?.temperature_max, day?.temp_max))}°</span><span className="text-[10px] text-[#73DDA7]">{numberText(first(day?.rain_probability_percent, day?.precipitation_probability, day?.rain_chance), "%")}</span></div>) : <div className="py-5 text-center"><p className="text-[12px] font-bold text-white">{farmVerified ? "Forecast data not returned" : "No farm forecast available"}</p><p className={"mt-1 text-[10px] " + MUTED}>Shamba displays forecast values only when supplied by the weather service.</p></div>}
             </div>
             <button type="button" onClick={refresh} disabled={refreshing} className={"mt-3 flex w-full items-center justify-center gap-2 rounded-xl py-3 text-[12px] font-extrabold disabled:opacity-50 " + ACTION}><RefreshCw size={14} className={refreshing ? "animate-spin" : ""}/>Refresh Weather</button>
           </section>
@@ -952,7 +1013,9 @@ export default function ShambaMobileExperience({ user, location, onOpenAI, onNav
           <section className="pt-4">
             <h1 className="text-[21px] font-black">Market Prices</h1>
             <p className={"mt-1 text-[11px] " + MUTED}>Official KAMIS observations. Prices are shown with their reporting dates; unavailable feeds are never replaced with sample figures.</p>
-            <div className="mt-4 flex items-center gap-2 rounded-xl border border-[#1A3B52] bg-[#0A2237] p-2.5"><MapPin size={14} className="text-[#43D79A]"/><span className="flex-1 text-[11px] text-[#D9E7ED]">{farmLocation(selectedFarm)}</span><button type="button" onClick={refresh} aria-label="Refresh market" className="text-[#91ADBC]"><RefreshCw size={15}/></button></div>
+            <div className="mt-4 flex items-center gap-2 rounded-xl border border-[#1A3B52] bg-[#0A2237] p-2.5"><MapPin size={14} className="text-[#43D79A]"/><span className="flex-1 text-[11px] text-[#D9E7ED]">{marketLocation}</span><button type="button" onClick={refresh} aria-label="Refresh market" className="text-[#91ADBC]"><RefreshCw size={15}/></button></div>
+            {currentFarmId && <button type="button" onClick={saveDeviceLocation} disabled={locationSaving} className="mt-2 w-full rounded-xl border border-[#245A4B] bg-[#0B302D] px-3 py-2.5 text-left text-[11px] font-bold text-[#79E2B2] disabled:opacity-50"><MapPin size={14} className="mr-2 inline"/>{locationSaving ? "Saving GPS location…" : "Use device GPS for this farm"}</button>}
+            {locationNotice && <p className="mt-2 rounded-lg border border-[#245A4B] bg-[#082A2A] px-3 py-2 text-[10px] leading-4 text-[#A9E8CB]">{locationNotice}</p>}
             <div className="mt-2 rounded-lg border border-[#1A3B52] bg-[#071B2B] px-3 py-2 text-[10px] text-[#91ADBC]">
               <span className="font-extrabold text-[#5CE1A3]">KAMIS · {marketSourceStatus}</span>
               <span className="ml-2">{marketObservationDate ? "Latest observation: " + marketObservationDate : "No observation date supplied by source"}</span>
