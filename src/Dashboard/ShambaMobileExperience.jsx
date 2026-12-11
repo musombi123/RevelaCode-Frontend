@@ -74,7 +74,7 @@ function rightsVerified(farm) {
   return String(farm?.legal_verification_status || "").toLowerCase() === "verified";
 }
 function farmLocation(farm) {
-  return farm?.location || [farm?.town, farm?.county].filter(Boolean).join(", ") || "Location not recorded";
+  return farm?.location || [farm?.town, farm?.county].filter(Boolean).join(", ") || (farm?.latitude != null && farm?.longitude != null ? "GPS location saved" : "Location not recorded");
 }
 function weatherPayload(value) {
   return value?.weather || value?.data?.weather || value?.data || value || null;
@@ -215,7 +215,7 @@ export default function ShambaMobileExperience({ user, location, onOpenAI, onNav
     getShambaDashboard, getFarmer, getFarms, getFarm, getFarmWeather,
     getFarmMarket, getFarmActivities, getFarmCommandCenter, getFarmInsights,
     getFarmAlerts, getFarmRecommendations, getMarketplaceListings, getHarvests,
-    getSoilTests, createSoilTest, createFarmActivity, markFarmAlertRead,
+    getSoilTests, createSoilTest, createFarmActivity, markFarmAlertRead, updateFarmLocation,
   } = api;
 
   const [screen, setScreen] = useState("home");
@@ -333,23 +333,35 @@ export default function ShambaMobileExperience({ user, location, onOpenAI, onNav
     }
     let live = true;
     getFarm(currentFarmId).then((value) => { if (live) setFarmDetail(value?.farm || value?.data?.farm || value?.data || value); }).catch(() => { if (live) setFarmDetail(selectedFarm); });
+
+    // Weather and official market observations are public information.
+    // They must not be hidden behind farm-rights review or premium analytics.
+    Promise.allSettled([
+      getFarmWeather(currentFarmId), getFarmMarket(currentFarmId),
+    ]).then((results) => {
+      if (!live) return;
+      if (results[0].status === "fulfilled") setWeatherResponse(results[0].value);
+      else setWeatherResponse({ source_status: "unavailable", message: results[0].reason?.message || "Live weather is unavailable." });
+      if (results[1].status === "fulfilled") setMarketResponse(results[1].value);
+      else setMarketResponse({ source_status: "unavailable", message: results[1].reason?.message || "Official market observations are unavailable." });
+    });
+
     if (!farmVerified) {
-      setActivities([]); setHarvests([]); setWeatherResponse(null); setMarketResponse(null);
-      setCommandCenter(null); setInsights(null); setRecommendations([]); setAlerts([]);
+      setActivities([]); setHarvests([]); setCommandCenter(null); setInsights(null);
+      setRecommendations([]); setAlerts([]);
       return () => { live = false; };
     }
     Promise.allSettled([
-      getFarmActivities(currentFarmId), getHarvests(currentFarmId), getFarmWeather(currentFarmId),
-      getFarmMarket(currentFarmId), getFarmCommandCenter(currentFarmId), getFarmInsights(currentFarmId),
-      getFarmRecommendations(currentFarmId), getFarmAlerts(currentFarmId),
+      getFarmActivities(currentFarmId), getHarvests(currentFarmId), getFarmCommandCenter(currentFarmId),
+      getFarmInsights(currentFarmId), getFarmRecommendations(currentFarmId), getFarmAlerts(currentFarmId),
     ]).then((results) => {
       if (!live) return;
       const value = (index) => results[index].status === "fulfilled" ? results[index].value : null;
       setActivities(unwrap(value(0), "activities").sort((a, b) => new Date(recordDate(b) || 0).getTime() - new Date(recordDate(a) || 0).getTime()));
       setHarvests(unwrap(value(1), "harvests").sort((a, b) => new Date(recordDate(b) || 0).getTime() - new Date(recordDate(a) || 0).getTime()));
-      setWeatherResponse(value(2)); setMarketResponse(value(3)); setCommandCenter(value(4)); setInsights(value(5));
-      setRecommendations(unwrap(value(6), "recommendations"));
-      setAlerts(unwrap(value(7), "alerts"));
+      setCommandCenter(value(2)); setInsights(value(3));
+      setRecommendations(unwrap(value(4), "recommendations"));
+      setAlerts(unwrap(value(5), "alerts"));
     }).catch(() => {});
     return () => { live = false; };
   }, [currentFarmId, farmVerified, getFarm, getFarmActivities, getHarvests, getFarmWeather, getFarmMarket, getFarmCommandCenter, getFarmInsights, getFarmRecommendations, getFarmAlerts, selectedFarm]);
