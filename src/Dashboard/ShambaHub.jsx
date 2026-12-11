@@ -103,6 +103,11 @@ const ShambaCropsDashboard = safeLazy(
   "Crops",
 );
 
+const ShambaCropJourneyDashboard = safeLazy(
+  () => import("@/Dashboard/ShambaCropJourneyDashboard.jsx"),
+  "Crop Journey & Tasks",
+);
+
 const ShambaMarketDashboard = safeLazy(
   () => import("@/Dashboard/ShambaMarketDashboard.jsx"),
   "Market",
@@ -200,6 +205,14 @@ const SHAMBA_SECTIONS = {
     icon: Sprout,
     component: ShambaCropsDashboard,
     primary: true,
+  },
+
+  "crop-journey": {
+    label: "Crop Journey & Tasks",
+    shortLabel: "Crop Journey",
+    icon: Activity,
+    component: ShambaCropJourneyDashboard,
+    primary: false,
   },
 
   market: {
@@ -314,6 +327,11 @@ function normalizeSection(target) {
     crop: "crops",
     crops: "crops",
     "shamba/crops": "crops",
+
+    "crop-journey": "crop-journey",
+    "crop journey": "crop-journey",
+    "shamba/crop-journey": "crop-journey",
+    "shamba/tasks": "crop-journey",
 
     market: "market",
     "shamba/market": "market",
