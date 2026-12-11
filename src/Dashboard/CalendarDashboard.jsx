@@ -64,14 +64,14 @@ function initialForm(date = new Date()) {
   const start = new Date(date);
   start.setHours(Math.max(8, start.getHours() + 1), 0, 0, 0);
   const end = new Date(start); end.setHours(end.getHours() + 1);
-  return { title: "", description: "", category: "personal", start_at: toLocalInput(start), end_at: toLocalInput(end), all_day: false, location: "", reminder_minutes: 10 };
+  return { title: "", description: "", category: "personal", start_at: toLocalInput(start), end_at: toLocalInput(end), all_day: false, location: "", reminder_minutes: 10, status: "scheduled" };
 }
 function eventToForm(event) {
   return {
     title: event.title || "", description: event.description || "", category: event.category || "personal",
     start_at: toLocalInput(event.start_at), end_at: toLocalInput(event.end_at),
     all_day: Boolean(event.all_day), location: event.location || "",
-    reminder_minutes: Number(event.reminder_minutes ?? 10),
+    reminder_minutes: Number(event.reminder_minutes ?? 10), status: event.status || "scheduled",
   };
 }
 
@@ -95,6 +95,7 @@ function EventForm({ value, busy, onChange, onClose, onSubmit, onDelete }) {
             <label className="block text-sm font-semibold text-slate-700 dark:text-slate-200">Ends<input className={INPUT} type="datetime-local" value={value.end_at} onChange={(e) => set("end_at", e.target.value)} required/></label>
           </div>
           <label className="flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-300"><input type="checkbox" checked={value.all_day} onChange={(e) => set("all_day", e.target.checked)} className="h-4 w-4 rounded border-slate-300 text-indigo-600"/> All-day event</label>
+          <label className="block text-sm font-semibold text-slate-700 dark:text-slate-200">Event status<select className={INPUT} value={value.status || "scheduled"} onChange={(e) => set("status", e.target.value)}><option value="scheduled">Scheduled</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select></label>
           <label className="block text-sm font-semibold text-slate-700 dark:text-slate-200">Location (optional)<input className={INPUT} value={value.location} onChange={(e) => set("location", e.target.value)} maxLength={240} placeholder="Where will it happen?"/></label>
           <label className="block text-sm font-semibold text-slate-700 dark:text-slate-200">Description<textarea className={INPUT + " min-h-24 resize-y"} value={value.description} onChange={(e) => set("description", e.target.value)} maxLength={4000} placeholder="Add notes, agenda or preparation details."/></label>
         </div>
