@@ -212,7 +212,7 @@ export default function ShambaMobileExperience({ user, location, onOpenAI, onNav
   const api = useJumuiyaApi();
   const { authFetch } = useAuth();
   const {
-    getShambaDashboard, getFarmer, getFarms, getFarm, getFarmWeather,
+    getShambaDashboard, getFarmer, getFarms, getFarm, getCrops, getFarmWeather,
     getFarmMarket, getFarmActivities, getFarmCommandCenter, getFarmInsights,
     getFarmAlerts, getFarmRecommendations, getMarketplaceListings, getHarvests,
     getSoilTests, createSoilTest, createFarmActivity, markFarmAlertRead, updateFarmLocation,
@@ -230,6 +230,7 @@ export default function ShambaMobileExperience({ user, location, onOpenAI, onNav
   const [farms, setFarms] = useState([]);
   const [selectedFarmId, setSelectedFarmId] = useState("");
   const [farmDetail, setFarmDetail] = useState(null);
+  const [farmCrops, setFarmCrops] = useState([]);
   const [activities, setActivities] = useState([]);
   const [harvests, setHarvests] = useState([]);
   const [weatherResponse, setWeatherResponse] = useState(null);
@@ -341,7 +342,7 @@ export default function ShambaMobileExperience({ user, location, onOpenAI, onNav
 
   useEffect(() => {
     if (!currentFarmId) {
-      setFarmDetail(null); setActivities([]); setHarvests([]); setWeatherResponse(null);
+      setFarmDetail(null); setFarmCrops([]); setActivities([]); setHarvests([]); setWeatherResponse(null);
       setMarketResponse(null); setCommandCenter(null); setInsights(null); setRecommendations([]); setAlerts([]);
       return undefined;
     }
@@ -361,24 +362,25 @@ export default function ShambaMobileExperience({ user, location, onOpenAI, onNav
     });
 
     if (!farmVerified) {
-      setActivities([]); setHarvests([]); setCommandCenter(null); setInsights(null);
+      setFarmCrops([]); setActivities([]); setHarvests([]); setCommandCenter(null); setInsights(null);
       setRecommendations([]); setAlerts([]);
       return () => { live = false; };
     }
     Promise.allSettled([
-      getFarmActivities(currentFarmId), getHarvests(currentFarmId), getFarmCommandCenter(currentFarmId),
+      getFarmActivities(currentFarmId), getHarvests(currentFarmId), getCrops(currentFarmId), getFarmCommandCenter(currentFarmId),
       getFarmInsights(currentFarmId), getFarmRecommendations(currentFarmId), getFarmAlerts(currentFarmId),
     ]).then((results) => {
       if (!live) return;
       const value = (index) => results[index].status === "fulfilled" ? results[index].value : null;
       setActivities(unwrap(value(0), "activities").sort((a, b) => new Date(recordDate(b) || 0).getTime() - new Date(recordDate(a) || 0).getTime()));
       setHarvests(unwrap(value(1), "harvests").sort((a, b) => new Date(recordDate(b) || 0).getTime() - new Date(recordDate(a) || 0).getTime()));
-      setCommandCenter(value(2)); setInsights(value(3));
-      setRecommendations(unwrap(value(4), "recommendations"));
-      setAlerts(unwrap(value(5), "alerts"));
+      setFarmCrops(unwrap(value(2), "crops"));
+      setCommandCenter(value(3)); setInsights(value(4));
+      setRecommendations(unwrap(value(5), "recommendations"));
+      setAlerts(unwrap(value(6), "alerts"));
     }).catch(() => {});
     return () => { live = false; };
-  }, [currentFarmId, farmVerified, getFarm, getFarmActivities, getHarvests, getFarmWeather, getFarmMarket, getFarmCommandCenter, getFarmInsights, getFarmRecommendations, getFarmAlerts, selectedFarm]);
+  }, [currentFarmId, farmVerified, getFarm, getFarmActivities, getHarvests, getCrops, getFarmWeather, getFarmMarket, getFarmCommandCenter, getFarmInsights, getFarmRecommendations, getFarmAlerts, selectedFarm]);
 
   const stopCamera = useCallback(() => {
     cameraStreamRef.current?.getTracks?.().forEach((track) => track.stop());
@@ -928,7 +930,7 @@ export default function ShambaMobileExperience({ user, location, onOpenAI, onNav
               {detailTab === "Crops" && <div className={PANEL + " mt-3 p-3"}>
                 <div className="flex items-center justify-between gap-2"><p className="text-[12px] font-extrabold text-white">Recorded crops</p><button type="button" onClick={() => go("crops")} disabled={!farmVerified} className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#20C987] px-2.5 py-2 text-[10px] font-extrabold text-[#05251E] disabled:cursor-not-allowed disabled:opacity-40"><Sprout size={13}/>Crop specifications</button></div>
                 {!farmVerified && <p className="mt-2 text-[10px] text-amber-200">Crop records become available after this farm passes its separate rights review.</p>}
-                {(farmDetail?.crops || farmDetail?.crop_records || selectedFarm?.crops || []).length ? (farmDetail?.crops || farmDetail?.crop_records || selectedFarm?.crops || []).map((crop, index) => <div key={getId(crop) || index} className="flex items-center gap-3 border-b border-[#17384F] py-3 last:border-0"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#143E36] text-[#56D99B]"><Sprout size={17}/></span><span className="min-w-0 flex-1"><span className="block text-[12px] font-bold text-white">{crop?.name || crop?.crop_name || "Crop"}</span><span className={"text-[10px] " + MUTED}>{crop?.stage || crop?.variety || "Stage not recorded"}</span></span><span className="text-[11px] font-bold text-white">{numberText(crop?.area ?? crop?.size)} {crop?.area_unit || crop?.size_unit || "acres"}</span></div>) : <p className={"mt-2 text-[11px] " + MUTED}>No crop records are attached to this farm.</p>}
+                {farmCrops.length ? farmCrops.map((crop, index) => <div key={getId(crop) || index} className="flex items-center gap-3 border-b border-[#17384F] py-3 last:border-0"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#143E36] text-[#56D99B]"><Sprout size={17}/></span><span className="min-w-0 flex-1"><span className="block text-[12px] font-bold text-white">{crop?.name || crop?.crop_name || "Crop"}</span><span className={"text-[10px] " + MUTED}>{crop?.stage || crop?.variety || "Stage not recorded"}</span></span><span className="text-[11px] font-bold text-white">{numberText(crop?.area ?? crop?.size)} {crop?.area_unit || crop?.size_unit || "acres"}</span></div>) : <p className={"mt-2 text-[11px] " + MUTED}>No crop records are attached to this farm.</p>}
               </div>}
               {detailTab === "Soil" && <div className={PANEL + " mt-3 space-y-3 p-3"}>
                 <p className="text-[12px] font-extrabold text-white">Soil & water profile</p>
