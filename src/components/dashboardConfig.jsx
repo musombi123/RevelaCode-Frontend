@@ -689,6 +689,11 @@ const FaithDashboard = safeLazy(
    JUMUIYA HUB DASHBOARDS
 ====================================================== */
 
+const CalendarDashboard = safeLazy(
+  () => import("@/Dashboard/CalendarDashboard.jsx"),
+  "Calendar",
+);
+
 const BiasharaDashboard =
   safeLazy(
     () =>
@@ -1725,6 +1730,18 @@ export const DASHBOARDS = [
     element: (
       <HomeDashboard />
     ),
+  },
+
+  /* ====================================================
+     CALENDAR & SCHEDULING
+  ==================================================== */
+
+  {
+    key: "calendar",
+    title: "Calendar",
+    label: "Calendar",
+    icon: CalendarDays,
+    element: <CalendarDashboard />,
   },
 
   /* ====================================================
