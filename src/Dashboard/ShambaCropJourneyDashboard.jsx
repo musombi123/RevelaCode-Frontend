@@ -151,6 +151,36 @@ export default function ShambaCropJourneyDashboard() {
     finally { setBusy(false); }
   };
 
+  const generateChecklist = async () => {
+    setBusy(true); setError(""); setNotice("");
+    const templates = [
+      ["land_clearing", "Clear and inspect the field"],
+      ["ploughing", "Plough the field"],
+      ["harrowing", "Harrow and prepare seedbed"],
+      ["planting", "Plant the crop"],
+      ["germination", "Check germination and plant population"],
+      ["weeding", "Weed the crop"],
+      ["fertilising", "Apply planned fertiliser or manure"],
+      ["pest_monitoring", "Inspect for pests"],
+      ["disease_monitoring", "Inspect for crop disease"],
+      ["flowering", "Monitor flowering"],
+      ["fruiting", "Monitor fruit or grain formation"],
+      ["maturity", "Check crop maturity"],
+      ["harvesting", "Harvest the crop"],
+      ["post_harvest", "Dry, sort and store produce"],
+    ];
+    try {
+      for (const [stage, title] of templates) {
+        await createCropTask(farmId, cropId, { title, stage, priority: "normal", description: "Standard crop-cycle checklist item. Confirm the actual date and field conditions before marking complete." });
+      }
+      await loadJourney();
+      setNotice("The full crop-cycle checklist has been created. Add due dates to tasks that need calendar reminders.");
+    } catch (err) {
+      await loadJourney().catch(() => {});
+      setError(err?.message || "The checklist could not be completed. Any successfully saved tasks remain in your records.");
+    } finally { setBusy(false); }
+  };
+
   const setTaskStatus = async (task, status) => {
     setBusy(true); setError(""); setNotice("");
     try {
@@ -225,7 +255,7 @@ export default function ShambaCropJourneyDashboard() {
 
       <section className="rounded-2xl border border-[#DCE7DE] bg-white p-4 dark:border-slate-800 dark:bg-slate-950">
         <div className="flex items-center justify-between"><div><p className="text-xs font-black uppercase tracking-[.14em] text-amber-700 dark:text-amber-300">Work plan</p><h2 className="mt-1 text-lg font-black text-slate-900 dark:text-white">Crop tasks</h2></div><Activity className="text-amber-700 dark:text-amber-300"/></div>
-        {journey.tasks.length ? <div className="mt-3 divide-y divide-slate-100 dark:divide-slate-800">{journey.tasks.map((task) => <div key={idOf(task)} className="flex flex-wrap items-center gap-3 py-3"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300"><Clock3 size={16}/></span><div className="min-w-0 flex-1"><p className="text-sm font-black text-slate-900 dark:text-white">{task.title}</p><p className="mt-1 text-xs text-slate-500">{stageLabel(task.stage)}{task.due_date ? " · Due " + task.due_date : ""} · {task.priority || "normal"} priority{task.calendar_event_id ? " · Added to calendar" : ""}</p>{task.description && <p className="mt-1 text-xs text-slate-500">{task.description}</p>}</div><select aria-label={"Update status for " + task.title} className="rounded-lg border border-slate-200 bg-white px-2 py-2 text-xs font-bold dark:border-slate-700 dark:bg-slate-900 dark:text-white" value={task.status || "pending"} disabled={busy} onChange={(event) => setTaskStatus(task, event.target.value)}><option value="pending">Pending</option><option value="in_progress">In progress</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select></div>)}</div> : <p className="py-7 text-center text-sm text-slate-500">No farm tasks recorded yet. Add ploughing, planting, weeding, spraying, irrigation or harvest tasks above.</p>}
+        {journey.tasks.length ? <div className="mt-3 divide-y divide-slate-100 dark:divide-slate-800">{journey.tasks.map((task) => <div key={idOf(task)} className="flex flex-wrap items-center gap-3 py-3"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300"><Clock3 size={16}/></span><div className="min-w-0 flex-1"><p className="text-sm font-black text-slate-900 dark:text-white">{task.title}</p><p className="mt-1 text-xs text-slate-500">{stageLabel(task.stage)}{task.due_date ? " · Due " + task.due_date : ""} · {task.priority || "normal"} priority{task.calendar_event_id ? " · Added to calendar" : ""}</p>{task.description && <p className="mt-1 text-xs text-slate-500">{task.description}</p>}</div><select aria-label={"Update status for " + task.title} className="rounded-lg border border-slate-200 bg-white px-2 py-2 text-xs font-bold dark:border-slate-700 dark:bg-slate-900 dark:text-white" value={task.status || "pending"} disabled={busy} onChange={(event) => setTaskStatus(task, event.target.value)}><option value="pending">Pending</option><option value="in_progress">In progress</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select></div>)}</div> : <div className="py-6 text-center"><p className="text-sm text-slate-500">No farm tasks recorded yet.</p><button type="button" disabled={busy} onClick={generateChecklist} className="mt-3 inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[#123D2F] px-4 py-2.5 text-sm font-black text-white disabled:opacity-50"><Plus size={15}/>{busy ? "Creating checklist…" : "Create standard crop-cycle checklist"}</button><p className="mt-2 text-xs text-slate-400">Adds fieldwork from land clearing and ploughing through post-harvest storage.</p></div>}
       </section>
     </>}
     <footer className="flex items-start gap-2 rounded-xl bg-slate-50 p-3 text-xs leading-5 text-slate-500 dark:bg-slate-900"><InfoIcon/>Photo metadata, stage labels and notes become farm-specific context supplied to RevelaAI. The original image remains securely stored and needs a vision-analysis step before the AI can visually inspect it. Records do not automatically train or fine-tune a model; a photo alone cannot confirm soil chemistry or every disease.</footer>
