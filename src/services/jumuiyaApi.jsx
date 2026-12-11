@@ -1520,6 +1520,22 @@ export function useJumuiyaApi() {
         putData("/notifications/read-all"),
 
       // ===================================================
+      // PERSONAL CALENDAR & SCHEDULING
+      // ===================================================
+
+      getCalendarEvents: ({ from = "", to = "", category = "", limit = 300 } = {}) =>
+        getData(withQuery("/calendar/events", { from, to, category, limit })),
+
+      createCalendarEvent: (data) =>
+        postData("/calendar/events", data),
+
+      updateCalendarEvent: (eventId, data) =>
+        patchData(`/calendar/events/${encodeId(eventId, "Calendar event ID")}`, data),
+
+      deleteCalendarEvent: (eventId) =>
+        deleteData(`/calendar/events/${encodeId(eventId, "Calendar event ID")}`),
+
+      // ===================================================
       // COMMUNITY — WHATSAPP PREFERENCES
       // ===================================================
 
