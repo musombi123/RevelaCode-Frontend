@@ -56,6 +56,11 @@ function dateLabel(value) {
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? "" : new Intl.DateTimeFormat("en-KE", { day: "numeric", month: "short" }).format(date);
 }
+function fullDateLabel(value) {
+  if (!value) return "";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "" : new Intl.DateTimeFormat("en-KE", { day: "numeric", month: "short", year: "numeric" }).format(date);
+}
 function timeAgo(value) {
   if (!value) return "Time unavailable";
   const ms = Date.now() - new Date(value).getTime();
@@ -1066,8 +1071,8 @@ export default function ShambaMobileExperience({ user, location, onOpenAI, onNav
 
         {screen === "weather" && (
           <section className="pt-4">
-            <div className="flex items-center gap-2 text-[12px] font-bold text-[#4BDD9D]"><MapPin size={16}/>{farmLocation(selectedFarm)}</div>
-            <p className={"mt-1 text-[10px] " + MUTED}>{weather?.updated_at ? "Updated " + dateLabel(weather.updated_at) : "Live farm forecast"}</p>
+            <div className="flex items-center gap-2 text-[12px] font-bold text-[#4BDD9D]"><MapPin size={16}/>{marketLocation}</div>
+            <p className={"mt-1 text-[10px] " + MUTED}>{weather?.updated_at ? "Updated " + fullDateLabel(weather.updated_at) : "Live farm forecast"}</p>
 
             <div className={PANEL + " mt-3 p-4"}>
               <div className="flex items-center justify-between">
@@ -1091,7 +1096,7 @@ export default function ShambaMobileExperience({ user, location, onOpenAI, onNav
             )}
             <div className="mt-5"><SectionHeading title="7-Day Forecast"/></div>
             <div className={PANEL + " divide-y divide-[#17384F] px-3"}>
-              {forecast.length ? forecast.slice(0, 7).map((day, index) => <div key={day?.date || day?.day || index} className="flex items-center gap-3 py-3"><WeatherGlyph condition={day?.condition || day?.description || day?.weather} size={18}/><span className="min-w-0 flex-1 text-[11px] font-semibold text-white">{day?.day || day?.date || dateLabel(day?.time)}</span><span className="text-[11px] text-[#C1D1DA]">{numberText(first(day?.temperature_min_c, day?.min, day?.temperature_min, day?.temp_min))}°–{numberText(first(day?.temperature_max_c, day?.max, day?.temperature_max, day?.temp_max))}°</span><span className="text-[10px] text-[#73DDA7]">{numberText(first(day?.rain_probability_percent, day?.precipitation_probability, day?.rain_chance), "%")}</span></div>) : <div className="py-5 text-center"><p className="text-[12px] font-bold text-white">{farmVerified ? "Forecast data not returned" : "No farm forecast available"}</p><p className={"mt-1 text-[10px] " + MUTED}>Shamba displays forecast values only when supplied by the weather service.</p></div>}
+              {forecast.length ? forecast.slice(0, 7).map((day, index) => <div key={day?.date || day?.day || index} className="flex items-center gap-3 py-3"><WeatherGlyph condition={day?.condition || day?.description || day?.weather} size={18}/><span className="min-w-0 flex-1 text-[11px] font-semibold text-white">{day?.day || day?.date || dateLabel(day?.time)}</span><span className="text-[11px] text-[#C1D1DA]">{numberText(first(day?.temperature_min_c, day?.min, day?.temperature_min, day?.temp_min))}°–{numberText(first(day?.temperature_max_c, day?.max, day?.temperature_max, day?.temp_max))}°</span><span className="text-[10px] text-[#73DDA7]">{numberText(first(day?.rain_probability_percent, day?.precipitation_probability, day?.rain_chance), "%")}</span></div>) : <div className="py-5 text-center"><p className="text-[12px] font-bold text-white">"No forecast data returned"</p><p className={"mt-1 text-[10px] " + MUTED}>Shamba displays forecast values only when supplied by the weather service.</p></div>}
             </div>
             <button type="button" onClick={refresh} disabled={refreshing} className={"mt-3 flex w-full items-center justify-center gap-2 rounded-xl py-3 text-[12px] font-extrabold disabled:opacity-50 " + ACTION}><RefreshCw size={14} className={refreshing ? "animate-spin" : ""}/>Refresh Weather</button>
           </section>
@@ -1106,7 +1111,7 @@ export default function ShambaMobileExperience({ user, location, onOpenAI, onNav
             {locationNotice && <p className="mt-2 rounded-lg border border-[#245A4B] bg-[#082A2A] px-3 py-2 text-[10px] leading-4 text-[#A9E8CB]">{locationNotice}</p>}
             <div className="mt-2 rounded-lg border border-[#1A3B52] bg-[#071B2B] px-3 py-2 text-[10px] text-[#91ADBC]">
               <span className="font-extrabold text-[#5CE1A3]">KAMIS · {marketSourceStatus}</span>
-              <span className="ml-2">{marketObservationDate ? "Latest observation: " + marketObservationDate : "No observation date supplied by source"}</span>
+              <span className="ml-2">{marketObservationDate ? "Latest observation: " + fullDateLabel(marketObservationDate) : "No observation date supplied by source"}</span>
             </div>
             <div className="mt-3 flex rounded-xl border border-[#1A3B52] bg-[#0A2237] p-1">
               {["Local Market", "National"].map((tab) => <button key={tab} type="button" onClick={() => setMarketTab(tab)} className={"flex-1 rounded-lg px-3 py-2 text-center text-[11px] font-extrabold " + (marketTab === tab ? "bg-[#1BC987] text-[#05251E]" : "text-[#8BA6B8]")}>{tab}</button>)}
@@ -1121,7 +1126,7 @@ export default function ShambaMobileExperience({ user, location, onOpenAI, onNav
                 const rowDate = first(item?.observed_date, item?.date, item?.reporting_date);
                 const grade = first(item?.grade, item?.classification);
                 const locality = first(item?.market, item?.county);
-                return <div key={getId(item) || index} className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2 border-b border-[#17384F] px-3 py-3 last:border-0"><span className="min-w-0"><span className="block truncate text-[11px] font-bold text-white">{name}</span><span className={"block truncate text-[9px] " + MUTED}>{[grade ? "Grade " + grade : "Grade not supplied", unit, locality, rowDate ? "Reported " + dateLabel(rowDate) : "Observation date not supplied"].join(" · ")}</span></span><span className="text-[11px] font-extrabold text-white">{typeof price === "object" ? JSON.stringify(price) : (price === undefined ? "—" : String(price))}</span><span className={"text-[10px] font-bold " + (String(trend || "").includes("-") ? "text-rose-400" : "text-[#49DB99]")}>{trend || "No trend history"}</span></div>;
+                return <div key={getId(item) || index} className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2 border-b border-[#17384F] px-3 py-3 last:border-0"><span className="min-w-0"><span className="block truncate text-[11px] font-bold text-white">{name}</span><span className={"block truncate text-[9px] " + MUTED}>{[grade ? "Grade " + grade : "Grade not supplied", unit, locality, rowDate ? "Reported " + fullDateLabel(rowDate) : "Observation date not supplied"].join(" · ")}</span></span><span className="text-[11px] font-extrabold text-white">{typeof price === "object" ? JSON.stringify(price) : (price === undefined ? "—" : String(price))}</span><span className={"text-[10px] font-bold " + (String(trend || "").includes("-") ? "text-rose-400" : "text-[#49DB99]")}>{trend || "No trend history"}</span></div>;
               })}
               {!marketRows.length && <div className="px-4 py-6 text-center"><ShoppingCart size={24} className="mx-auto text-[#48D79A]"/><p className="mt-2 text-[12px] font-bold text-white">{marketTab === "National" ? "No national price feed returned" : "No current price records"}</p><p className={"mt-1 text-[10px] " + MUTED}>{marketTab === "National" ? "National prices will appear when the market service supplies a national dataset." : "Market prices will appear when the backend returns verified location, grade and unit data."}</p></div>}
             </div>
