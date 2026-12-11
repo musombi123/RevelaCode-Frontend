@@ -285,9 +285,11 @@ export default function ShambaMobileExperience({ user, location, onOpenAI, onNav
   const forecast = forecastItems(weather);
   const currentMarketItems = marketItems(marketResponse);
   const nationalMarketItems = marketItems(first(marketResponse?.national_market, marketResponse?.national_prices, marketResponse?.national, marketResponse?.data?.national_market, marketResponse?.data?.national_prices));
+  // Benchmark prices must come from the official KAMIS feed.
+  // Farmer marketplace listings are offers, not verified market-price observations.
   const marketRows = marketTab === "National"
     ? nationalMarketItems
-    : currentMarketItems.length ? currentMarketItems : marketListings;
+    : currentMarketItems;
   const alertCount = alerts.filter((item) => !item?.read_at && item?.is_read !== true && item?.read !== true).length;
   const farmerPill = farmerStatus(farmer);
   const farmHealth = first(commandCenter?.farm_health, commandCenter?.health_score, commandCenter?.health?.score, farmDetail?.health_score);
@@ -935,7 +937,7 @@ export default function ShambaMobileExperience({ user, location, onOpenAI, onNav
         {screen === "market" && (
           <section className="pt-4">
             <h1 className="text-[21px] font-black">Market Prices</h1>
-            <p className={"mt-1 text-[11px] " + MUTED}>Prices returned by Shamba market services</p>
+            <p className={"mt-1 text-[11px] " + MUTED}>Official KAMIS observations. Prices are shown with their reporting dates; unavailable feeds are never replaced with sample figures.</p>
             <div className="mt-4 flex items-center gap-2 rounded-xl border border-[#1A3B52] bg-[#0A2237] p-2.5"><MapPin size={14} className="text-[#43D79A]"/><span className="flex-1 text-[11px] text-[#D9E7ED]">{farmLocation(selectedFarm)}</span><button type="button" onClick={refresh} aria-label="Refresh market" className="text-[#91ADBC]"><RefreshCw size={15}/></button></div>
             <div className="mt-3 flex rounded-xl border border-[#1A3B52] bg-[#0A2237] p-1">
               {["Local Market", "National"].map((tab) => <button key={tab} type="button" onClick={() => setMarketTab(tab)} className={"flex-1 rounded-lg px-3 py-2 text-center text-[11px] font-extrabold " + (marketTab === tab ? "bg-[#1BC987] text-[#05251E]" : "text-[#8BA6B8]")}>{tab}</button>)}
