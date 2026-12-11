@@ -1,4 +1,4 @@
-name: NEXORA desktop Studio CI
+name: IDEVANCE Game Foundry desktop CI
 
 on:
   pull_request:
@@ -7,6 +7,7 @@ on:
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/nexora-desktop-ci.yml"
+      - "tests/idevance-device-policy.test.mjs"
   push:
     branches: [main]
     paths:
@@ -14,6 +15,7 @@ on:
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/nexora-desktop-ci.yml"
+      - "tests/idevance-device-policy.test.mjs"
   workflow_dispatch:
 
 permissions:
@@ -21,7 +23,7 @@ permissions:
 
 jobs:
   desktop-studio-build:
-    name: Build NEXORA and verify static integration
+    name: Build IDEVANCE and verify desktop-only policy
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -34,7 +36,9 @@ jobs:
           cache: npm
       - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
-      - name: Run NEXORA workspace regression tests
+      - name: Test desktop-only device policy
+        run: node --test tests/idevance-device-policy.test.mjs
+      - name: Run workspace regression tests
         run: node --test apps/nexora/scripts/workspace-smoke.test.mjs apps/nexora/scripts/local-agent-routing.test.mjs
-      - name: Build NEXORA and RevelaCode static site
+      - name: Build IDEVANCE and RevelaCode static site
         run: npm run build:web
