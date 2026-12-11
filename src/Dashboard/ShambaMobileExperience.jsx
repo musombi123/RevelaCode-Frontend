@@ -215,7 +215,7 @@ export default function ShambaMobileExperience({ user, location, onOpenAI, onNav
     getShambaDashboard, getFarmer, getFarms, getFarm, getCrops, getFarmWeather,
     getFarmMarket, getFarmActivities, getFarmCommandCenter, getFarmInsights,
     getFarmAlerts, getFarmRecommendations, getMarketplaceListings, getHarvests,
-    getSoilTests, createSoilTest, createFarmActivity, markFarmAlertRead, updateFarmLocation,
+    getSoilTests, createSoilTest, createFarmActivity, createHarvest, markFarmAlertRead, updateFarmLocation,
   } = api;
 
   const [screen, setScreen] = useState("home");
