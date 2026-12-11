@@ -136,3 +136,10 @@ test("NEXORA workspace closes its fragment and component", () => {
   const workspace = read("apps/nexora/src/components/nexora/NexoraFoundryWorkspace.jsx");
   assert.match(workspace, /<\/NexoraStudioShell>[\s\S]*<\/>\s*\);\s*}\s*$/);
 });
+
+test("RevelaCode public entry exposes a direct NEXORA application link", () => {
+  const home = read("src/pages/PlatformWelcomePage.jsx");
+  assert.ok(home.includes('href: "/dev_nexora/"'));
+  assert.ok(home.includes("Open NEXORA Studio"));
+  assert.ok(home.includes("Independent product · Separate account"));
+});

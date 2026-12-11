@@ -285,9 +285,13 @@ export default function ShambaMobileExperience({ user, location, onOpenAI, onNav
   const forecast = forecastItems(weather);
   const currentMarketItems = marketItems(marketResponse);
   const nationalMarketItems = marketItems(first(marketResponse?.national_market, marketResponse?.national_prices, marketResponse?.national, marketResponse?.data?.national_market, marketResponse?.data?.national_prices));
+  // Benchmark prices must come from the official KAMIS feed.
+  // Farmer marketplace listings are offers, not verified market-price observations.
   const marketRows = marketTab === "National"
     ? nationalMarketItems
-    : currentMarketItems.length ? currentMarketItems : marketListings;
+    : currentMarketItems;
+  const marketSourceStatus = String(first(marketResponse?.source_status, marketResponse?.data?.source_status, "unavailable")).toUpperCase();
+  const marketObservationDate = first(marketResponse?.latest_observation_date, marketResponse?.data?.latest_observation_date);
   const alertCount = alerts.filter((item) => !item?.read_at && item?.is_read !== true && item?.read !== true).length;
   const farmerPill = farmerStatus(farmer);
   const farmHealth = first(commandCenter?.farm_health, commandCenter?.health_score, commandCenter?.health?.score, farmDetail?.health_score);
@@ -935,8 +939,12 @@ export default function ShambaMobileExperience({ user, location, onOpenAI, onNav
         {screen === "market" && (
           <section className="pt-4">
             <h1 className="text-[21px] font-black">Market Prices</h1>
-            <p className={"mt-1 text-[11px] " + MUTED}>Prices returned by Shamba market services</p>
+            <p className={"mt-1 text-[11px] " + MUTED}>Official KAMIS observations. Prices are shown with their reporting dates; unavailable feeds are never replaced with sample figures.</p>
             <div className="mt-4 flex items-center gap-2 rounded-xl border border-[#1A3B52] bg-[#0A2237] p-2.5"><MapPin size={14} className="text-[#43D79A]"/><span className="flex-1 text-[11px] text-[#D9E7ED]">{farmLocation(selectedFarm)}</span><button type="button" onClick={refresh} aria-label="Refresh market" className="text-[#91ADBC]"><RefreshCw size={15}/></button></div>
+            <div className="mt-2 rounded-lg border border-[#1A3B52] bg-[#071B2B] px-3 py-2 text-[10px] text-[#91ADBC]">
+              <span className="font-extrabold text-[#5CE1A3]">KAMIS · {marketSourceStatus}</span>
+              <span className="ml-2">{marketObservationDate ? "Latest observation: " + marketObservationDate : "No observation date supplied by source"}</span>
+            </div>
             <div className="mt-3 flex rounded-xl border border-[#1A3B52] bg-[#0A2237] p-1">
               {["Local Market", "National"].map((tab) => <button key={tab} type="button" onClick={() => setMarketTab(tab)} className={"flex-1 rounded-lg px-3 py-2 text-center text-[11px] font-extrabold " + (marketTab === tab ? "bg-[#1BC987] text-[#05251E]" : "text-[#8BA6B8]")}>{tab}</button>)}
             </div>
@@ -946,7 +954,7 @@ export default function ShambaMobileExperience({ user, location, onOpenAI, onNav
                 const name = first(item?.crop_name, item?.name, item?.commodity, item?.product_name, "Market listing");
                 const price = first(item?.price_range, item?.price, item?.unit_price, item?.display_price);
                 const trend = first(item?.trend, item?.trend_label, item?.price_change_label);
-                const unit = first(item?.unit, item?.price_unit, item?.quantity_unit);
+                const unit = first(item?.price_unit, item?.unit, item?.quantity_unit);
                 return <div key={getId(item) || index} className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2 border-b border-[#17384F] px-3 py-3 last:border-0"><span className="min-w-0"><span className="block truncate text-[11px] font-bold text-white">{name}</span><span className={"text-[9px] " + MUTED}>{unit || "Price per unit"}</span></span><span className="text-[11px] font-extrabold text-white">{typeof price === "object" ? JSON.stringify(price) : (price === undefined ? "—" : String(price))}</span><span className={"text-[10px] font-bold " + (String(trend || "").includes("-") ? "text-rose-400" : "text-[#49DB99]")}>{trend || "—"}</span></div>;
               })}
               {!marketRows.length && <div className="px-4 py-6 text-center"><ShoppingCart size={24} className="mx-auto text-[#48D79A]"/><p className="mt-2 text-[12px] font-bold text-white">{marketTab === "National" ? "No national price feed returned" : "No current price records"}</p><p className={"mt-1 text-[10px] " + MUTED}>{marketTab === "National" ? "National prices will appear when the market service supplies a national dataset." : "Market prices will appear when the backend returns verified location, grade and unit data."}</p></div>}
