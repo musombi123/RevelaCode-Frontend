@@ -376,23 +376,31 @@ export default function ShambaMobileExperience({ user, location, onOpenAI, onNav
       else setMarketResponse({ source_status: "unavailable", message: results[1].reason?.message || "Official market observations are unavailable." });
     });
 
-    if (!farmVerified) {
-      setFarmCrops([]); setActivities([]); setHarvests([]); setCommandCenter(null); setInsights(null);
-      setRecommendations([]); setAlerts([]);
-      return () => { live = false; };
-    }
+    // Owner records are readable even while a separate farm-rights review is pending.
+    // Write actions and advanced analytics remain protected by their existing backend checks.
     Promise.allSettled([
-      getFarmActivities(currentFarmId), getHarvests(currentFarmId), getCrops(currentFarmId), getFarmCommandCenter(currentFarmId),
-      getFarmInsights(currentFarmId), getFarmRecommendations(currentFarmId), getFarmAlerts(currentFarmId),
+      getFarmActivities(currentFarmId), getHarvests(currentFarmId),
     ]).then((results) => {
       if (!live) return;
       const value = (index) => results[index].status === "fulfilled" ? results[index].value : null;
       setActivities(unwrap(value(0), "activities").sort((a, b) => new Date(recordDate(b) || 0).getTime() - new Date(recordDate(a) || 0).getTime()));
       setHarvests(unwrap(value(1), "harvests").sort((a, b) => new Date(recordDate(b) || 0).getTime() - new Date(recordDate(a) || 0).getTime()));
-      setFarmCrops(unwrap(value(2), "crops"));
-      setCommandCenter(value(3)); setInsights(value(4));
-      setRecommendations(unwrap(value(5), "recommendations"));
-      setAlerts(unwrap(value(6), "alerts"));
+    }).catch(() => {});
+    if (!farmVerified) {
+      setFarmCrops([]); setCommandCenter(null); setInsights(null);
+      setRecommendations([]); setAlerts([]);
+      return () => { live = false; };
+    }
+    Promise.allSettled([
+      getCrops(currentFarmId), getFarmCommandCenter(currentFarmId),
+      getFarmInsights(currentFarmId), getFarmRecommendations(currentFarmId), getFarmAlerts(currentFarmId),
+    ]).then((results) => {
+      if (!live) return;
+      const value = (index) => results[index].status === "fulfilled" ? results[index].value : null;
+      setFarmCrops(unwrap(value(0), "crops"));
+      setCommandCenter(value(1)); setInsights(value(2));
+      setRecommendations(unwrap(value(3), "recommendations"));
+      setAlerts(unwrap(value(4), "alerts"));
     }).catch(() => {});
     return () => { live = false; };
   }, [currentFarmId, farmVerified, getFarm, getFarmActivities, getHarvests, getCrops, getFarmWeather, getFarmMarket, getFarmCommandCenter, getFarmInsights, getFarmRecommendations, getFarmAlerts, selectedFarm]);
