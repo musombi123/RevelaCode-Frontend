@@ -4493,3 +4493,124 @@ html[data-theme="light"] button.rc-home-hub .rc-home-top-badge {
   .rc-home-hub-title { font-size: 14px !important; }
   .rc-home-hub-description { font-size: 11px !important; }
 }
+
+/* Home hub rows: enforce the compact horizontal mobile layout.
+   This intentionally overrides the legacy .rc-home-hub flex-direction:column rule. */
+@media (max-width: 640px) {
+  #revelacode-dashboard-content.rc-home-dashboard-content .rc-home-hubs {
+    padding-bottom: calc(5rem + env(safe-area-inset-bottom)) !important;
+  }
+
+  #revelacode-dashboard-content.rc-home-dashboard-content .rc-home-hub-list {
+    display: flex !important;
+    flex-direction: column !important;
+    flex-wrap: nowrap !important;
+    gap: 0 !important;
+    width: 100% !important;
+    overflow: hidden !important;
+    border: .5px solid #1b2540 !important;
+    border-radius: 18px !important;
+    background: #0b1120 !important;
+  }
+
+  #revelacode-dashboard-content.rc-home-dashboard-content button.rc-home-hub {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 12px !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 64px !important;
+    margin: 0 !important;
+    padding: 12px 14px !important;
+    border: 0 !important;
+    border-bottom: .5px solid #151e35 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: #f3f5fb !important;
+    text-align: left !important;
+  }
+
+  #revelacode-dashboard-content.rc-home-dashboard-content button.rc-home-hub:last-child {
+    border-bottom: 0 !important;
+  }
+
+  #revelacode-dashboard-content.rc-home-dashboard-content .rc-home-hub-icon {
+    display: flex !important;
+    flex: 0 0 36px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 36px !important;
+    min-width: 36px !important;
+    height: 36px !important;
+    border-radius: 11px !important;
+    position: static !important;
+    transform: none !important;
+  }
+
+  #revelacode-dashboard-content.rc-home-dashboard-content .rc-home-hub-icon svg {
+    width: 19px !important;
+    height: 19px !important;
+    flex: 0 0 19px !important;
+  }
+
+  #revelacode-dashboard-content.rc-home-dashboard-content .rc-home-hub-copy {
+    display: flex !important;
+    flex: 1 1 0% !important;
+    flex-direction: column !important;
+    min-width: 0 !important;
+    gap: 2px !important;
+    text-align: left !important;
+  }
+
+  #revelacode-dashboard-content.rc-home-dashboard-content .rc-home-hub-title {
+    display: block !important;
+    margin: 0 !important;
+    color: #f3f5fb !important;
+    font-size: 14px !important;
+    line-height: 1.2 !important;
+    font-weight: 500 !important;
+    text-align: left !important;
+  }
+
+  #revelacode-dashboard-content.rc-home-dashboard-content .rc-home-hub-description {
+    display: block !important;
+    margin: 0 !important;
+    color: #7f8ba6 !important;
+    font-size: 12px !important;
+    line-height: 1.2 !important;
+    text-align: left !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+
+  #revelacode-dashboard-content.rc-home-dashboard-content .rc-home-hub-arrow {
+    display: block !important;
+    flex: 0 0 16px !important;
+    width: 16px !important;
+    height: 16px !important;
+    margin-left: auto !important;
+    position: static !important;
+    transform: none !important;
+    color: #44506e !important;
+  }
+
+  #revelacode-dashboard-content.rc-home-dashboard-content .rc-home-top-badge {
+    display: inline-flex !important;
+    flex: 0 0 auto !important;
+    align-items: center !important;
+    margin-left: auto !important;
+    padding: 3px 9px !important;
+    border-radius: 999px !important;
+    font-size: 11px !important;
+    line-height: 1.1 !important;
+    font-weight: 600 !important;
+    position: static !important;
+    transform: none !important;
+  }
+}
