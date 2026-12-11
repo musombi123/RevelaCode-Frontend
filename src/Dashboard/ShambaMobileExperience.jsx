@@ -251,6 +251,13 @@ export default function ShambaMobileExperience({ user, location, onOpenAI, onNav
   const [recordCost, setRecordCost] = useState("");
   const [recordDate, setRecordDate] = useState(new Date().toISOString().slice(0, 10));
   const [recordSaving, setRecordSaving] = useState(false);
+  const [harvestFormOpen, setHarvestFormOpen] = useState(false);
+  const [harvestCropName, setHarvestCropName] = useState("");
+  const [harvestQuantity, setHarvestQuantity] = useState("");
+  const [harvestUnit, setHarvestUnit] = useState("kg");
+  const [harvestQuality, setHarvestQuality] = useState("");
+  const [harvestDate, setHarvestDate] = useState(new Date().toISOString().slice(0, 10));
+  const [harvestSaving, setHarvestSaving] = useState(false);
   const [alertFilter, setAlertFilter] = useState("All");
   const [marketTab, setMarketTab] = useState("Local Market");
   const [advisorQuestion, setAdvisorQuestion] = useState("");
@@ -745,6 +752,40 @@ export default function ShambaMobileExperience({ user, location, onOpenAI, onNav
     }
   };
 
+  const saveHarvestRecord = async (event) => {
+    event.preventDefault();
+    if (!currentFarmId || !farmVerified) {
+      setError("A verified farm is required before recording a harvest.");
+      return;
+    }
+    const quantity = Number(harvestQuantity);
+    if (!harvestCropName.trim() || !Number.isFinite(quantity) || quantity <= 0) {
+      setError("Enter a crop name and a harvest quantity greater than zero.");
+      return;
+    }
+    setHarvestSaving(true);
+    setError("");
+    try {
+      const response = await createHarvest(currentFarmId, {
+        crop_name: harvestCropName.trim(),
+        quantity,
+        unit: harvestUnit,
+        quality: harvestQuality.trim(),
+        harvest_date: harvestDate,
+      });
+      const saved = response?.data?.harvest || response?.data || response;
+      setHarvests((items) => [saved, ...items]);
+      setHarvestCropName("");
+      setHarvestQuantity("");
+      setHarvestQuality("");
+      setHarvestFormOpen(false);
+    } catch (saveError) {
+      setError(saveError?.message || "The harvest record could not be saved.");
+    } finally {
+      setHarvestSaving(false);
+    }
+  };
+
   const markRead = async (alert) => {
     const id = getId(alert);
     if (!currentFarmId || !id || typeof markFarmAlertRead !== "function") return;
@@ -1127,14 +1168,21 @@ export default function ShambaMobileExperience({ user, location, onOpenAI, onNav
               })}
               {!records.length && <div className="py-6 text-center"><ClipboardListIcon size={24} className="mx-auto text-[#4BD99B]"/><p className="mt-2 text-[12px] font-bold text-white">No {recordTab.toLowerCase()} returned</p><p className={"mt-1 text-[10px] " + MUTED}>Entries appear here after they are saved to the farm records service.</p></div>}
             </div>
-            {recordFormOpen && <form onSubmit={saveFarmRecord} className={PANEL + " mt-3 space-y-3 p-3"}>
+            {recordTab === "Sales" && harvestFormOpen && <form onSubmit={saveHarvestRecord} className={PANEL + " mt-3 space-y-3 p-3"}>
+              <p className="text-[12px] font-extrabold text-white">Record a harvest</p>
+              <label className="block text-[10px] text-[#9CB4C2]">Crop name<input value={harvestCropName} onChange={(event) => setHarvestCropName(event.target.value)} required maxLength={120} placeholder="e.g. Maize" className="mt-1 w-full rounded-lg border border-[#24465D] bg-[#071B2B] p-2.5 text-[11px] text-white"/></label>
+              <div className="grid grid-cols-2 gap-2"><label className="block text-[10px] text-[#9CB4C2]">Quantity<input type="number" min="0.001" step="0.001" value={harvestQuantity} onChange={(event) => setHarvestQuantity(event.target.value)} required className="mt-1 w-full rounded-lg border border-[#24465D] bg-[#071B2B] p-2.5 text-[11px] text-white"/></label><label className="block text-[10px] text-[#9CB4C2]">Unit<select value={harvestUnit} onChange={(event) => setHarvestUnit(event.target.value)} className="mt-1 w-full rounded-lg border border-[#24465D] bg-[#071B2B] p-2.5 text-[11px] text-white"><option value="kg">Kilograms</option><option value="tonnes">Tonnes</option><option value="bags">Bags</option><option value="crates">Crates</option><option value="pieces">Pieces</option></select></label></div>
+              <div className="grid grid-cols-2 gap-2"><label className="block text-[10px] text-[#9CB4C2]">Quality (optional)<input value={harvestQuality} onChange={(event) => setHarvestQuality(event.target.value)} maxLength={80} placeholder="Grade / quality" className="mt-1 w-full rounded-lg border border-[#24465D] bg-[#071B2B] p-2.5 text-[11px] text-white"/></label><label className="block text-[10px] text-[#9CB4C2]">Harvest date<input type="date" value={harvestDate} onChange={(event) => setHarvestDate(event.target.value)} className="mt-1 w-full rounded-lg border border-[#24465D] bg-[#071B2B] p-2.5 text-[11px] text-white"/></label></div>
+              <div className="flex gap-2"><button type="button" onClick={() => setHarvestFormOpen(false)} className="flex-1 rounded-lg border border-[#31536A] py-2.5 text-[11px] font-bold text-[#B8CBD6]">Cancel</button><button type="submit" disabled={harvestSaving} className={"flex-1 rounded-lg py-2.5 text-[11px] font-extrabold disabled:opacity-50 " + ACTION}>{harvestSaving ? "Saving…" : "Save harvest"}</button></div>
+            </form>}
+            {recordTab !== "Sales" && recordFormOpen && <form onSubmit={saveFarmRecord} className={PANEL + " mt-3 space-y-3 p-3"}>
               <p className="text-[12px] font-extrabold text-white">New farm activity / expense</p>
               <label className="block text-[10px] text-[#9CB4C2]">Record type<select value={recordType} onChange={(event) => setRecordType(event.target.value)} className="mt-1 w-full rounded-lg border border-[#24465D] bg-[#071B2B] p-2.5 text-[11px] text-white"><option value="farm_expense">Farm expense</option><option value="planting">Planting</option><option value="fertilizer_application">Fertilizer application</option><option value="irrigation">Irrigation</option><option value="pest_control">Pest control</option><option value="weeding">Weeding</option><option value="other">Other activity</option></select></label>
               <label className="block text-[10px] text-[#9CB4C2]">Description<input value={recordDescription} onChange={(event) => setRecordDescription(event.target.value)} required maxLength={1000} placeholder="What happened on the farm?" className="mt-1 w-full rounded-lg border border-[#24465D] bg-[#071B2B] p-2.5 text-[11px] text-white placeholder:text-[#6F8A9C]"/></label>
               <div className="grid grid-cols-2 gap-2"><label className="block text-[10px] text-[#9CB4C2]">Cost (KES, optional)<input type="number" min="0" step="0.01" value={recordCost} onChange={(event) => setRecordCost(event.target.value)} placeholder="0" className="mt-1 w-full rounded-lg border border-[#24465D] bg-[#071B2B] p-2.5 text-[11px] text-white"/></label><label className="block text-[10px] text-[#9CB4C2]">Activity date<input type="date" value={recordDate} onChange={(event) => setRecordDate(event.target.value)} className="mt-1 w-full rounded-lg border border-[#24465D] bg-[#071B2B] p-2.5 text-[11px] text-white"/></label></div>
               <div className="flex gap-2"><button type="button" onClick={() => setRecordFormOpen(false)} className="flex-1 rounded-lg border border-[#31536A] py-2.5 text-[11px] font-bold text-[#B8CBD6]">Cancel</button><button type="submit" disabled={recordSaving} className={"flex-1 rounded-lg py-2.5 text-[11px] font-extrabold disabled:opacity-50 " + ACTION}>{recordSaving ? "Saving…" : "Save record"}</button></div>
             </form>}
-            <button type="button" onClick={() => { setRecordFormOpen((open) => !open); setError(""); }} disabled={!farmVerified} className={"mt-3 flex w-full items-center justify-center gap-2 rounded-xl py-3 text-[12px] font-extrabold disabled:opacity-50 " + ACTION}><Plus size={15}/>{recordFormOpen ? "Close record form" : "Add Farm Record"}</button>
+            <button type="button" onClick={() => { setError(""); if (recordTab === "Sales") setHarvestFormOpen((open) => !open); else setRecordFormOpen((open) => !open); }} disabled={!farmVerified} className={"mt-3 flex w-full items-center justify-center gap-2 rounded-xl py-3 text-[12px] font-extrabold disabled:opacity-50 " + ACTION}><Plus size={15}/>{recordTab === "Sales" ? (harvestFormOpen ? "Close harvest form" : "Add Harvest Record") : (recordFormOpen ? "Close record form" : "Add Farm Record")}</button>
             {!farmVerified && <p className="mt-2 text-[10px] text-amber-200">Farm rights verification is required to create or edit farm records.</p>}
           </section>
         )}
