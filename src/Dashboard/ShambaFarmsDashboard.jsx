@@ -110,7 +110,7 @@ function extractFarmList(value) {
 }
 
 function getFarmId(farm) {
-  return farm?.id || farm?._id || null;
+  return farm?.id || farm?._id || farm?.farm_id || farm?.farmId || null;
 }
 
 function getFarmerName(user) {
