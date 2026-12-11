@@ -203,8 +203,10 @@ function StatTile({ icon: Icon, label, value, detail }) {
 
 function WeatherGlyph({ condition, size = 24 }) {
   const text = String(condition || "").toLowerCase();
-  const Icon = text.includes("rain") || text.includes("storm") ? CloudRain : text.includes("cloud") ? Cloud : Sun;
-  return <Icon size={size} className={text.includes("rain") ? "text-sky-300" : "text-amber-300"} />;
+  const known = Boolean(text.trim());
+  const Icon = !known ? Cloud : text.includes("rain") || text.includes("storm") ? CloudRain : text.includes("cloud") ? Cloud : Sun;
+  const tone = !known ? "text-slate-400" : text.includes("rain") || text.includes("storm") ? "text-sky-300" : text.includes("cloud") ? "text-slate-300" : "text-amber-300";
+  return <Icon size={size} className={tone} />;
 }
 
 export default function ShambaMobileExperience({ user, location, onOpenAI, onNavigate, onExit }) {
@@ -1230,8 +1232,8 @@ export default function ShambaMobileExperience({ user, location, onOpenAI, onNav
         {screen === "plans" && (
           <section className="pt-4">
             <div className="flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#153F35] text-[#5BE3A2]"><Sprout size={21}/></span><div><h1 className="text-[20px] font-black">Shamba Plans & Tools</h1><p className={"text-[10px] " + MUTED}>Choose a plan to unlock farm tools</p></div><Crown size={19} className="ml-auto text-amber-300"/></div>
-            <div className="mt-4 rounded-2xl border border-[#1B594B] bg-gradient-to-br from-[#073D37] to-[#092A36] p-4"><p className="text-[11px] font-extrabold text-[#67E3AA]">YOUR CURRENT FARM ACCESS</p><p className="mt-2 text-[16px] font-black text-white">{dashboard?.subscription?.plan_name || dashboard?.plan_name || "Plan status unavailable"}</p><p className={"mt-1 text-[10px] " + MUTED}>Current subscription details are loaded from your account when provided.</p><button type="button" onClick={refresh} className="mt-3 rounded-lg border border-[#2C795F] px-3 py-2 text-[10px] font-bold text-[#7BE7B1]">Refresh plan status</button></div>
-            <div className="mt-4 rounded-2xl border border-[#163D50] bg-[#0A2237] p-3.5"><SectionHeading title="What you get"/>{["AI Farm Advisor", "Weather & Forecast", "Market Prices", "Farm Records", "Farm Alerts"].map((name) => <div key={name} className="flex items-center gap-2 py-1.5 text-[11px] text-[#D1E1E9]"><CheckCircle2 size={14} className="text-[#50D99A]"/>{name}</div>)}</div>
+            <div className="mt-4 rounded-2xl border border-[#1B594B] bg-gradient-to-br from-[#073D37] to-[#092A36] p-4"><p className="text-[11px] font-extrabold text-[#67E3AA]">SUBSCRIPTION & ENTITLEMENTS</p><p className="mt-2 text-[12px] font-semibold leading-5 text-white">Plan availability, trial status, active subscription and checkout readiness are retrieved by the Revenue Engine below.</p><button type="button" onClick={refresh} className="mt-3 rounded-lg border border-[#2C795F] px-3 py-2 text-[10px] font-bold text-[#7BE7B1]">Refresh Shamba workspace</button></div>
+            <div className="mt-4 rounded-2xl border border-[#163D50] bg-[#0A2237] p-3.5"><SectionHeading title="Shamba modules"/>{["Farm portfolio", "Weather & Forecast", "Official Market Prices", "Crop & Soil Diagnostics", "AI Farm Advisor", "Farm Records & Harvests", "Alerts & Notifications"].map((name) => <div key={name} className="border-b border-[#17384F] py-2 text-[11px] text-[#D1E1E9] last:border-0">{name}</div>)}</div>
             <div className="mt-4 rounded-2xl border border-[#163D50] bg-[#0A2237] p-3.5"><HubRevenueOffers hub="shamba" compact /></div>
           </section>
         )}
