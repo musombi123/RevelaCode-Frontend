@@ -154,6 +154,10 @@ export default function CalendarDashboard() {
   }, [api, range, categoryFilter]);
 
   useEffect(() => { loadEvents(); }, [loadEvents]);
+  useEffect(() => {
+    const timer = window.setInterval(() => { loadEvents(); }, 60_000);
+    return () => window.clearInterval(timer);
+  }, [loadEvents]);
 
   const visibleEvents = useMemo(() => events.filter((event) => categoryFilter === "all" || event.category === categoryFilter), [events, categoryFilter]);
   const eventsByDay = useMemo(() => {
