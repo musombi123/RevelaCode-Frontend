@@ -1115,6 +1115,39 @@ export function useJumuiyaApi() {
           `/shamba/farms/${encodeId(farmId, "Farm ID")}/crops/${encodeId(cropId, "Crop ID")}/analysis`,
         ),
 
+      // SHAMBA — CROP JOURNEY, PHOTO EVIDENCE AND TASKS
+      getCropJourney: (farmId, cropId) =>
+        getData(`/shamba/farms/${encodeId(farmId, "Farm ID")}/crops/${encodeId(cropId, "Crop ID")}/journey`),
+
+      uploadCropStagePhoto: (farmId, cropId, { file, stage, recorded_date, notes = "" }) => {
+        const formData = new FormData();
+        formData.append("file", file);
+        formData.append("stage", stage);
+        formData.append("recorded_date", recorded_date || "");
+        formData.append("notes", notes);
+        return postData(`/shamba/farms/${encodeId(farmId, "Farm ID")}/crops/${encodeId(cropId, "Crop ID")}/journey/photos`, formData);
+      },
+
+      getCropJourneyPhoto: async (farmId, cropId, fileId) => {
+        const response = await authFetch(
+          `${API_ROOT}/shamba/farms/${encodeId(farmId, "Farm ID")}/crops/${encodeId(cropId, "Crop ID")}/journey/photos/${encodeId(fileId, "Photo ID")}`,
+          { method: "GET", headers: { Accept: "image/*" } },
+        );
+        if (!response.ok) {
+          let message = "Unable to open crop-stage photo.";
+          try { const payload = await response.json(); message = payload?.error?.message || payload?.message || message; } catch { /* safe fallback */ }
+          throw new JumuiyaAPIError(message, response.status, "crop_photo_download_failed");
+        }
+        return response.blob();
+      },
+
+      createCropTask: (farmId, cropId, data) =>
+        postData(`/shamba/farms/${encodeId(farmId, "Farm ID")}/crops/${encodeId(cropId, "Crop ID")}/journey/tasks`, data),
+
+      updateCropTask: (farmId, cropId, taskId, data) =>
+        patchData(`/shamba/farms/${encodeId(farmId, "Farm ID")}/crops/${encodeId(cropId, "Crop ID")}/journey/tasks/${encodeId(taskId, "Task ID")}`, data),
+
+
       // ===================================================
       // SHAMBA — FARM ACTIVITIES
       // ===================================================
