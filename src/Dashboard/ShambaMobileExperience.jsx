@@ -244,6 +244,12 @@ export default function ShambaMobileExperience({ user, location, onOpenAI, onNav
   const [farmFilter, setFarmFilter] = useState("All");
   const [detailTab, setDetailTab] = useState("Overview");
   const [recordTab, setRecordTab] = useState("Expenses");
+  const [recordFormOpen, setRecordFormOpen] = useState(false);
+  const [recordType, setRecordType] = useState("farm_expense");
+  const [recordDescription, setRecordDescription] = useState("");
+  const [recordCost, setRecordCost] = useState("");
+  const [recordDate, setRecordDate] = useState(new Date().toISOString().slice(0, 10));
+  const [recordSaving, setRecordSaving] = useState(false);
   const [alertFilter, setAlertFilter] = useState("All");
   const [marketTab, setMarketTab] = useState("Local Market");
   const [advisorQuestion, setAdvisorQuestion] = useState("");
@@ -700,6 +706,43 @@ export default function ShambaMobileExperience({ user, location, onOpenAI, onNav
     setMoreOpen(false);
   };
 
+  const saveFarmRecord = async (event) => {
+    event.preventDefault();
+    if (!currentFarmId || !farmVerified) {
+      setError("A verified farm is required before adding farm records.");
+      return;
+    }
+    if (!recordDescription.trim()) {
+      setError("Enter a description for this farm record.");
+      return;
+    }
+    setRecordSaving(true);
+    setError("");
+    try {
+      const payload = {
+        type: recordType,
+        description: recordDescription.trim(),
+        activity_date: recordDate,
+        currency: "KES",
+      };
+      if (recordCost.trim() !== "") {
+        const amount = Number(recordCost);
+        if (!Number.isFinite(amount) || amount < 0) throw new Error("Enter a valid non-negative amount.");
+        payload.cost = amount;
+      }
+      const response = await createFarmActivity(currentFarmId, payload);
+      const saved = response?.data?.activity || response?.data || response;
+      setActivities((items) => [saved, ...items]);
+      setRecordDescription("");
+      setRecordCost("");
+      setRecordFormOpen(false);
+    } catch (saveError) {
+      setError(saveError?.message || "The farm record could not be saved.");
+    } finally {
+      setRecordSaving(false);
+    }
+  };
+
   const markRead = async (alert) => {
     const id = getId(alert);
     if (!currentFarmId || !id || typeof markFarmAlertRead !== "function") return;
@@ -1047,8 +1090,7 @@ export default function ShambaMobileExperience({ user, location, onOpenAI, onNav
             <div className="mt-4 rounded-[20px] border border-[#1C4C5D] bg-gradient-to-br from-[#08273B] to-[#062F32] p-4">
               <div className="flex items-center gap-2"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#1DBD88] text-[#03251D]"><Sprout size={17}/></span><span className="text-[12px] font-extrabold">RevelaAI · Shamba Advisor</span></div>
               <div className="mt-4 max-w-[88%] rounded-2xl rounded-tl-sm border border-[#24536A] bg-[#0C3048] p-3 text-[11px] leading-5 text-[#D9E8EF]">Ask about crop selection, planting windows, soil records, farm operations or local market information. Farm-specific guidance is limited to data that has been recorded and approved for use.</div>
-              <div className="ml-auto mt-3 max-w-[88%] rounded-2xl rounded-tr-sm bg-[#0B7458] p-3 text-[11px] leading-5 text-white">What should I do next on my farm?</div>
-              <div className="mt-3 max-w-[88%] rounded-2xl rounded-tl-sm border border-[#24536A] bg-[#0C3048] p-3 text-[11px] leading-5 text-[#D9E8EF]">{recommendations[0]?.recommendation || recommendations[0]?.message || insights?.summary || "Open the live RevelaAI assistant to receive current guidance based on your farm records and the data available to the platform."}</div>
+              <div className="mt-3 max-w-[88%] rounded-2xl rounded-tl-sm border border-[#24536A] bg-[#0C3048] p-3 text-[11px] leading-5 text-[#D9E8EF]">{recommendations[0]?.recommendation || recommendations[0]?.message || insights?.summary || "No saved farm recommendation is available yet. Open RevelaAI to request a new analysis using the records and live data currently available."}</div>
             </div>
             <div className="mt-4"><SectionHeading title="Suggested questions"/></div>
             <div className="space-y-2">
@@ -1083,7 +1125,15 @@ export default function ShambaMobileExperience({ user, location, onOpenAI, onNav
               })}
               {!records.length && <div className="py-6 text-center"><ClipboardListIcon size={24} className="mx-auto text-[#4BD99B]"/><p className="mt-2 text-[12px] font-bold text-white">No {recordTab.toLowerCase()} returned</p><p className={"mt-1 text-[10px] " + MUTED}>Entries appear here after they are saved to the farm records service.</p></div>}
             </div>
-            <button type="button" onClick={() => go("manage")} className={"mt-3 flex w-full items-center justify-center gap-2 rounded-xl py-3 text-[12px] font-extrabold " + ACTION}><Plus size={15}/>Add Farm Record</button>
+            {recordFormOpen && <form onSubmit={saveFarmRecord} className={PANEL + " mt-3 space-y-3 p-3"}>
+              <p className="text-[12px] font-extrabold text-white">New farm activity / expense</p>
+              <label className="block text-[10px] text-[#9CB4C2]">Record type<select value={recordType} onChange={(event) => setRecordType(event.target.value)} className="mt-1 w-full rounded-lg border border-[#24465D] bg-[#071B2B] p-2.5 text-[11px] text-white"><option value="farm_expense">Farm expense</option><option value="planting">Planting</option><option value="fertilizer_application">Fertilizer application</option><option value="irrigation">Irrigation</option><option value="pest_control">Pest control</option><option value="weeding">Weeding</option><option value="other">Other activity</option></select></label>
+              <label className="block text-[10px] text-[#9CB4C2]">Description<input value={recordDescription} onChange={(event) => setRecordDescription(event.target.value)} required maxLength={1000} placeholder="What happened on the farm?" className="mt-1 w-full rounded-lg border border-[#24465D] bg-[#071B2B] p-2.5 text-[11px] text-white placeholder:text-[#6F8A9C]"/></label>
+              <div className="grid grid-cols-2 gap-2"><label className="block text-[10px] text-[#9CB4C2]">Cost (KES, optional)<input type="number" min="0" step="0.01" value={recordCost} onChange={(event) => setRecordCost(event.target.value)} placeholder="0" className="mt-1 w-full rounded-lg border border-[#24465D] bg-[#071B2B] p-2.5 text-[11px] text-white"/></label><label className="block text-[10px] text-[#9CB4C2]">Activity date<input type="date" value={recordDate} onChange={(event) => setRecordDate(event.target.value)} className="mt-1 w-full rounded-lg border border-[#24465D] bg-[#071B2B] p-2.5 text-[11px] text-white"/></label></div>
+              <div className="flex gap-2"><button type="button" onClick={() => setRecordFormOpen(false)} className="flex-1 rounded-lg border border-[#31536A] py-2.5 text-[11px] font-bold text-[#B8CBD6]">Cancel</button><button type="submit" disabled={recordSaving} className={"flex-1 rounded-lg py-2.5 text-[11px] font-extrabold disabled:opacity-50 " + ACTION}>{recordSaving ? "Saving…" : "Save record"}</button></div>
+            </form>}
+            <button type="button" onClick={() => { setRecordFormOpen((open) => !open); setError(""); }} disabled={!farmVerified} className={"mt-3 flex w-full items-center justify-center gap-2 rounded-xl py-3 text-[12px] font-extrabold disabled:opacity-50 " + ACTION}><Plus size={15}/>{recordFormOpen ? "Close record form" : "Add Farm Record"}</button>
+            {!farmVerified && <p className="mt-2 text-[10px] text-amber-200">Farm rights verification is required to create or edit farm records.</p>}
           </section>
         )}
 
@@ -1130,7 +1180,7 @@ export default function ShambaMobileExperience({ user, location, onOpenAI, onNav
         {screen === "plans" && (
           <section className="pt-4">
             <div className="flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#153F35] text-[#5BE3A2]"><Sprout size={21}/></span><div><h1 className="text-[20px] font-black">Shamba Plans & Tools</h1><p className={"text-[10px] " + MUTED}>Choose a plan to unlock farm tools</p></div><Crown size={19} className="ml-auto text-amber-300"/></div>
-            <div className="mt-4 rounded-2xl border border-[#1B594B] bg-gradient-to-br from-[#073D37] to-[#092A36] p-4"><p className="text-[11px] font-extrabold text-[#67E3AA]">YOUR CURRENT FARM ACCESS</p><p className="mt-2 text-[16px] font-black text-white">{dashboard?.subscription?.plan_name || dashboard?.plan_name || "Shamba access"}</p><p className={"mt-1 text-[10px] " + MUTED}>Current subscription details are loaded from your account when provided.</p><button type="button" onClick={refresh} className="mt-3 rounded-lg border border-[#2C795F] px-3 py-2 text-[10px] font-bold text-[#7BE7B1]">Refresh plan status</button></div>
+            <div className="mt-4 rounded-2xl border border-[#1B594B] bg-gradient-to-br from-[#073D37] to-[#092A36] p-4"><p className="text-[11px] font-extrabold text-[#67E3AA]">YOUR CURRENT FARM ACCESS</p><p className="mt-2 text-[16px] font-black text-white">{dashboard?.subscription?.plan_name || dashboard?.plan_name || "Plan status unavailable"}</p><p className={"mt-1 text-[10px] " + MUTED}>Current subscription details are loaded from your account when provided.</p><button type="button" onClick={refresh} className="mt-3 rounded-lg border border-[#2C795F] px-3 py-2 text-[10px] font-bold text-[#7BE7B1]">Refresh plan status</button></div>
             <div className="mt-4 rounded-2xl border border-[#163D50] bg-[#0A2237] p-3.5"><SectionHeading title="What you get"/>{["AI Farm Advisor", "Weather & Forecast", "Market Prices", "Farm Records", "Farm Alerts"].map((name) => <div key={name} className="flex items-center gap-2 py-1.5 text-[11px] text-[#D1E1E9]"><CheckCircle2 size={14} className="text-[#50D99A]"/>{name}</div>)}</div>
             <div className="mt-4 rounded-2xl border border-[#163D50] bg-[#0A2237] p-3.5"><HubRevenueOffers hub="shamba" compact /></div>
           </section>
