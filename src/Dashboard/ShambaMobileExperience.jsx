@@ -22,15 +22,16 @@ const PANEL = "rounded-2xl border border-[#17384F] bg-[#0A2237]";
 const MUTED = "text-[#8BA6B8]";
 const ACTION = "bg-[#20C987] text-[#05251E]";
 
-function getId(item) { return item?.id || item?._id || null; }
+function getId(item) { return item?.id || item?._id || item?.farm_id || item?.farmId || null; }
 function unwrap(value, key) {
-  if (Array.isArray(value)) return value;
-  if (Array.isArray(value?.[key])) return value[key];
-  if (Array.isArray(value?.data)) return value.data;
-  if (Array.isArray(value?.data?.[key])) return value.data[key];
-  if (Array.isArray(value?.items)) return value.items;
-  if (Array.isArray(value?.data?.items)) return value.data.items;
-  return [];
+  const candidates = [
+    value, value?.[key], value?.items, value?.results, value?.records,
+    value?.data, value?.data?.[key], value?.data?.items, value?.data?.results,
+    value?.data?.records, value?.result, value?.result?.[key],
+    value?.result?.items, value?.payload, value?.payload?.[key],
+    value?.payload?.items,
+  ];
+  return candidates.find(Array.isArray) || [];
 }
 function unwrapFarmer(value) {
   return value?.farmer || value?.profile || value?.data?.farmer || value?.data?.profile || value?.data || value || null;
@@ -813,7 +814,7 @@ export default function ShambaMobileExperience({ user, location, onOpenAI, onNav
 
   const titleMap = {
     farms: "My Farms", detail: "Farm Details", crops: "Crop Specifications", weather: "Weather & Forecast",
-    market: "Market Prices", advisor: "AI Farm Advisor", diagnostics: "Crop & Soil Diagnostics", records: "Farm Records",
+    market: "Market Prices", advisor: "Farm Advisory", diagnostics: "Crop & Soil Diagnostics", records: "Farm Records",
     alerts: "Alerts & Notifications", profile: "Profile & Settings", plans: "Shamba Plans & Tools",
     manage: "Farm Management", agrodoctor: "AgroDoctor",
   };
@@ -871,6 +872,7 @@ export default function ShambaMobileExperience({ user, location, onOpenAI, onNav
                   { label: "Crop & Soil Scan", icon: Camera, action: () => { setDiagnosticMode("leaf"); go("diagnostics"); }, tone: "text-sky-300 bg-[#123A58]" },
                   { label: "Create Farm", icon: Sprout, action: () => go("manage"), tone: "text-[#A7DD79] bg-[#24452F]" },
                   { label: "Farm Records", icon: ClipboardListIcon, action: () => go("records"), tone: "text-[#74D99D] bg-[#124237]" },
+                  { label: "Farm Advisory", icon: MessageCircle, action: openAdvisor, tone: "text-[#C2A8FF] bg-[#30265B]" },
                 ].map((item) => {
                   const Icon = item.icon;
                   return <button key={item.label} type="button" onClick={item.action} className="flex min-h-[82px] flex-col items-center justify-center gap-2 rounded-2xl border border-[#17384F] bg-[#082036] px-1.5 py-3 text-center active:scale-[.98]">
@@ -1136,9 +1138,9 @@ export default function ShambaMobileExperience({ user, location, onOpenAI, onNav
 
         {screen === "advisor" && (
           <section className="pt-4">
-            <div className="flex items-center justify-between"><div><h1 className="text-[21px] font-black">AI Farm Advisor</h1><p className={"mt-1 text-[11px] " + MUTED}>Farm-aware guidance from RevelaAI</p></div><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#103E38] text-[#53DCA0]"><Sprout size={20}/></span></div>
+            <div className="flex items-center justify-between"><div><h1 className="text-[21px] font-black">Farm Advisory</h1><p className={"mt-1 text-[11px] " + MUTED}>Farm-aware guidance from RevelaAI</p></div><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#103E38] text-[#53DCA0]"><Sprout size={20}/></span></div>
             <div className="mt-4 rounded-[20px] border border-[#1C4C5D] bg-gradient-to-br from-[#08273B] to-[#062F32] p-4">
-              <div className="flex items-center gap-2"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#1DBD88] text-[#03251D]"><Sprout size={17}/></span><span className="text-[12px] font-extrabold">RevelaAI · Shamba Advisor</span></div>
+              <div className="flex items-center gap-2"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#1DBD88] text-[#03251D]"><Sprout size={17}/></span><span className="text-[12px] font-extrabold">Farm Advisory · Powered by RevelaAI</span></div>
               <div className="mt-4 max-w-[88%] rounded-2xl rounded-tl-sm border border-[#24536A] bg-[#0C3048] p-3 text-[11px] leading-5 text-[#D9E8EF]">Ask about crop selection, planting windows, soil records, farm operations or local market information. Farm-specific guidance is limited to data that has been recorded and approved for use.</div>
               <div className="mt-3 max-w-[88%] rounded-2xl rounded-tl-sm border border-[#24536A] bg-[#0C3048] p-3 text-[11px] leading-5 text-[#D9E8EF]">{recommendations[0]?.recommendation || recommendations[0]?.message || insights?.summary || "No saved farm recommendation is available yet. Open RevelaAI to request a new analysis using the records and live data currently available."}</div>
             </div>
@@ -1291,7 +1293,7 @@ export default function ShambaMobileExperience({ user, location, onOpenAI, onNav
               { title: "Weather & Forecast", icon: CloudSun, key: "weather" },
               { title: "Crop & Soil Scan", icon: Camera, key: "diagnostics" },
               { title: "AgroDoctor", icon: Sprout, key: "agrodoctor" },
-              { title: "AI Farm Advisor", icon: MessageCircle, key: "advisor" },
+              { title: "Farm Advisory", icon: MessageCircle, key: "advisor" },
               { title: "Farm Records", icon: ClipboardListIcon, key: "records" },
               { title: "Profile & Settings", icon: User, key: "profile" },
               { title: "Plans & Tools", icon: Crown, key: "plans" },
