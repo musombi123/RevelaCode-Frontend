@@ -1,0 +1,39 @@
+name: Shamba frontend production build
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/Dashboard/Shamba*.jsx"
+      - "src/services/jumuiyaApi.jsx"
+      - "src/ai/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/shamba-frontend-production.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/Dashboard/Shamba*.jsx"
+      - "src/services/jumuiyaApi.jsx"
+      - "src/ai/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/shamba-frontend-production.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  shamba-frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Build the production frontend
+        run: npm run build
