@@ -1248,9 +1248,12 @@ export function useJumuiyaApi() {
       // Weather is defined above with its optional refresh flag.
       // ===================================================
 
-      getFarmMarket: (farmId) =>
+      getFarmMarket: (farmId, { refresh = false } = {}) =>
         getData(
-          `/shamba/farms/${encodeId(farmId, "Farm ID")}/market`,
+          withQuery(
+            `/shamba/farms/${encodeId(farmId, "Farm ID")}/market`,
+            { refresh: refresh ? "true" : "" },
+          ),
         ),
 
       // ===================================================
