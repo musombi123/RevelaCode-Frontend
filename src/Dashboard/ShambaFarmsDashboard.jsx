@@ -87,6 +87,28 @@ const INPUT_CLASS = `
 // HELPERS
 // =========================================================
 
+function extractFarmList(value) {
+  const candidates = [
+    value,
+    value?.farms,
+    value?.items,
+    value?.results,
+    value?.records,
+    value?.data,
+    value?.data?.farms,
+    value?.data?.items,
+    value?.data?.results,
+    value?.data?.records,
+    value?.result,
+    value?.result?.farms,
+    value?.result?.items,
+    value?.payload,
+    value?.payload?.farms,
+    value?.payload?.items,
+  ];
+  return candidates.find(Array.isArray) || [];
+}
+
 function getFarmId(farm) {
   return farm?.id || farm?._id || null;
 }
@@ -618,9 +640,7 @@ export default function ShambaFarmsDashboard({ onNavigate }) {
         setError("");
 
         const result = await getFarms();
-        const farmList = Array.isArray(result)
-          ? result
-          : result?.farms || [];
+        const farmList = extractFarmList(result);
 
         setFarms(
           Array.isArray(farmList)
