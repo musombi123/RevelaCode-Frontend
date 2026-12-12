@@ -482,7 +482,12 @@
             }
           } catch (_) {}
           if (sameOriginScriptFailure) {
-            recover("A RevelaCode application JavaScript file failed to load or execute.");
+            var failedUrl = scriptUrl || sourceUrl || "Unknown JavaScript resource";
+            var failureMessage = event && event.message ? String(event.message) : "";
+            var failureLocation = event && event.lineno ? ":" + event.lineno + (event.colno ? ":" + event.colno : "") : "";
+            var diagnostic = "Failed resource: " + failedUrl + failureLocation;
+            if (failureMessage) diagnostic += " | Browser error: " + failureMessage;
+            recover("A RevelaCode application JavaScript file failed to load or execute. " + diagnostic);
           }
         }, true);
         window.setTimeout(function () {
