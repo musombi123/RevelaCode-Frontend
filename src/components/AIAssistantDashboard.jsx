@@ -244,6 +244,7 @@ function buildNativeWorkspaceArtifact(toolExecution, title, prompt) {
     filename: manifest.filename || archive?.filename || null,
     mime_type: manifest.mime_type || null,
     preview: manifest.preview || null,
+    preview_text: String(result.preview_text || result.content || manifest.preview?.text || manifest.preview?.content || result.source_preview || "").slice(0, 12000),
     preview_url: manifest.preview_url || null,
     image_url: result.image_url || (outcome.tool === "revelaai_generate_image" ? manifest.preview_url : null),
     downloads: manifest.format_downloads || {},
