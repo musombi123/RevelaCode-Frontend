@@ -478,7 +478,7 @@
             else if (sourceUrl) {
               var parsed = new URL(sourceUrl, location.href);
               sameOriginScriptFailure = parsed.origin === location.origin &&
-                /\\.(?:m?js)(?:$|[?#])/.test(parsed.pathname + parsed.search);
+                /\.(?:m?js)(?:$|[?#])/.test(parsed.pathname + parsed.search);
             }
           } catch (_) {}
           if (sameOriginScriptFailure) {
