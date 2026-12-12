@@ -1,4 +1,4 @@
-const CACHE_NAME = "revelacode-app-shell-v4";
+const CACHE_NAME = "revelacode-app-shell-v5";
 const ROOT_URL = "/";
 
 self.addEventListener("install", (event) => {
