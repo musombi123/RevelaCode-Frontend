@@ -186,7 +186,7 @@ export default function ArtifactResultCard({ artifact, onAction }) {
       <div className="flex flex-wrap items-center gap-2 p-3 sm:p-4">
         <a href={artifactUrl(artifact.download_url) || "#download"} onClick={(event) => {
           event.preventDefault();
-          void download(defaultDownloadFormat, artifact.download_url);
+          if (!busy) void download(defaultDownloadFormat, artifact.download_url);
         }} aria-disabled={Boolean(busy)}
           className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-accent px-3 text-xs font-bold text-white hover:bg-accent-hover" role="link">
           {busy === "download:" + defaultDownloadFormat ? <Loader2 size={14} className="animate-spin"/> : <Download size={14}/>}
