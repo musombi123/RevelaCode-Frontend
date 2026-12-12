@@ -417,6 +417,8 @@ const normalizeChat = (
     updatedAt:
       chat.updatedAt ||
       Date.now(),
+
+    titleLocked: chat.titleLocked === true,
   };
 };
 
@@ -1072,26 +1074,7 @@ export default function AIAssistantDashboard({
                   return chat;
                 }
 
-                const firstUserMessage =
-                  nextMessages.find(
-                    (
-                      message
-                    ) =>
-                      message.role ===
-                      "user"
-                  );
-
-                const derivedTitle =
-                  nextTitle ||
-                  (
-                    chat.title ===
-                      "New Conversation" &&
-                    firstUserMessage?.text
-                      ? firstUserMessage.text
-                          .trim()
-                          .slice(0, 45)
-                      : chat.title
-                  );
+                const derivedTitle = nextTitle || chat.title;
 
                 return {
                   ...chat,
@@ -1138,6 +1121,30 @@ export default function AIAssistantDashboard({
       };
     }));
   }, []);
+
+  const applyAIGeneratedTitle = useCallback(async (chatId, prompt, answer) => {
+    if (!chatId || isGuest || typeof authFetch !== "function") return;
+    try {
+      const response = await authFetch(`${REVELAAI_ORIGIN.replace(/\/$/, "")}/api/chat/title`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          prompt: String(prompt || "").slice(0, 12000),
+          answer: String(answer || "").slice(0, 12000),
+        }),
+      });
+      const payload = await response.json().catch(() => ({}));
+      const generated = String(payload?.title || "").replace(/\s+/g, " ").trim().slice(0, 60);
+      if (!response.ok || !generated) return;
+      setChats((previous) => previous.map((chat) => (
+        chat.id === chatId && !chat.titleLocked
+          ? { ...chat, title: generated, titleLocked: false, updatedAt: Date.now() }
+          : chat
+      )));
+    } catch {
+      // Title generation is auxiliary; a completed answer must remain successful.
+    }
+  }, [authFetch, isGuest]);
 
   /* =======================================================
      ENSURE CHAT
@@ -1334,17 +1341,7 @@ export default function AIAssistantDashboard({
           nextMessages
         );
 
-        updateChat(
-          chatId,
-          nextMessages,
-          (
-            cleaned ||
-            attachedFile?.name ||
-            ""
-          )
-            .trim()
-            .slice(0, 45)
-        );
+        updateChat(chatId, nextMessages);
 
         /*
          * Stop any older request.
@@ -1569,6 +1566,7 @@ export default function AIAssistantDashboard({
               hub: "workspace",
               emotion: "neutral",
             }).catch((memoryError) => recordLocalDiagnostic("conversation-memory", memoryError));
+            void applyAIGeneratedTitle(chatId, userDisplayText, resultText);
             return;
           }
 
@@ -2047,6 +2045,7 @@ export default function AIAssistantDashboard({
               return updated;
             }
           );
+          void applyAIGeneratedTitle(chatId, userDisplayText, normalized.text);
           if (humanizerIntent) {
             setHumanizerSeedText(directHumanizerText || normalized.text);
             setHumanizerOpen(true);
@@ -2162,6 +2161,7 @@ export default function AIAssistantDashboard({
         freeMode,
         authFetch,
         complianceStatus,
+        applyAIGeneratedTitle,
       ]
     );
 
