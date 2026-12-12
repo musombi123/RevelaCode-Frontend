@@ -208,6 +208,7 @@ export default function ShambaCropJourneyDashboard() {
   const saveStage = async (event) => {
     event.preventDefault();
     if (!stageForm.file) { setError("Choose a photo for this crop-stage record."); return; }
+    const photoFile = stageForm.file;
     setBusy(true); setError(""); setNotice("");
     try {
       const uploaded = await uploadCropStagePhoto(farmId, cropId, stageForm);
@@ -217,7 +218,7 @@ export default function ShambaCropJourneyDashboard() {
       await loadJourney();
       try {
         setAnalysisBusyId(idOf(record));
-        await runStageAnalysis(record, event.currentTarget?.querySelector('input[type="file"]')?.files?.[0] || stageForm.file);
+        await runStageAnalysis(record, photoFile);
         await loadJourney();
         setNotice("Photo saved. RevelaAI completed its crop-stage assessment and linked the observations to farm history.");
       } catch (analysisError) {
