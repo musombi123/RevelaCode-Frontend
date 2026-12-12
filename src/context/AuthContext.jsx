@@ -125,15 +125,23 @@ export function AuthProvider({
           const backendBaseUrl = resolveBackendBaseUrl(import.meta.env || {});
           if (backendBaseUrl) {
             try {
-              const response = await fetch(`${backendBaseUrl}/api/auth/me`, {
-                method: "GET",
-                headers: {
-                  Authorization: `${readStoredTokenType() || "Bearer"} ${String(storedToken).replace(/^Bearer\s+/i, "")}`,
-                  Accept: "application/json",
-                },
-                credentials: "include",
-                cache: "no-store",
-              });
+              const verificationController = new AbortController();
+              const verificationTimeout = window.setTimeout(() => verificationController.abort(), 8000);
+              let response;
+              try {
+                response = await fetch(`${backendBaseUrl}/api/auth/me`, {
+                  method: "GET",
+                  headers: {
+                    Authorization: `${readStoredTokenType() || "Bearer"} ${String(storedToken).replace(/^Bearer\s+/i, "")}`,
+                    Accept: "application/json",
+                  },
+                  credentials: "include",
+                  cache: "no-store",
+                  signal: verificationController.signal,
+                });
+              } finally {
+                window.clearTimeout(verificationTimeout);
+              }
 
               // This verification may have started before a fresh login. Never
               // let a late 401 for the old credential erase a newer session.
