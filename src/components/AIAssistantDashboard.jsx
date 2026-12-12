@@ -1574,6 +1574,7 @@ export default function AIAssistantDashboard({
            * Local-first global brain: specialist routing, memory and visual math
            * stay on-device. Model / asset failures degrade to pixel math or text.
            */
+          let hostedVisionCompleted = false;
           let localText = "";
           let localType = "text";
           let nativeWorkspaceArtifact = null;
@@ -1608,23 +1609,71 @@ export default function AIAssistantDashboard({
             };
           } else if (attachedFile) {
             if (attachedFile.type?.startsWith("image/")) {
-              const result = inputMeta?.vision || await analyzeLocalImageForChat(attachedFile, cleaned || "Describe this image");
-              const objectLine = result.objects?.length
-                ? "Local object labels: " + result.objects.map((item) => item.class + (item.score ? " (" + Math.round(item.score * 100) + "%)" : "")).join(", ")
-                : "";
-              const textLine = result.text ? "Text read on device: " + result.text : "";
-              const visionDescription = String(inputMeta?.visionDescription || result.visionDescription || "").trim();
-              localText = [
-                cleaned ? "Your question: " + cleaned : "Image analysis (on-device)",
-                visionDescription,
-                result.summary || result.description || "Basic pixel analysis completed.",
-                objectLine,
-                textLine,
-                result.fallback ? "Fallback used: advanced local vision assets were unavailable; basic image math still ran." : "",
-                "Note: brightness and edge measurements alone cannot prove object identity or scene meaning."
-              ].filter(Boolean).join("\n\n");
-              localType = "local-vision";
-              brainMetadata = { ...brainMetadata, engine: result.engine || "pixel-math-fallback", visionFallback: Boolean(result.fallback) };
+              if (!freeMode && typeof authFetch === "function") {
+                if (Number(attachedFile.size || 0) > 4 * 1024 * 1024) {
+                  throw new Error("This image is larger than RevelaAI Live Vision's 4 MB limit. Resize or compress it and upload again; the image has not been analysed.");
+                }
+                updateLoadingStage("vision-analysis");
+                const dataUrl = await readBrowserFileAsDataUrl(attachedFile);
+                const comma = dataUrl.indexOf(",");
+                const mimeType = dataUrl.slice(0, comma).match(/^data:([^;]+)/i)?.[1] || attachedFile.type || "image/jpeg";
+                const encodedImage = comma >= 0 ? dataUrl.slice(comma + 1) : "";
+                if (!encodedImage) throw new Error("The selected image could not be read by this browser.");
+                const visionResponse = await authFetch(`${REVELAAI_ORIGIN.replace(/\/$/, "")}/api/vision/analyze`, {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json", Accept: "application/json" },
+                  signal: controller.signal,
+                  body: JSON.stringify({
+                    image: encodedImage,
+                    mimeType,
+                    prompt: (cleaned || "Describe and analyse this image. Explain what is visible and note uncertainty.").slice(0, 1200),
+                    hub: "smart_ai",
+                    sessionId: String(chatId || activeChatId || ""),
+                    conversationId: String(chatId || activeChatId || ""),
+                  }),
+                });
+                const visionPayload = await visionResponse.json().catch(() => ({}));
+                const visionData = visionPayload?.data || visionPayload || {};
+                if (!visionResponse.ok || visionPayload?.status === "error") {
+                  const failure = new Error(String(visionPayload?.message || visionPayload?.error?.message || "RevelaAI could not analyse this image."));
+                  failure.code = String(visionPayload?.code || visionPayload?.error?.code || "VISION_ANALYSIS_FAILED");
+                  failure.status = visionResponse.status;
+                  throw failure;
+                }
+                localText = String(visionData.reply || visionData.visionObservation || "").trim();
+                if (!localText) throw new Error("The vision service returned no analysis. The image was not treated as successfully analysed.");
+                localType = "text";
+                hostedVisionCompleted = true;
+                brainMetadata = {
+                  ...brainMetadata,
+                  engine: visionData.reasoningModel || visionData.model || "revelaai-live-vision",
+                  provider: visionData.reasoningProvider || visionData.provider || "gemini",
+                  network: true,
+                  networkUsed: true,
+                  visionUsed: true,
+                  visionFallback: false,
+                  mediaRetained: visionData.mediaRetained === true,
+                  memory: "server",
+                };
+              } else {
+                const result = inputMeta?.vision || await analyzeLocalImageForChat(attachedFile, cleaned || "Describe this image");
+                const objectLine = result.objects?.length
+                  ? "Local object labels: " + result.objects.map((item) => item.class + (item.score ? " (" + Math.round(item.score * 100) + "%)" : "")).join(", ")
+                  : "";
+                const textLine = result.text ? "Text read on device: " + result.text : "";
+                const visionDescription = String(inputMeta?.visionDescription || result.visionDescription || "").trim();
+                localText = [
+                  cleaned ? "Your question: " + cleaned : "Image analysis (on-device)",
+                  visionDescription,
+                  result.summary || result.description || "Basic pixel analysis completed.",
+                  objectLine,
+                  textLine,
+                  result.fallback ? "Fallback used: advanced local vision assets were unavailable; basic image math still ran." : "",
+                  "Note: brightness and edge measurements alone cannot prove object identity or scene meaning."
+                ].filter(Boolean).join("\n\n");
+                localType = "local-vision";
+                brainMetadata = { ...brainMetadata, engine: result.engine || "pixel-math-fallback", visionFallback: Boolean(result.fallback) };
+              }
             } else if (attachedFile.type?.startsWith("video/")) {
               const result = await analyzeLocalVideoForChat(attachedFile);
               localText = [
@@ -1656,7 +1705,7 @@ export default function AIAssistantDashboard({
 
           // Interpret free on-device perception with the existing text provider.
           // The image itself is not uploaded to a paid vision provider.
-          if (attachedFile && localText && !attachedFile.type?.startsWith("video/") && !freeMode) {
+          if (attachedFile && localText && !attachedFile.type?.startsWith("video/") && !freeMode && !hostedVisionCompleted) {
             const apiBase = REVELAAI_ORIGIN.replace(/\/$/, "");
             
             if (typeof authFetch === "function") {
@@ -1866,7 +1915,8 @@ export default function AIAssistantDashboard({
             attachedFile &&
             (attachedFile.type?.startsWith("image/") || attachedFile.type?.startsWith("video/")) &&
             localText &&
-            !freeMode
+            !freeMode &&
+            !hostedVisionCompleted
           ) {
             const observations = localText;
             const apiBase = REVELAAI_ORIGIN.replace(/\/$/, "");
