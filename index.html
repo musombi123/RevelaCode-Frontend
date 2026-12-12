@@ -407,8 +407,22 @@
           loader.appendChild(panel);
         }
         window.addEventListener("error", function (event) {
-          if (event && (event.filename || event.message)) {
-            fail("A required application script failed. Reload the page; if this repeats, the deployment or cached app files need investigation.");
+          // Ignore cross-origin resources (AdSense, fonts, analytics, images).
+          // Only same-origin JavaScript failures can prevent the app bundle boot.
+          var target = event && event.target;
+          var scriptUrl = target && target.tagName === "SCRIPT" ? target.src : "";
+          var sourceUrl = event && event.filename ? event.filename : "";
+          var sameOriginScriptFailure = false;
+          try {
+            if (scriptUrl) sameOriginScriptFailure = new URL(scriptUrl, location.href).origin === location.origin;
+            else if (sourceUrl) {
+              var parsed = new URL(sourceUrl, location.href);
+              sameOriginScriptFailure = parsed.origin === location.origin &&
+                /\\.(?:m?js)(?:$|[?#])/.test(parsed.pathname + parsed.search);
+            }
+          } catch (_) {}
+          if (sameOriginScriptFailure) {
+            fail("A RevelaCode application JavaScript file failed to load or execute. Reload once. If it happens again, report this screen so the application bundle can be traced.");
           }
         }, true);
         window.setTimeout(function () {
