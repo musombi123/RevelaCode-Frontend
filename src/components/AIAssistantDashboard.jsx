@@ -1794,7 +1794,7 @@ export default function AIAssistantDashboard({
             let response;
             try {
               updateLoadingStage("connecting");
-              response = await authFetch(`${apiBase}/ai`, {
+              response = await authFetch(`${apiBase}/api/chat`, {
                 method: "POST",
                 headers: {
                 "Content-Type": "application/json",
@@ -1870,6 +1870,7 @@ export default function AIAssistantDashboard({
               ? imagePayload.urls.filter((url) => /^https?:\/\//i.test(String(url || "")))
               : [];
             const remoteText =
+              imagePayload?.reply ||
               imagePayload?.response ||
               imagePayload?.content ||
               imagePayload?.answer ||
