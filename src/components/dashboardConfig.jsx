@@ -22,6 +22,7 @@ import {
   WalletCards,
   UserCircle,
   Bell,
+  CalendarDays,
   MessageSquare,
   ClipboardList,
   Package,
