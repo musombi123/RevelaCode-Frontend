@@ -124,8 +124,8 @@ function buildWorkspaceArtifact(result, title, prompt) {
   });
   const artifactRecord = artifactRecords[0] || null;
   const previewText = String(
-    result?.content || result?.preview_text ||
-    artifactRecord?.preview?.text || artifactRecord?.preview?.content || ""
+    result?.content || result?.preview_text || result?.document?.content || result?.document?.preview_text ||
+    result?.workbook?.preview_text || artifactRecord?.preview?.text || artifactRecord?.preview?.content || ""
   ).trim();
   const chatArtifactRecords = artifactRecords.map((record) => ({
     ...record,
