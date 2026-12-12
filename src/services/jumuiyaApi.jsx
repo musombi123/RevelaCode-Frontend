@@ -1128,6 +1128,9 @@ export function useJumuiyaApi() {
         return postData(`/shamba/farms/${encodeId(farmId, "Farm ID")}/crops/${encodeId(cropId, "Crop ID")}/journey/photos`, formData);
       },
 
+      saveCropStageAnalysis: (farmId, cropId, recordId, data) =>
+        patchData(`/shamba/farms/${encodeId(farmId, "Farm ID")}/crops/${encodeId(cropId, "Crop ID")}/journey/stages/${encodeId(recordId, "Stage record ID")}/analysis`, data),
+
       getCropJourneyPhoto: async (farmId, cropId, fileId) => {
         const response = await authFetch(
           `${API_ROOT}/shamba/farms/${encodeId(farmId, "Farm ID")}/crops/${encodeId(cropId, "Crop ID")}/journey/photos/${encodeId(fileId, "Photo ID")}`,
