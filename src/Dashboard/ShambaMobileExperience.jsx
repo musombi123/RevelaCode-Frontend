@@ -306,6 +306,9 @@ export default function ShambaMobileExperience({ user, location, onOpenAI, onNav
   const profileStatus = farmerStatus(farmer);
   const firstName = displayUserName(user, farmer);
   const weather = weatherPayload(weatherResponse);
+  const weatherUnavailableMessage = weatherResponse?.source_status === "unavailable"
+    ? String(weatherResponse?.message || "The weather provider did not return data. Try refreshing shortly.")
+    : "";
   const currentTemperature = first(weather?.temperature, weather?.temperature_c, weather?.temp_c, weather?.current?.temperature_c, weather?.current?.temperature, weather?.current?.temperature_2m);
   const currentCondition = first(weather?.condition, weather?.description, weather?.summary, weather?.current?.condition, weather?.current?.weather_description);
   const humidity = first(weather?.humidity, weather?.current?.humidity_percent, weather?.current?.humidity, weather?.current?.relative_humidity_2m);
@@ -1083,6 +1086,8 @@ export default function ShambaMobileExperience({ user, location, onOpenAI, onNav
           <section className="pt-4">
             <div className="flex items-center gap-2 text-[12px] font-bold text-[#4BDD9D]"><MapPin size={16}/>{marketLocation}</div>
             <p className={"mt-1 text-[10px] " + MUTED}>{weather?.updated_at ? "Updated " + fullDateLabel(weather.updated_at) : "Live farm forecast"}</p>
+
+            {weatherUnavailableMessage && <div role="status" className="mt-3 rounded-xl border border-amber-700/50 bg-amber-950/30 p-3"><p className="text-[11px] font-extrabold text-amber-200">Weather service unavailable</p><p className="mt-1 text-[10px] leading-5 text-amber-100/80">{weatherUnavailableMessage}</p></div>}
 
             <div className={PANEL + " mt-3 p-4"}>
               <div className="flex items-center justify-between">
