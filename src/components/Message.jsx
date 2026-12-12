@@ -487,7 +487,7 @@ function Message({ message, onEdit, onReveal, onArtifactAction }) {
     contextProcessing?.total_sections ??
     0
   );
-  const imageDownloads = Object.entries(message.metadata?.downloads || {}).filter(([format, url]) => ["png", "jpg", "pdf"].includes(format) && isSafeHttpUrl(url));
+  const imageDownloads = Object.entries(message.metadata?.downloads || {}).filter(([format, url]) => ["png", "jpg", "jpeg", "webp", "svg", "pdf", "docx", "xlsx", "pptx", "csv", "txt", "md", "json", "zip", "gif", "mp4"].includes(String(format).toLowerCase()) && isSafeHttpUrl(url));
 
   const isLongUser = isUser && fullText.length > LONG_USER_TEXT;
   const userText =

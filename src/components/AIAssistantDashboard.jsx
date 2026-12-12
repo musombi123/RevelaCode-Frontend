@@ -40,6 +40,7 @@ import HumanizerWorkspace from "@/pages/HumanizerWorkspace";
 import { useAuth } from "@/context/AuthContext";
 import RevelaAIVoiceChat from "@/ai/RevelaAIVoiceChat";
 import { answerLocally, readLocalDocument } from "@/ai/v2-free/localIntelligence";
+import { titleFromText } from "@/components/utils/chatTitle.js";
 import { analyzeLocalImageForChat, analyzeLocalVideoForChat, recordConversationTurn, recordLocalDiagnostic } from "@/ai/v2-free/livingBrain";
 
 /* =========================================================
@@ -122,6 +123,14 @@ function buildWorkspaceArtifact(result, title, prompt) {
     return true;
   });
   const artifactRecord = artifactRecords[0] || null;
+  const previewText = String(
+    result?.content || result?.preview_text || result?.document?.content || result?.document?.preview_text ||
+    result?.workbook?.preview_text || artifactRecord?.preview?.text || artifactRecord?.preview?.content || ""
+  ).trim();
+  const chatArtifactRecords = artifactRecords.map((record) => ({
+    ...record,
+    preview_text: previewText.slice(0, 12000),
+  }));
   const campaign = result?.campaign;
   const summary = result?.analysis?.completeness_pct != null
     ? "Dataset analyzed: " + result.analysis.row_count + " rows, " + result.analysis.column_count + " columns, " + result.analysis.completeness_pct + "% completeness."
@@ -137,8 +146,8 @@ function buildWorkspaceArtifact(result, title, prompt) {
     canva_edit_url: artifactRecord?.canva_edit_url || null,
     canva_status: artifactRecord?.canva_status || "not_connected",
     version: artifactRecord?.version || 1,
-    artifact: artifactRecord,
-    artifacts: artifactRecords,
+    artifact: chatArtifactRecords[0] || null,
+    artifacts: chatArtifactRecords,
     format_downloads: artifactRecord?.format_downloads || downloads,
     download_url: artifactRecord?.download_url || primary || (imageUrl ? downloads.png || downloads.jpg || imageUrl : null),
     filename:
@@ -236,6 +245,7 @@ function buildNativeWorkspaceArtifact(toolExecution, title, prompt) {
     filename: manifest.filename || archive?.filename || null,
     mime_type: manifest.mime_type || null,
     preview: manifest.preview || null,
+    preview_text: String(result.preview_text || result.content || manifest.preview?.text || manifest.preview?.content || result.source_preview || "").slice(0, 12000),
     preview_url: manifest.preview_url || null,
     image_url: result.image_url || (outcome.tool === "revelaai_generate_image" ? manifest.preview_url : null),
     downloads: manifest.format_downloads || {},
@@ -417,6 +427,9 @@ const normalizeChat = (
     updatedAt:
       chat.updatedAt ||
       Date.now(),
+
+    titleLocked: chat.titleLocked === true,
+    titlePending: chat.titlePending === true,
   };
 };
 
@@ -1072,26 +1085,7 @@ export default function AIAssistantDashboard({
                   return chat;
                 }
 
-                const firstUserMessage =
-                  nextMessages.find(
-                    (
-                      message
-                    ) =>
-                      message.role ===
-                      "user"
-                  );
-
-                const derivedTitle =
-                  nextTitle ||
-                  (
-                    chat.title ===
-                      "New Conversation" &&
-                    firstUserMessage?.text
-                      ? firstUserMessage.text
-                          .trim()
-                          .slice(0, 45)
-                      : chat.title
-                  );
+                const derivedTitle = nextTitle || chat.title;
 
                 return {
                   ...chat,
@@ -1099,6 +1093,15 @@ export default function AIAssistantDashboard({
                   title:
                     derivedTitle ||
                     "New Conversation",
+
+                  titleLocked: chat.titleLocked || (
+                    chat.title === "New Conversation" &&
+                    nextMessages.some((message) => message.role === "user")
+                  ),
+                  titlePending: chat.titlePending || (
+                    chat.title === "New Conversation" &&
+                    nextMessages.some((message) => message.role === "user")
+                  ),
 
                   messages:
                     nextMessages,
@@ -1134,10 +1137,44 @@ export default function AIAssistantDashboard({
         ...chat,
         title: cleaned || String(firstUserText).trim().slice(0, 45) || "New Conversation",
         titleLocked: manual && Boolean(cleaned),
+        titlePending: false,
         updatedAt: Date.now(),
       };
     }));
   }, []);
+
+  const applyAIGeneratedTitle = useCallback(async (chatId, prompt, answer) => {
+    if (!chatId) return;
+    if (isGuest || typeof authFetch !== "function") {
+      const localTitle = titleFromText(prompt) || "New Conversation";
+      setChats((previous) => previous.map((chat) => (
+        chat.id === chatId && chat.titlePending
+          ? { ...chat, title: localTitle, titleLocked: false, titlePending: false, updatedAt: Date.now() }
+          : chat
+      )));
+      return;
+    }
+    try {
+      const response = await authFetch(`${REVELAAI_ORIGIN.replace(/\/$/, "")}/api/chat/title`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          prompt: String(prompt || "").slice(0, 12000),
+          answer: String(answer || "").slice(0, 12000),
+        }),
+      });
+      const payload = await response.json().catch(() => ({}));
+      const generated = String(payload?.title || "").replace(/\s+/g, " ").trim().slice(0, 60);
+      if (!response.ok || !generated) return;
+      setChats((previous) => previous.map((chat) => (
+        chat.id === chatId && (!chat.titleLocked || chat.titlePending)
+          ? { ...chat, title: generated, titleLocked: false, titlePending: false, updatedAt: Date.now() }
+          : chat
+      )));
+    } catch {
+      // Title generation is auxiliary; a completed answer must remain successful.
+    }
+  }, [authFetch, isGuest]);
 
   /* =======================================================
      ENSURE CHAT
@@ -1270,16 +1307,7 @@ export default function AIAssistantDashboard({
           ? messages.slice(0, editIndex)
           : messages;
 
-        const fallbackTitle =
-          attachedFile?.name ||
-          cleaned ||
-          "New Conversation";
-
-        const chatId =
-          activeChatId ||
-          ensureActiveChat(
-            fallbackTitle
-          );
+        const chatId = activeChatId || ensureActiveChat("New Conversation");
 
         const userDisplayText =
           cleaned ||
@@ -1334,17 +1362,7 @@ export default function AIAssistantDashboard({
           nextMessages
         );
 
-        updateChat(
-          chatId,
-          nextMessages,
-          (
-            cleaned ||
-            attachedFile?.name ||
-            ""
-          )
-            .trim()
-            .slice(0, 45)
-        );
+        updateChat(chatId, nextMessages);
 
         /*
          * Stop any older request.
@@ -1528,13 +1546,20 @@ export default function AIAssistantDashboard({
             const artifactView = buildWorkspaceArtifact(workspaceResult, safeTitle, workspacePayload.prompt);
             setWorkspaceArtifact(artifactView);
             updateLoadingStage("workspace-complete");
+            const generatedTextPreview = String(
+              workspaceResult?.content || workspaceResult?.preview_text ||
+              workspaceResult?.document?.content || workspaceResult?.document?.preview_text ||
+              workspaceResult?.artifact?.preview?.text || workspaceResult?.artifact?.preview?.content || ""
+            ).trim().slice(0, 12000);
             const resultText = workspaceResult?.task === "analytics"
-              ? "Dataset analysis completed. " + (workspaceResult.analysis?.row_count ?? "The supplied") + " rows processed; the workbook and any generated chart are available in the workspace."
+              ? "Dataset analysis completed. " + (workspaceResult.analysis?.row_count ?? "The supplied") + " rows processed; the workbook and any generated chart are available below."
               : workspaceResult?.campaign?.headline
-                ? "Campaign created: " + workspaceResult.campaign.headline + ". Open the workspace to review the campaign copy, poster and document."
+                ? "Campaign created: " + workspaceResult.campaign.headline + ". The campaign copy and downloadable media are available below."
                 : workspaceResult?.image?.url
-                  ? "Your image is ready. Open the workspace to preview it and access available formats."
-                  : "Your " + (workspaceResult?.format || workspaceResult?.task || "requested") + " artifact is ready. Open the workspace to preview or download it.";
+                  ? "Your image is ready. Preview it below and download the requested format."
+                  : generatedTextPreview
+                    ? generatedTextPreview
+                    : "Your " + (workspaceResult?.format || workspaceResult?.task || "requested") + " artifact is ready. Preview and download it below.";
             const assistantMessage = {
               id: loadingId,
               role: "assistant",
@@ -1542,6 +1567,7 @@ export default function AIAssistantDashboard({
               status: "done",
               contentType: "workspace-artifact",
               sourcePrompt: userDisplayText,
+              imageUrls: artifactView.image_url ? [artifactView.image_url] : [],
               artifact: artifactView.artifact || null,
               artifacts: Array.isArray(artifactView.artifacts) ? artifactView.artifacts : [],
               createdAt: Date.now(),
@@ -1554,6 +1580,7 @@ export default function AIAssistantDashboard({
                 network: true,
                 networkUsed: true,
                 workspaceTask: workspaceResult?.task || workspacePayload.task,
+                downloads: Object.fromEntries(Object.entries(artifactView.downloads || {}).map(([format, url]) => [String(format).toLowerCase(), url])),
                 verification: workspaceResult?.verification || null,
               },
             };
@@ -1569,6 +1596,10 @@ export default function AIAssistantDashboard({
               hub: "workspace",
               emotion: "neutral",
             }).catch((memoryError) => recordLocalDiagnostic("conversation-memory", memoryError));
+            if (currentMessages.length === 0) void applyAIGeneratedTitle(chatId, [...currentMessages.filter((item) => item.role === "user" || item.role === "assistant").slice(-6), { role: "user", text: userDisplayText }]
+              .map((item) => String(item.role || "user") + ": " + String(item.text || "").slice(0, 1800))
+              .join("\n\n")
+              .slice(-10000), resultText);
             return;
           }
 
@@ -1576,6 +1607,7 @@ export default function AIAssistantDashboard({
            * Local-first global brain: specialist routing, memory and visual math
            * stay on-device. Model / asset failures degrade to pixel math or text.
            */
+          let hostedVisionCompleted = false;
           let localText = "";
           let localType = "text";
           let nativeWorkspaceArtifact = null;
@@ -1610,23 +1642,71 @@ export default function AIAssistantDashboard({
             };
           } else if (attachedFile) {
             if (attachedFile.type?.startsWith("image/")) {
-              const result = inputMeta?.vision || await analyzeLocalImageForChat(attachedFile, cleaned || "Describe this image");
-              const objectLine = result.objects?.length
-                ? "Local object labels: " + result.objects.map((item) => item.class + (item.score ? " (" + Math.round(item.score * 100) + "%)" : "")).join(", ")
-                : "";
-              const textLine = result.text ? "Text read on device: " + result.text : "";
-              const visionDescription = String(inputMeta?.visionDescription || result.visionDescription || "").trim();
-              localText = [
-                cleaned ? "Your question: " + cleaned : "Image analysis (on-device)",
-                visionDescription,
-                result.summary || result.description || "Basic pixel analysis completed.",
-                objectLine,
-                textLine,
-                result.fallback ? "Fallback used: advanced local vision assets were unavailable; basic image math still ran." : "",
-                "Note: brightness and edge measurements alone cannot prove object identity or scene meaning."
-              ].filter(Boolean).join("\n\n");
-              localType = "local-vision";
-              brainMetadata = { ...brainMetadata, engine: result.engine || "pixel-math-fallback", visionFallback: Boolean(result.fallback) };
+              if (!freeMode && typeof authFetch === "function") {
+                if (Number(attachedFile.size || 0) > 4 * 1024 * 1024) {
+                  throw new Error("This image is larger than RevelaAI Live Vision's 4 MB limit. Resize or compress it and upload again; the image has not been analysed.");
+                }
+                updateLoadingStage("vision-analysis");
+                const dataUrl = await readBrowserFileAsDataUrl(attachedFile);
+                const comma = dataUrl.indexOf(",");
+                const mimeType = dataUrl.slice(0, comma).match(/^data:([^;]+)/i)?.[1] || attachedFile.type || "image/jpeg";
+                const encodedImage = comma >= 0 ? dataUrl.slice(comma + 1) : "";
+                if (!encodedImage) throw new Error("The selected image could not be read by this browser.");
+                const visionResponse = await authFetch(`${REVELAAI_ORIGIN.replace(/\/$/, "")}/api/vision/analyze`, {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json", Accept: "application/json" },
+                  signal: controller.signal,
+                  body: JSON.stringify({
+                    image: encodedImage,
+                    mimeType,
+                    prompt: (cleaned || "Describe and analyse this image. Explain what is visible and note uncertainty.").slice(0, 1200),
+                    hub: "smart_ai",
+                    sessionId: String(chatId || activeChatId || ""),
+                    conversationId: String(chatId || activeChatId || ""),
+                  }),
+                });
+                const visionPayload = await visionResponse.json().catch(() => ({}));
+                const visionData = visionPayload?.data || visionPayload || {};
+                if (!visionResponse.ok || visionPayload?.status === "error") {
+                  const failure = new Error(String(visionPayload?.message || visionPayload?.error?.message || "RevelaAI could not analyse this image."));
+                  failure.code = String(visionPayload?.code || visionPayload?.error?.code || "VISION_ANALYSIS_FAILED");
+                  failure.status = visionResponse.status;
+                  throw failure;
+                }
+                localText = String(visionData.reply || visionData.visionObservation || "").trim();
+                if (!localText) throw new Error("The vision service returned no analysis. The image was not treated as successfully analysed.");
+                localType = "text";
+                hostedVisionCompleted = true;
+                brainMetadata = {
+                  ...brainMetadata,
+                  engine: visionData.reasoningModel || visionData.model || "revelaai-live-vision",
+                  provider: visionData.reasoningProvider || visionData.provider || "gemini",
+                  network: true,
+                  networkUsed: true,
+                  visionUsed: true,
+                  visionFallback: false,
+                  mediaRetained: visionData.mediaRetained === true,
+                  memory: "server",
+                };
+              } else {
+                const result = inputMeta?.vision || await analyzeLocalImageForChat(attachedFile, cleaned || "Describe this image");
+                const objectLine = result.objects?.length
+                  ? "Local object labels: " + result.objects.map((item) => item.class + (item.score ? " (" + Math.round(item.score * 100) + "%)" : "")).join(", ")
+                  : "";
+                const textLine = result.text ? "Text read on device: " + result.text : "";
+                const visionDescription = String(inputMeta?.visionDescription || result.visionDescription || "").trim();
+                localText = [
+                  cleaned ? "Your question: " + cleaned : "Image analysis (on-device)",
+                  visionDescription,
+                  result.summary || result.description || "Basic pixel analysis completed.",
+                  objectLine,
+                  textLine,
+                  result.fallback ? "Fallback used: advanced local vision assets were unavailable; basic image math still ran." : "",
+                  "Note: brightness and edge measurements alone cannot prove object identity or scene meaning."
+                ].filter(Boolean).join("\n\n");
+                localType = "local-vision";
+                brainMetadata = { ...brainMetadata, engine: result.engine || "pixel-math-fallback", visionFallback: Boolean(result.fallback) };
+              }
             } else if (attachedFile.type?.startsWith("video/")) {
               const result = await analyzeLocalVideoForChat(attachedFile);
               localText = [
@@ -1658,7 +1738,7 @@ export default function AIAssistantDashboard({
 
           // Interpret free on-device perception with the existing text provider.
           // The image itself is not uploaded to a paid vision provider.
-          if (attachedFile && localText && !attachedFile.type?.startsWith("video/") && !freeMode) {
+          if (attachedFile && localText && !attachedFile.type?.startsWith("video/") && !freeMode && !hostedVisionCompleted) {
             const apiBase = REVELAAI_ORIGIN.replace(/\/$/, "");
             
             if (typeof authFetch === "function") {
@@ -1739,7 +1819,7 @@ export default function AIAssistantDashboard({
             let response;
             try {
               updateLoadingStage("connecting");
-              response = await authFetch(`${apiBase}/ai`, {
+              response = await authFetch(`${apiBase}/api/chat`, {
                 method: "POST",
                 headers: {
                 "Content-Type": "application/json",
@@ -1815,6 +1895,7 @@ export default function AIAssistantDashboard({
               ? imagePayload.urls.filter((url) => /^https?:\/\//i.test(String(url || "")))
               : [];
             const remoteText =
+              imagePayload?.reply ||
               imagePayload?.response ||
               imagePayload?.content ||
               imagePayload?.answer ||
@@ -1868,7 +1949,8 @@ export default function AIAssistantDashboard({
             attachedFile &&
             (attachedFile.type?.startsWith("image/") || attachedFile.type?.startsWith("video/")) &&
             localText &&
-            !freeMode
+            !freeMode &&
+            !hostedVisionCompleted
           ) {
             const observations = localText;
             const apiBase = REVELAAI_ORIGIN.replace(/\/$/, "");
@@ -2047,6 +2129,10 @@ export default function AIAssistantDashboard({
               return updated;
             }
           );
+          if (currentMessages.length === 0) void applyAIGeneratedTitle(chatId, [...currentMessages.filter((item) => item.role === "user" || item.role === "assistant").slice(-6), { role: "user", text: userDisplayText }]
+              .map((item) => String(item.role || "user") + ": " + String(item.text || "").slice(0, 1800))
+              .join("\n\n")
+              .slice(-10000), normalized.text);
           if (humanizerIntent) {
             setHumanizerSeedText(directHumanizerText || normalized.text);
             setHumanizerOpen(true);
@@ -2085,7 +2171,7 @@ export default function AIAssistantDashboard({
           // Use local reasoning only when explicitly selected or when a network
           // failure prevents the hosted service from responding. Never mask a
           // provider/model pipeline error or a failed workspace operation.
-          const localFallback = !workspaceRequested && !isProviderPipelineFailure && (freeMode || isNetworkFailure)
+          const localFallback = !workspaceRequested && !attachedFile && !isProviderPipelineFailure && (freeMode || isNetworkFailure)
             ? answerLocally(cleaned || userDisplayText, recentContext)
             : "";
           const localFallbackNotice = freeMode
@@ -2162,6 +2248,7 @@ export default function AIAssistantDashboard({
         freeMode,
         authFetch,
         complianceStatus,
+        applyAIGeneratedTitle,
       ]
     );
 

@@ -10,7 +10,7 @@ import {
 } from "@/components/utils/saveGeneratedFile";
 
 const SAFE_FORMATS = new Set([
-  "PDF", "PNG", "JPG", "JPEG", "SVG", "PPTX", "DOCX", "XLSX", "CSV", "GIF", "MP4",
+  "PDF", "PNG", "JPG", "JPEG", "SVG", "PPTX", "DOCX", "XLSX", "CSV", "GIF", "MP4", "ZIP",
   "TXT", "MD", "JS", "JSX", "TS", "TSX", "PY", "HTML", "CSS", "JSON", "SQL",
   "SH", "GO", "RS", "JAVA", "C", "CPP", "CS", "PHP", "RB", "SWIFT", "KT", "XML", "YAML", "YML", "TOML", "INI",
 ]);
@@ -54,9 +54,10 @@ export default function ArtifactResultCard({ artifact, onAction }) {
     ? primaryFormatFromFilename
     : formats[0] || "file";
   const exports = artifact.format_downloads && typeof artifact.format_downloads === "object"
-    ? artifact.format_downloads
+    ? Object.fromEntries(Object.entries(artifact.format_downloads).map(([format, url]) => [String(format).toUpperCase(), url]))
     : {};
   const preview = artifact.preview && typeof artifact.preview === "object" ? artifact.preview : {};
+  const previewText = String(artifact.preview_text || preview.text || preview.content || "").trim();
   const formatMetadata = preview.format_metadata && typeof preview.format_metadata === "object" ? preview.format_metadata : {};
   const sizeLabel = String(preview.size_label || formatMetadata.size_label || "");
   const canvaEditUrl = canvaUrl(artifact.canva_edit_url);
@@ -175,12 +176,22 @@ export default function ArtifactResultCard({ artifact, onAction }) {
         </div>
       )}
 
+      {previewText && (
+        <div className="border-b border-line px-3 py-3 sm:px-4">
+          <p className="mb-2 text-[10px] font-bold uppercase tracking-wide text-muted">Text preview</p>
+          <pre className="max-h-64 overflow-auto whitespace-pre-wrap break-words rounded-xl border border-line bg-surface-2 p-3 text-xs leading-5 text-fg">{previewText.slice(0, 12000)}</pre>
+        </div>
+      )}
+
       <div className="flex flex-wrap items-center gap-2 p-3 sm:p-4">
-        <button type="button" onClick={() => download(defaultDownloadFormat, artifact.download_url)} disabled={Boolean(busy)}
-          className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-accent px-3 text-xs font-bold text-white hover:bg-accent-hover disabled:opacity-50">
+        <a href={artifactUrl(artifact.download_url) || "#download"} onClick={(event) => {
+          event.preventDefault();
+          if (!busy) void download(defaultDownloadFormat, artifact.download_url);
+        }} aria-disabled={Boolean(busy)}
+          className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-accent px-3 text-xs font-bold text-white hover:bg-accent-hover" role="link">
           {busy === "download:" + defaultDownloadFormat ? <Loader2 size={14} className="animate-spin"/> : <Download size={14}/>}
-          Download
-        </button>
+          Download {defaultDownloadFormat.toUpperCase()}
+        </a>
 
         <button type="button" onClick={() => void runAction("preview")} disabled={Boolean(busy)}
           className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line px-3 text-xs font-semibold text-fg-secondary hover:bg-surface-2 disabled:opacity-50">
