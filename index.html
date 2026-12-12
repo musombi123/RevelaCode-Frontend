@@ -386,6 +386,7 @@
         var loader = document.getElementById("revelacode-startup-loader");
         if (!loader) return;
         var finished = false;
+        var recoveryKey = "revelacode:boot-recovery-at";
         function fail(message) {
           if (finished || !loader.isConnected) return;
           finished = true;
@@ -402,13 +403,57 @@
           retry.type = "button";
           retry.textContent = "Reload RevelaCode";
           retry.style.cssText = "padding:11px 20px;border:0;border-radius:9px;background:#059669;color:white;font:700 14px Inter,system-ui,sans-serif";
-          retry.addEventListener("click", function () { window.location.reload(); });
+          retry.addEventListener("click", function () {
+            try { sessionStorage.removeItem(recoveryKey); } catch (_) {}
+            window.location.reload();
+          });
           panel.append(heading, detail, retry);
           loader.appendChild(panel);
         }
+        function recover(reason) {
+          if (finished || !loader.isConnected) return;
+          var now = Date.now();
+          var previous = 0;
+          try { previous = Number(sessionStorage.getItem(recoveryKey) || 0); } catch (_) {}
+          if (previous && now - previous < 90000) {
+            fail(reason + " The browser already attempted one automatic recovery. Use Reload RevelaCode to try again.");
+            return;
+          }
+          try { sessionStorage.setItem(recoveryKey, String(now)); } catch (_) {}
+          // Remove only RevelaCode's shell worker/cache, then request a fresh
+          // HTML document so it cannot keep pointing at a previous release.
+          try {
+            if ("serviceWorker" in navigator) {
+              navigator.serviceWorker.getRegistrations().then(function (registrations) {
+                registrations.forEach(function (registration) {
+                  var workers = [registration.active, registration.waiting, registration.installing];
+                  if (workers.some(function (worker) {
+                    try { return worker && new URL(worker.scriptURL).pathname.endsWith("/revelacode-sw.js"); }
+                    catch (_) { return false; }
+                  })) registration.unregister().catch(function () {});
+                });
+              }).catch(function () {});
+            }
+            if ("caches" in window) {
+              caches.keys().then(function (keys) {
+                return Promise.all(keys.filter(function (key) {
+                  return key.indexOf("revelacode-app-shell-") === 0;
+                }).map(function (key) { return caches.delete(key); }));
+              }).catch(function () {});
+            }
+          } catch (_) {}
+          var freshUrl = new URL(window.location.href);
+          freshUrl.searchParams.set("rc_boot_recovery", String(now));
+          window.location.replace(freshUrl.toString());
+        }
+        // Vite emits this when a deployment replaces a lazy-loaded hashed chunk.
+        // Listen in HTML because main.jsx may never execute if its import graph fails.
+        window.addEventListener("vite:preloadError", function (event) {
+          if (event && typeof event.preventDefault === "function") event.preventDefault();
+          recover("A JavaScript chunk from the previous release could not be loaded.");
+        });
         window.addEventListener("error", function (event) {
           // Ignore cross-origin resources (AdSense, fonts, analytics, images).
-          // Only same-origin JavaScript failures can prevent the app bundle boot.
           var target = event && event.target;
           var scriptUrl = target && target.tagName === "SCRIPT" ? target.src : "";
           var sourceUrl = event && event.filename ? event.filename : "";
@@ -422,12 +467,12 @@
             }
           } catch (_) {}
           if (sameOriginScriptFailure) {
-            fail("A RevelaCode application JavaScript file failed to load or execute. Reload once. If it happens again, report this screen so the application bundle can be traced.");
+            recover("A RevelaCode application JavaScript file failed to load or execute.");
           }
         }, true);
         window.setTimeout(function () {
-          fail("The application did not start within 12 seconds. A required JavaScript file may have failed to load, or this browser may be using an outdated cached release.");
-        }, 12000);
+          recover("The application did not start within 25 seconds. The browser will refresh once and request the current release without its old app-shell cache.");
+        }, 25000);
       })();
     </script>
     <script type="module" src="/src/main.jsx"></script>
