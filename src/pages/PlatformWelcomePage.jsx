@@ -255,7 +255,7 @@ export default function PlatformWelcomePage() {
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const [greetingIndex, setGreetingIndex] = React.useState(0);
   const [greetingVisible, setGreetingVisible] = React.useState(true);
-  const [androidRelease, setAndroidRelease] = React.useState({ version: "2.2.5", publishedAt: null });
+  const [androidRelease, setAndroidRelease] = React.useState({ version: "2.2.6", tag: "v2.2.6", publishedAt: null });
 
   React.useEffect(() => {
     const controller = new AbortController();
@@ -277,6 +277,7 @@ export default function PlatformWelcomePage() {
 
         setAndroidRelease({
           version: String(release.tag_name).replace(/^v/i, ""),
+          tag: String(release.tag_name),
           publishedAt: release.published_at || release.created_at || null,
         });
       })
@@ -569,7 +570,7 @@ export default function PlatformWelcomePage() {
                 {androidRelease.publishedAt
                   ? ` · Published ${new Date(androidRelease.publishedAt).toLocaleDateString()}`
                   : ""}
-                {" · "}The download link always serves the latest published APK.{" "}<a href="https://github.com/musombi123/RevelaCode-Android/releases/tag/v2.2.5" target="_blank" rel="noreferrer" className="font-semibold text-blue-600 underline underline-offset-2 hover:text-blue-500 dark:text-blue-400">View release</a>
+                {" · "}The download link always serves the latest published APK.{" "}<a href={`https://github.com/musombi123/RevelaCode-Android/releases/tag/${androidRelease.tag || "v2.2.6"}`} target="_blank" rel="noreferrer" className="font-semibold text-blue-600 underline underline-offset-2 hover:text-blue-500 dark:text-blue-400">View release</a>
               </>
             ) : (
               "Latest Android release: v2.2.5. Download the signed APK or view the release details on GitHub."
