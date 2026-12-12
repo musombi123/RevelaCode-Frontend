@@ -379,6 +379,43 @@
     <div id="root"></div>
     <div id="revelacode-startup-loader" role="status" aria-live="polite"><div><div class="spinner"></div><div>Starting RevelaCode…</div></div></div>
 
+    <script>
+      // Independent HTML-level watchdog: it runs even if the module graph
+      // fails before main.jsx can execute and remove the startup overlay.
+      (function () {
+        var loader = document.getElementById("revelacode-startup-loader");
+        if (!loader) return;
+        var finished = false;
+        function fail(message) {
+          if (finished || !loader.isConnected) return;
+          finished = true;
+          loader.replaceChildren();
+          var panel = document.createElement("div");
+          panel.style.cssText = "max-width:420px;padding:28px;text-align:center";
+          var heading = document.createElement("h1");
+          heading.textContent = "RevelaCode could not finish loading";
+          heading.style.cssText = "margin:0 0 10px;font-size:20px;font-weight:700";
+          var detail = document.createElement("p");
+          detail.textContent = message;
+          detail.style.cssText = "margin:0 0 20px;color:#cbd5e1;font-weight:400;line-height:1.6";
+          var retry = document.createElement("button");
+          retry.type = "button";
+          retry.textContent = "Reload RevelaCode";
+          retry.style.cssText = "padding:11px 20px;border:0;border-radius:9px;background:#059669;color:white;font:700 14px Inter,system-ui,sans-serif";
+          retry.addEventListener("click", function () { window.location.reload(); });
+          panel.append(heading, detail, retry);
+          loader.appendChild(panel);
+        }
+        window.addEventListener("error", function (event) {
+          if (event && (event.filename || event.message)) {
+            fail("A required application script failed. Reload the page; if this repeats, the deployment or cached app files need investigation.");
+          }
+        }, true);
+        window.setTimeout(function () {
+          fail("The application did not start within 12 seconds. A required JavaScript file may have failed to load, or this browser may be using an outdated cached release.");
+        }, 12000);
+      })();
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
