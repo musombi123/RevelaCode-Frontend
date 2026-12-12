@@ -261,7 +261,7 @@ export default function RevelaAIVoiceChat({
             "If the user asks for a complex explanation, break it into small conversational parts and offer to continue. Ask at most one concise clarification question when it is genuinely necessary.",
             "Stay accurate. Do not invent personal experiences, emotions, or familiarity. Keep technical terms when they are useful, but explain them naturally.",
             memoryContext,
-          ].filter(Boolean).join("\\n\\n"),
+          ].filter(Boolean).join("\n\n"),
           sessionId: String(sessionId || "voice"),
           hub: activeHub,
           userId: user?.id || user?.user_id || user?.userId || user?._id || "",
