@@ -1,4 +1,4 @@
-import React, { Suspense } from "react";
+import React from "react";
 import { Capacitor } from "@capacitor/core";
 import ReactDOM from "react-dom/client";
 import { ErrorBoundary } from "./components/common/ErrorBoundary.jsx";
@@ -7,9 +7,7 @@ import { AuthProvider } from "./context/AuthContext.jsx";
 import { HistoryProvider } from "./context/HistoryContext.jsx";
 import "./index.css";
 
-// Load the full application after the lightweight browser entry has mounted.
-// This keeps the public web shell from waiting on every dashboard and hub module.
-const App = React.lazy(() => import("./App.jsx"));
+import App from "./App.jsx";
 
 
 const CHUNK_RELOAD_KEY = "revelacode:chunk-reload-at";
@@ -177,9 +175,7 @@ root.render(
       <ThemeProvider>
         <AuthProvider>
           <HistoryProvider>
-            <Suspense fallback={<div className="flex min-h-screen items-center justify-center bg-slate-50 p-6 text-sm text-slate-500 dark:bg-slate-950 dark:text-slate-400" role="status">Loading RevelaCode…</div>}>
-              <App />
-            </Suspense>
+            <App />
           </HistoryProvider>
         </AuthProvider>
       </ThemeProvider>
