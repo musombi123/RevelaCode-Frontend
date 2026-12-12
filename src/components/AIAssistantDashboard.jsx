@@ -122,6 +122,14 @@ function buildWorkspaceArtifact(result, title, prompt) {
     return true;
   });
   const artifactRecord = artifactRecords[0] || null;
+  const previewText = String(
+    result?.content || result?.preview_text ||
+    artifactRecord?.preview?.text || artifactRecord?.preview?.content || ""
+  ).trim();
+  const chatArtifactRecords = artifactRecords.map((record) => ({
+    ...record,
+    preview_text: previewText.slice(0, 12000),
+  }));
   const campaign = result?.campaign;
   const summary = result?.analysis?.completeness_pct != null
     ? "Dataset analyzed: " + result.analysis.row_count + " rows, " + result.analysis.column_count + " columns, " + result.analysis.completeness_pct + "% completeness."
@@ -137,8 +145,8 @@ function buildWorkspaceArtifact(result, title, prompt) {
     canva_edit_url: artifactRecord?.canva_edit_url || null,
     canva_status: artifactRecord?.canva_status || "not_connected",
     version: artifactRecord?.version || 1,
-    artifact: artifactRecord,
-    artifacts: artifactRecords,
+    artifact: chatArtifactRecords[0] || null,
+    artifacts: chatArtifactRecords,
     format_downloads: artifactRecord?.format_downloads || downloads,
     download_url: artifactRecord?.download_url || primary || (imageUrl ? downloads.png || downloads.jpg || imageUrl : null),
     filename:
