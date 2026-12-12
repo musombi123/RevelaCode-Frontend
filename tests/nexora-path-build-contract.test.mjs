@@ -4,10 +4,10 @@ import { readFileSync } from "node:fs";
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
-test("NEXORA has its own HTML and React startup entry", () => {
+test("IDEVANCE has its own HTML and React startup entry", () => {
   const html = read("apps/nexora/index.html");
   const entry = read("apps/nexora/src/main.jsx");
-  assert.match(html, /<title>NEXORA Studio Pro<\/title>/);
+  assert.match(html, /<title>IDEVANCE Game Foundry<\/title>/);
   assert.match(html, /src="\/src\/main\.jsx"/);
   assert.match(entry, /NexoraFoundryWorkspace/);
   assert.doesNotMatch(entry, /from ["']\.\.\/\.\.\/App\.jsx["']/);
