@@ -1567,6 +1567,7 @@ export default function AIAssistantDashboard({
               status: "done",
               contentType: "workspace-artifact",
               sourcePrompt: userDisplayText,
+              imageUrls: artifactView.image_url ? [artifactView.image_url] : [],
               artifact: artifactView.artifact || null,
               artifacts: Array.isArray(artifactView.artifacts) ? artifactView.artifacts : [],
               createdAt: Date.now(),
@@ -1579,6 +1580,7 @@ export default function AIAssistantDashboard({
                 network: true,
                 networkUsed: true,
                 workspaceTask: workspaceResult?.task || workspacePayload.task,
+                downloads: Object.fromEntries(Object.entries(artifactView.downloads || {}).map(([format, url]) => [String(format).toLowerCase(), url])),
                 verification: workspaceResult?.verification || null,
               },
             };
