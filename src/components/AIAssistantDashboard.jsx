@@ -40,6 +40,7 @@ import HumanizerWorkspace from "@/pages/HumanizerWorkspace";
 import { useAuth } from "@/context/AuthContext";
 import RevelaAIVoiceChat from "@/ai/RevelaAIVoiceChat";
 import { answerLocally, readLocalDocument } from "@/ai/v2-free/localIntelligence";
+import { titleFromText } from "@/components/utils/chatTitle.js";
 import { analyzeLocalImageForChat, analyzeLocalVideoForChat, recordConversationTurn, recordLocalDiagnostic } from "@/ai/v2-free/livingBrain";
 
 /* =========================================================
@@ -1143,7 +1144,16 @@ export default function AIAssistantDashboard({
   }, []);
 
   const applyAIGeneratedTitle = useCallback(async (chatId, prompt, answer) => {
-    if (!chatId || isGuest || typeof authFetch !== "function") return;
+    if (!chatId) return;
+    if (isGuest || typeof authFetch !== "function") {
+      const localTitle = titleFromText(prompt) || "New Conversation";
+      setChats((previous) => previous.map((chat) => (
+        chat.id === chatId && chat.titlePending
+          ? { ...chat, title: localTitle, titleLocked: false, titlePending: false, updatedAt: Date.now() }
+          : chat
+      )));
+      return;
+    }
     try {
       const response = await authFetch(`${REVELAAI_ORIGIN.replace(/\/$/, "")}/api/chat/title`, {
         method: "POST",
