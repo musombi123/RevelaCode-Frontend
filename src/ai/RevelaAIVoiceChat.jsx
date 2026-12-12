@@ -154,11 +154,18 @@ export default function RevelaAIVoiceChat({
         try {
           hosted = await speakHostedSegments(segments, runId);
         } catch (hostedError) {
-          console.warn("Hosted natural speech is unavailable; using device speech fallback:", hostedError);
+          console.warn("Hosted natural speech is unavailable:", hostedError);
+          throw new Error(
+            hostedError?.message ||
+            "Hosted natural speech is unavailable. Please retry shortly."
+          );
         }
       }
 
       if (speechRunRef.current !== runId) return;
+      if (!hosted && !freeMode && isAuthenticated && !isGuest) {
+        throw new Error("Hosted natural speech did not return playable audio. Device speech fallback was intentionally not used.");
+      }
       if (!hosted && Capacitor.isNativePlatform()) {
         const availability = await SpeechSynthesis.isAvailable();
         if (!availability?.isAvailable) {
@@ -245,7 +252,16 @@ export default function RevelaAIVoiceChat({
         const remote = await sendRevelaAIMessage({
           authFetch,
           message: question,
-          context: memoryContext,
+          context: [
+            "VOICE CONVERSATION MODE — this response will be spoken aloud in a live conversation.",
+            "Respond like a thoughtful person talking to someone, not like a report, article, lesson script, or chatbot announcement.",
+            "Answer the actual question immediately. Prefer 1–4 natural sentences for ordinary questions. Use short spoken phrases and varied sentence rhythm.",
+            "Do not use headings, bullet lists, numbered lists, markdown tables, decorative symbols, or long introductions in ordinary voice replies.",
+            "Avoid phrases such as 'Certainly', 'Here is a detailed explanation', 'As an AI language model', and repetitive summaries.",
+            "If the user asks for a complex explanation, break it into small conversational parts and offer to continue. Ask at most one concise clarification question when it is genuinely necessary.",
+            "Stay accurate. Do not invent personal experiences, emotions, or familiarity. Keep technical terms when they are useful, but explain them naturally.",
+            memoryContext,
+          ].filter(Boolean).join("\n\n"),
           sessionId: String(sessionId || "voice"),
           hub: activeHub,
           userId: user?.id || user?.user_id || user?.userId || user?._id || "",
