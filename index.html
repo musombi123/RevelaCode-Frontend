@@ -420,31 +420,46 @@
             return;
           }
           try { sessionStorage.setItem(recoveryKey, String(now)); } catch (_) {}
-          // Remove only RevelaCode's shell worker/cache, then request a fresh
-          // HTML document so it cannot keep pointing at a previous release.
+          // Complete cache/worker cleanup before navigating. Previously these
+          // operations were fire-and-forget, so Chrome could reload while the
+          // old worker/cache was still active and repeat the same failed boot.
+          var cleanupTasks = [];
           try {
             if ("serviceWorker" in navigator) {
-              navigator.serviceWorker.getRegistrations().then(function (registrations) {
-                registrations.forEach(function (registration) {
-                  var workers = [registration.active, registration.waiting, registration.installing];
-                  if (workers.some(function (worker) {
-                    try { return worker && new URL(worker.scriptURL).pathname.endsWith("/revelacode-sw.js"); }
-                    catch (_) { return false; }
-                  })) registration.unregister().catch(function () {});
-                });
-              }).catch(function () {});
+              cleanupTasks.push(
+                navigator.serviceWorker.getRegistrations().then(function (registrations) {
+                  var ownedRegistrations = registrations.filter(function (registration) {
+                    var workers = [registration.active, registration.waiting, registration.installing];
+                    return workers.some(function (worker) {
+                      try { return worker && new URL(worker.scriptURL).pathname.endsWith("/revelacode-sw.js"); }
+                      catch (_) { return false; }
+                    });
+                  });
+                  return Promise.all(ownedRegistrations.map(function (registration) {
+                    return registration.unregister().catch(function () { return false; });
+                  }));
+                }).catch(function () {})
+              );
             }
             if ("caches" in window) {
-              caches.keys().then(function (keys) {
-                return Promise.all(keys.filter(function (key) {
-                  return key.indexOf("revelacode-app-shell-") === 0;
-                }).map(function (key) { return caches.delete(key); }));
-              }).catch(function () {});
+              cleanupTasks.push(
+                window.caches.keys().then(function (keys) {
+                  return Promise.all(keys.filter(function (key) {
+                    return key.indexOf("revelacode-app-shell-") === 0;
+                  }).map(function (key) { return window.caches.delete(key); }));
+                }).catch(function () {})
+              );
             }
           } catch (_) {}
           var freshUrl = new URL(window.location.href);
           freshUrl.searchParams.set("rc_boot_recovery", String(now));
-          window.location.replace(freshUrl.toString());
+          var cleanup = Promise.all(cleanupTasks);
+          var cleanupLimit = new Promise(function (resolve) {
+            window.setTimeout(resolve, 1800);
+          });
+          Promise.race([cleanup, cleanupLimit]).then(function () {
+            window.location.replace(freshUrl.toString());
+          });
         }
         // Vite emits this when a deployment replaces a lazy-loaded hashed chunk.
         // Listen in HTML because main.jsx may never execute if its import graph fails.
