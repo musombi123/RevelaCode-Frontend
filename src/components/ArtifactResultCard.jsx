@@ -10,7 +10,7 @@ import {
 } from "@/components/utils/saveGeneratedFile";
 
 const SAFE_FORMATS = new Set([
-  "PDF", "PNG", "JPG", "JPEG", "SVG", "PPTX", "DOCX", "XLSX", "CSV", "GIF", "MP4",
+  "PDF", "PNG", "JPG", "JPEG", "SVG", "PPTX", "DOCX", "XLSX", "CSV", "GIF", "MP4", "ZIP",
   "TXT", "MD", "JS", "JSX", "TS", "TSX", "PY", "HTML", "CSS", "JSON", "SQL",
   "SH", "GO", "RS", "JAVA", "C", "CPP", "CS", "PHP", "RB", "SWIFT", "KT", "XML", "YAML", "YML", "TOML", "INI",
 ]);
