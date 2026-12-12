@@ -1587,7 +1587,7 @@ export default function AIAssistantDashboard({
               hub: "workspace",
               emotion: "neutral",
             }).catch((memoryError) => recordLocalDiagnostic("conversation-memory", memoryError));
-            void applyAIGeneratedTitle(chatId, [...currentMessages.filter((item) => item.role === "user" || item.role === "assistant").slice(-6), { role: "user", text: userDisplayText }]
+            if (currentMessages.length === 0) void applyAIGeneratedTitle(chatId, [...currentMessages.filter((item) => item.role === "user" || item.role === "assistant").slice(-6), { role: "user", text: userDisplayText }]
               .map((item) => String(item.role || "user") + ": " + String(item.text || "").slice(0, 1800))
               .join("\n\n")
               .slice(-10000), resultText);
@@ -2120,7 +2120,7 @@ export default function AIAssistantDashboard({
               return updated;
             }
           );
-          void applyAIGeneratedTitle(chatId, [...currentMessages.filter((item) => item.role === "user" || item.role === "assistant").slice(-6), { role: "user", text: userDisplayText }]
+          if (currentMessages.length === 0) void applyAIGeneratedTitle(chatId, [...currentMessages.filter((item) => item.role === "user" || item.role === "assistant").slice(-6), { role: "user", text: userDisplayText }]
               .map((item) => String(item.role || "user") + ": " + String(item.text || "").slice(0, 1800))
               .join("\n\n")
               .slice(-10000), normalized.text);
