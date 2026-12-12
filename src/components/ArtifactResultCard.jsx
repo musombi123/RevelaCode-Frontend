@@ -57,6 +57,7 @@ export default function ArtifactResultCard({ artifact, onAction }) {
     ? artifact.format_downloads
     : {};
   const preview = artifact.preview && typeof artifact.preview === "object" ? artifact.preview : {};
+  const previewText = String(artifact.preview_text || preview.text || preview.content || "").trim();
   const formatMetadata = preview.format_metadata && typeof preview.format_metadata === "object" ? preview.format_metadata : {};
   const sizeLabel = String(preview.size_label || formatMetadata.size_label || "");
   const canvaEditUrl = canvaUrl(artifact.canva_edit_url);
@@ -175,11 +176,18 @@ export default function ArtifactResultCard({ artifact, onAction }) {
         </div>
       )}
 
+      {previewText && (
+        <div className="border-b border-line px-3 py-3 sm:px-4">
+          <p className="mb-2 text-[10px] font-bold uppercase tracking-wide text-muted">Text preview</p>
+          <pre className="max-h-64 overflow-auto whitespace-pre-wrap break-words rounded-xl border border-line bg-surface-2 p-3 text-xs leading-5 text-fg">{previewText.slice(0, 12000)}</pre>
+        </div>
+      )}
+
       <div className="flex flex-wrap items-center gap-2 p-3 sm:p-4">
         <button type="button" onClick={() => download(defaultDownloadFormat, artifact.download_url)} disabled={Boolean(busy)}
           className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-accent px-3 text-xs font-bold text-white hover:bg-accent-hover disabled:opacity-50">
           {busy === "download:" + defaultDownloadFormat ? <Loader2 size={14} className="animate-spin"/> : <Download size={14}/>}
-          Download
+          Download {defaultDownloadFormat.toUpperCase()}
         </button>
 
         <button type="button" onClick={() => void runAction("preview")} disabled={Boolean(busy)}
