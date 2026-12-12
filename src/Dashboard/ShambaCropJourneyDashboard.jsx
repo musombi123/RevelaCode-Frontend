@@ -5,6 +5,8 @@ import {
   Upload, Wheat,
 } from "lucide-react";
 import { useJumuiyaApi } from "@/services/jumuiyaApi.jsx";
+import { useAuth } from "@/context/AuthContext.jsx";
+import { REVELAAI_ORIGIN } from "@/config/serviceOrigins.js";
 
 const STAGES = [
   ["land_clearing", "Land clearing"], ["ploughing", "Ploughing"],
@@ -34,7 +36,7 @@ const inputClass = "w-full rounded-xl border border-[#DCE5E1] bg-white px-3 py-2
 export default function ShambaCropJourneyDashboard() {
   const {
     getFarms, getCrops, getCropJourney, uploadCropStagePhoto,
-    getCropJourneyPhoto, createCropTask, updateCropTask,
+    getCropJourneyPhoto, createCropTask, updateCropTask, saveCropStageAnalysis,
   } = useJumuiyaApi();
   const [farms, setFarms] = useState([]);
   const [crops, setCrops] = useState([]);
@@ -48,6 +50,8 @@ export default function ShambaCropJourneyDashboard() {
   const [notice, setNotice] = useState("");
   const [stageForm, setStageForm] = useState({ stage: "land_clearing", recorded_date: today(), notes: "", file: null });
   const [photoInputKey, setPhotoInputKey] = useState(0);
+  const [analysisBusyId, setAnalysisBusyId] = useState("");
+  const { getAccessToken, getTokenType } = useAuth();
   const [taskForm, setTaskForm] = useState({ title: "", stage: "ploughing", due_date: "", priority: "normal", description: "" });
 
   const loadFarms = useCallback(async () => {
@@ -125,16 +129,100 @@ export default function ShambaCropJourneyDashboard() {
   const completedStages = new Set(journey.stages.map((record) => record.stage));
   const nextStage = STAGES.find(([key]) => !completedStages.has(key));
 
+  const runStageAnalysis = async (record, file) => {
+    const recordId = idOf(record);
+    if (!recordId || !file) throw new Error("The saved photo record or image is unavailable.");
+    if (!REVELAAI_ORIGIN) throw new Error("RevelaAI vision service is not configured for this environment.");
+    const token = typeof getAccessToken === "function" ? await getAccessToken() : "";
+    if (!token) throw new Error("Sign in again to authorize crop-photo analysis.");
+    const bitmap = await createImageBitmap(file);
+    let imageBlob;
+    try {
+      const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      imageBlob = await new Promise((resolve, reject) => canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error("Could not prepare the crop image for analysis.")), "image/jpeg", 0.84));
+    } finally { bitmap.close?.(); }
+    if (imageBlob.size > 4 * 1024 * 1024) throw new Error("This photograph is too large for vision analysis after compression. Please upload a smaller image.");
+    const base64 = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || "").split(",")[1] || "");
+      reader.onerror = () => reject(new Error("Could not read the crop photograph."));
+      reader.readAsDataURL(imageBlob);
+    });
+    const analysisResponse = await fetch(REVELAAI_ORIGIN + "/api/vision/analyze", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `${getTokenType?.() || "Bearer"} ${String(token).replace(/^Bearer\\s+/i, "")}`,
+      },
+      body: JSON.stringify({
+        hub: "shamba",
+        analysisType: "crop_stage",
+        userId: String(record.owner_user_id || ""),
+        mimeType: "image/jpeg",
+        image: base64,
+        prompt: "Assess the visible crop development against the farmer-selected stage. Identify visible growth indicators and stress only where supported. Give practical next field checks. Do not invent measurements or a definitive diagnosis.",
+        analysisContext: {
+          farm_name: selectedFarm?.name || "",
+          county: selectedFarm?.county || "",
+          crop_name: selectedCrop?.name || selectedCrop?.crop_name || record.crop_name || "",
+          growth_stage: record.stage || stageForm.stage,
+          notes: record.notes || stageForm.notes || "",
+        },
+      }),
+    });
+    const visionPayload = await analysisResponse.json().catch(() => ({}));
+    if (!analysisResponse.ok || visionPayload?.status === "error") {
+      throw new Error(visionPayload?.message || visionPayload?.detail || "RevelaAI could not analyze this photograph.");
+    }
+    const result = visionPayload?.data || visionPayload;
+    let analysis = result?.analysis;
+    if (!analysis && result?.visionObservation) {
+      try { analysis = JSON.parse(result.visionObservation); } catch { /* non-JSON diagnostic is not persisted as structured analysis */ }
+    }
+    if (!analysis || typeof analysis !== "object") throw new Error("RevelaAI returned no structured crop-stage observations.");
+    await saveCropStageAnalysis(farmId, cropId, recordId, {
+      analysis_type: "crop_stage",
+      analysis,
+      provider: result.provider || "RevelaAI",
+      model: result.model || "",
+    });
+  };
+
+  const retryStageAnalysis = async (record) => {
+    const recordId = idOf(record);
+    setAnalysisBusyId(recordId); setError(""); setNotice("");
+    try {
+      const blob = await getCropJourneyPhoto(farmId, cropId, record.photo_file_id);
+      const file = new File([blob], record.photo_filename || "crop-stage-photo.jpg", { type: blob.type || record.content_type || "image/jpeg" });
+      await runStageAnalysis(record, file);
+      await loadJourney();
+      setNotice("RevelaAI analysis completed and linked to the original crop-stage record.");
+    } catch (err) { setError(err?.message || "Crop photo analysis failed. The uploaded record remains saved for retry."); }
+    finally { setAnalysisBusyId(""); }
+  };
+
   const saveStage = async (event) => {
     event.preventDefault();
     if (!stageForm.file) { setError("Choose a photo for this crop-stage record."); return; }
     setBusy(true); setError(""); setNotice("");
     try {
-      await uploadCropStagePhoto(farmId, cropId, stageForm);
+      const uploaded = await uploadCropStagePhoto(farmId, cropId, stageForm);
+      const record = uploaded?.data ?? uploaded;
       setStageForm((current) => ({ ...current, notes: "", file: null }));
       setPhotoInputKey((key) => key + 1);
       await loadJourney();
-      setNotice("Stage photo and observation saved to this crop's permanent farm record.");
+      try {
+        setAnalysisBusyId(idOf(record));
+        await runStageAnalysis(record, event.currentTarget?.querySelector('input[type="file"]')?.files?.[0] || stageForm.file);
+        await loadJourney();
+        setNotice("Photo saved. RevelaAI completed its crop-stage assessment and linked the observations to farm history.");
+      } catch (analysisError) {
+        setNotice("Photo saved securely. AI analysis is pending: " + (analysisError?.message || "vision service unavailable") + ". Retry it from the evidence log.");
+      } finally { setAnalysisBusyId(""); }
     } catch (err) { setError(err?.message || "Unable to save the crop-stage record."); }
     finally { setBusy(false); }
   };
@@ -250,7 +338,7 @@ export default function ShambaCropJourneyDashboard() {
 
       <section className="rounded-2xl border border-[#DCE7DE] bg-white p-4 dark:border-slate-800 dark:bg-slate-950">
         <div className="flex items-center justify-between gap-2"><div><p className="text-xs font-black uppercase tracking-[.14em] text-emerald-700 dark:text-emerald-300">Evidence log</p><h2 className="mt-1 text-lg font-black text-slate-900 dark:text-white">Field photos & observations</h2></div><ImagePlus className="text-emerald-700 dark:text-emerald-300"/></div>
-        {journey.stages.length ? <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{journey.stages.map((record) => <article key={idOf(record)} className="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800"><div className="aspect-[4/3] bg-slate-100 dark:bg-slate-900">{photos[idOf(record)] ? <img src={photos[idOf(record)]} alt={stageLabel(record.stage) + " crop observation"} className="h-full w-full object-cover"/> : <div className="flex h-full items-center justify-center text-slate-400"><Camera size={28}/></div>}</div><div className="p-3"><p className="font-black text-slate-900 dark:text-white">{stageLabel(record.stage)}</p><p className="mt-1 text-xs text-slate-500">{record.recorded_at ? new Date(record.recorded_at).toLocaleString("en-KE") : "Date not supplied"}</p>{record.notes && <p className="mt-2 text-sm leading-5 text-slate-600 dark:text-slate-300">{record.notes}</p>}<p className="mt-2 text-xs text-emerald-700 dark:text-emerald-300">Saved · photo reference included in RevelaAI context</p></div></article>)}</div> : <div className="py-8 text-center text-sm text-slate-500"><Camera className="mx-auto mb-2" size={24}/>No crop photos have been recorded for this crop yet.</div>}
+        {journey.stages.length ? <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{journey.stages.map((record) => <article key={idOf(record)} className="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800"><div className="aspect-[4/3] bg-slate-100 dark:bg-slate-900">{photos[idOf(record)] ? <img src={photos[idOf(record)]} alt={stageLabel(record.stage) + " crop observation"} className="h-full w-full object-cover"/> : <div className="flex h-full items-center justify-center text-slate-400"><Camera size={28}/></div>}</div><div className="p-3"><p className="font-black text-slate-900 dark:text-white">{stageLabel(record.stage)}</p><p className="mt-1 text-xs text-slate-500">{record.recorded_at ? new Date(record.recorded_at).toLocaleString("en-KE") : "Date not supplied"}</p>{record.notes && <p className="mt-2 text-sm leading-5 text-slate-600 dark:text-slate-300">{record.notes}</p>}<div className="mt-2 flex flex-wrap items-center justify-between gap-2"><p className="text-xs text-emerald-700 dark:text-emerald-300">{record.ai_review_status === "completed" ? "RevelaAI analysis saved · " + (record.ai_analyzed_at ? new Date(record.ai_analyzed_at).toLocaleString("en-KE") : "Reviewed") : record.ai_review_status === "failed" ? "Analysis failed · photo retained" : "Photo saved · AI analysis pending"}</p>{record.ai_review_status !== "completed" && <button type="button" disabled={Boolean(analysisBusyId) || busy} onClick={() => retryStageAnalysis(record)} className="inline-flex items-center gap-1 rounded-lg border border-emerald-300 px-2.5 py-1.5 text-xs font-bold text-emerald-800 disabled:opacity-50 dark:border-emerald-800 dark:text-emerald-200">{analysisBusyId === idOf(record) ? <Loader2 size={13} className="animate-spin"/> : <RefreshCw size={13}/>} Analyze photo</button>}</div>{record.ai_observation?.summary && <p className="mt-2 text-xs leading-5 text-slate-600 dark:text-slate-300">{record.ai_observation.summary}</p>}</div></article>)}</div> : <div className="py-8 text-center text-sm text-slate-500"><Camera className="mx-auto mb-2" size={24}/>No crop photos have been recorded for this crop yet.</div>}
       </section>
 
       <section className="rounded-2xl border border-[#DCE7DE] bg-white p-4 dark:border-slate-800 dark:bg-slate-950">
