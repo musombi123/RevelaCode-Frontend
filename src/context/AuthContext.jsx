@@ -104,6 +104,16 @@ export function AuthProvider({
   useEffect(() => {
     let active = true;
 
+    // Independent startup watchdog: even if secure storage or a network
+    // adapter stalls, the public web workspace must never remain on a spinner.
+    const startupWatchdog = window.setTimeout(() => {
+      if (!active) return;
+      console.warn("RevelaCode startup hydration exceeded its time budget; continuing with the available local session.");
+      setLoading(false);
+      setHasStarted(true);
+      setHydrated(true);
+    }, 10000);
+
     const restoreSession = async () => {
       try {
         await hydrateStoredTokens();
@@ -188,6 +198,7 @@ export function AuthProvider({
       } catch (error) {
         console.error("Failed to restore authentication session:", error);
       } finally {
+        window.clearTimeout(startupWatchdog);
         if (active) {
           setLoading(false);
           setHasStarted(true);
@@ -197,7 +208,7 @@ export function AuthProvider({
     };
 
     restoreSession();
-    return () => { active = false; };
+    return () => { active = false; window.clearTimeout(startupWatchdog); };
   }, [readAccessToken]);
 
 
