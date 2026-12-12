@@ -1,13 +1,15 @@
-import React from "react";
+import React, { Suspense } from "react";
 import { Capacitor } from "@capacitor/core";
 import ReactDOM from "react-dom/client";
-import App from "./App.jsx";
 import { ErrorBoundary } from "./components/common/ErrorBoundary.jsx";
 import { ThemeProvider } from "./components/hooks/useTheme.jsx";
 import { AuthProvider } from "./context/AuthContext.jsx";
 import { HistoryProvider } from "./context/HistoryContext.jsx";
-import { warmCrossReferenceDataset, warmFaithStudyCache } from "./components/study/studyMaterialCache.js";
 import "./index.css";
+
+// Load the full application after the lightweight browser entry has mounted.
+// This keeps the public web shell from waiting on every dashboard and hub module.
+const App = React.lazy(() => import("./App.jsx"));
 
 
 const CHUNK_RELOAD_KEY = "revelacode:chunk-reload-at";
@@ -111,9 +113,10 @@ if (typeof window !== "undefined") {
         if (navigator.onLine === false) return;
 
         Promise.resolve()
-          .then(() => warmFaithStudyCache())
-          .then((faithResult) => warmCrossReferenceDataset()
-            .then((referenceResult) => ({ faithResult, referenceResult })))
+          .then(() => import("./components/study/studyMaterialCache.js"))
+          .then(({ warmFaithStudyCache, warmCrossReferenceDataset }) => warmFaithStudyCache()
+            .then((faithResult) => warmCrossReferenceDataset()
+              .then((referenceResult) => ({ faithResult, referenceResult }))))
           .then(({ faithResult, referenceResult }) => {
             console.info("[RevelaCode offline] Android background cache warm-up finished.", {
               faith: faithResult?.source || "unavailable",
@@ -144,8 +147,12 @@ if (typeof window !== "undefined") {
     // when the browser is idle. Failures are isolated from the React application.
     const prepareOfflineStudy = () => {
       const runWhenIdle = () => {
-        Promise.resolve().then(() => warmFaithStudyCache()).catch(() => {});
-        Promise.resolve().then(() => warmCrossReferenceDataset()).catch(() => {});
+        import("./components/study/studyMaterialCache.js")
+          .then(({ warmFaithStudyCache, warmCrossReferenceDataset }) => Promise.all([
+            warmFaithStudyCache(),
+            warmCrossReferenceDataset(),
+          ]))
+          .catch(() => {});
         if ("serviceWorker" in navigator) {
           navigator.serviceWorker.register("/revelacode-sw.js").catch(() => {});
         }
@@ -170,7 +177,9 @@ root.render(
       <ThemeProvider>
         <AuthProvider>
           <HistoryProvider>
-            <App />
+            <Suspense fallback={<div className="flex min-h-screen items-center justify-center bg-slate-50 p-6 text-sm text-slate-500 dark:bg-slate-950 dark:text-slate-400" role="status">Loading RevelaCode…</div>}>
+              <App />
+            </Suspense>
           </HistoryProvider>
         </AuthProvider>
       </ThemeProvider>
