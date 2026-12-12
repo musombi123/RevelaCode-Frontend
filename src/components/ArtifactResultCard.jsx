@@ -54,7 +54,7 @@ export default function ArtifactResultCard({ artifact, onAction }) {
     ? primaryFormatFromFilename
     : formats[0] || "file";
   const exports = artifact.format_downloads && typeof artifact.format_downloads === "object"
-    ? artifact.format_downloads
+    ? Object.fromEntries(Object.entries(artifact.format_downloads).map(([format, url]) => [String(format).toUpperCase(), url]))
     : {};
   const preview = artifact.preview && typeof artifact.preview === "object" ? artifact.preview : {};
   const previewText = String(artifact.preview_text || preview.text || preview.content || "").trim();
