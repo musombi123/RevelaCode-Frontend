@@ -428,6 +428,7 @@ const normalizeChat = (
       Date.now(),
 
     titleLocked: chat.titleLocked === true,
+    titlePending: chat.titlePending === true,
   };
 };
 
@@ -1092,6 +1093,15 @@ export default function AIAssistantDashboard({
                     derivedTitle ||
                     "New Conversation",
 
+                  titleLocked: chat.titleLocked || (
+                    chat.title === "New Conversation" &&
+                    nextMessages.some((message) => message.role === "user")
+                  ),
+                  titlePending: chat.titlePending || (
+                    chat.title === "New Conversation" &&
+                    nextMessages.some((message) => message.role === "user")
+                  ),
+
                   messages:
                     nextMessages,
 
@@ -1126,6 +1136,7 @@ export default function AIAssistantDashboard({
         ...chat,
         title: cleaned || String(firstUserText).trim().slice(0, 45) || "New Conversation",
         titleLocked: manual && Boolean(cleaned),
+        titlePending: false,
         updatedAt: Date.now(),
       };
     }));
@@ -1146,8 +1157,8 @@ export default function AIAssistantDashboard({
       const generated = String(payload?.title || "").replace(/\s+/g, " ").trim().slice(0, 60);
       if (!response.ok || !generated) return;
       setChats((previous) => previous.map((chat) => (
-        chat.id === chatId && !chat.titleLocked
-          ? { ...chat, title: generated, titleLocked: false, updatedAt: Date.now() }
+        chat.id === chatId && (!chat.titleLocked || chat.titlePending)
+          ? { ...chat, title: generated, titleLocked: false, titlePending: false, updatedAt: Date.now() }
           : chat
       )));
     } catch {
@@ -1286,16 +1297,7 @@ export default function AIAssistantDashboard({
           ? messages.slice(0, editIndex)
           : messages;
 
-        const fallbackTitle =
-          attachedFile?.name ||
-          cleaned ||
-          "New Conversation";
-
-        const chatId =
-          activeChatId ||
-          ensureActiveChat(
-            fallbackTitle
-          );
+        const chatId = activeChatId || ensureActiveChat("New Conversation");
 
         const userDisplayText =
           cleaned ||
@@ -1575,7 +1577,10 @@ export default function AIAssistantDashboard({
               hub: "workspace",
               emotion: "neutral",
             }).catch((memoryError) => recordLocalDiagnostic("conversation-memory", memoryError));
-            void applyAIGeneratedTitle(chatId, userDisplayText, resultText);
+            void applyAIGeneratedTitle(chatId, [...currentMessages.filter((item) => item.role === "user" || item.role === "assistant").slice(-6), { role: "user", text: userDisplayText }]
+              .map((item) => String(item.role || "user") + ": " + String(item.text || "").slice(0, 1800))
+              .join("\n\n")
+              .slice(-10000), resultText);
             return;
           }
 
@@ -2105,7 +2110,10 @@ export default function AIAssistantDashboard({
               return updated;
             }
           );
-          void applyAIGeneratedTitle(chatId, userDisplayText, normalized.text);
+          void applyAIGeneratedTitle(chatId, [...currentMessages.filter((item) => item.role === "user" || item.role === "assistant").slice(-6), { role: "user", text: userDisplayText }]
+              .map((item) => String(item.role || "user") + ": " + String(item.text || "").slice(0, 1800))
+              .join("\n\n")
+              .slice(-10000), normalized.text);
           if (humanizerIntent) {
             setHumanizerSeedText(directHumanizerText || normalized.text);
             setHumanizerOpen(true);
