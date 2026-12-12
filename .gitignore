@@ -95,6 +95,3 @@ gradlew.bat
 Thumbs.db
 desktop.ini
 '@ | Set-Content -Path .gitignore -Encoding utf8
-
-# Generated NEXORA nested build output (source lives in apps/nexora/).
-public/dev_nexora/
