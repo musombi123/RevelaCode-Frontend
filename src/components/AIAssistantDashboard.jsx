@@ -2162,7 +2162,7 @@ export default function AIAssistantDashboard({
           // Use local reasoning only when explicitly selected or when a network
           // failure prevents the hosted service from responding. Never mask a
           // provider/model pipeline error or a failed workspace operation.
-          const localFallback = !workspaceRequested && !isProviderPipelineFailure && (freeMode || isNetworkFailure)
+          const localFallback = !workspaceRequested && !attachedFile && !isProviderPipelineFailure && (freeMode || isNetworkFailure)
             ? answerLocally(cleaned || userDisplayText, recentContext)
             : "";
           const localFallbackNotice = freeMode
