@@ -1546,13 +1546,20 @@ export default function AIAssistantDashboard({
             const artifactView = buildWorkspaceArtifact(workspaceResult, safeTitle, workspacePayload.prompt);
             setWorkspaceArtifact(artifactView);
             updateLoadingStage("workspace-complete");
+            const generatedTextPreview = String(
+              workspaceResult?.content || workspaceResult?.preview_text ||
+              workspaceResult?.document?.content || workspaceResult?.document?.preview_text ||
+              workspaceResult?.artifact?.preview?.text || workspaceResult?.artifact?.preview?.content || ""
+            ).trim().slice(0, 12000);
             const resultText = workspaceResult?.task === "analytics"
-              ? "Dataset analysis completed. " + (workspaceResult.analysis?.row_count ?? "The supplied") + " rows processed; the workbook and any generated chart are available in the workspace."
+              ? "Dataset analysis completed. " + (workspaceResult.analysis?.row_count ?? "The supplied") + " rows processed; the workbook and any generated chart are available below."
               : workspaceResult?.campaign?.headline
-                ? "Campaign created: " + workspaceResult.campaign.headline + ". Open the workspace to review the campaign copy, poster and document."
+                ? "Campaign created: " + workspaceResult.campaign.headline + ". The campaign copy and downloadable media are available below."
                 : workspaceResult?.image?.url
-                  ? "Your image is ready. Open the workspace to preview it and access available formats."
-                  : "Your " + (workspaceResult?.format || workspaceResult?.task || "requested") + " artifact is ready. Open the workspace to preview or download it.";
+                  ? "Your image is ready. Preview it below and download the requested format."
+                  : generatedTextPreview
+                    ? generatedTextPreview
+                    : "Your " + (workspaceResult?.format || workspaceResult?.task || "requested") + " artifact is ready. Preview and download it below.";
             const assistantMessage = {
               id: loadingId,
               role: "assistant",
