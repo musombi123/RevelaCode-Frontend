@@ -61,7 +61,7 @@ const NAVIGATION = [
         label: "Public website",
         icon: Globe,
         path: "elimu/website",
-        roles: ["owner"],
+        roles: ["owner", "principal"],
       },
       {
         id: "portal-requests",
