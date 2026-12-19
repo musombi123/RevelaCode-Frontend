@@ -197,11 +197,11 @@ export default function ElimuLegacyImport({ api, school }) {
       </div>
 
       <div className="space-y-5 p-5 sm:p-7">
-        <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950 dark:border-amber-900/60 dark:bg-amber-950/25 dark:text-amber-100">
-          <ShieldCheck size={19} className="mt-0.5 shrink-0" />
+        <div className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700 dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-200">
+          <ShieldCheck size={19} className="mt-0.5 shrink-0 text-emerald-600" />
           <div>
-            <p className="font-bold">First, appoint the school Principal</p>
-            <p className="mt-1 leading-6">The School Owner must invite one Principal in Manage Staff before the migration can start. Staff accounts, school ownership and teacher assignments are not imported from a file; invite or link staff through Elimu so account access stays secure.</p>
+            <p className="font-bold">Secure school access</p>
+            <p className="mt-1 leading-6">Elimu verifies the active school membership and Principal appointment when migration starts. Staff accounts, school ownership and teacher assignments are managed through Elimu and are never imported from an export file.</p>
           </div>
         </div>
 
