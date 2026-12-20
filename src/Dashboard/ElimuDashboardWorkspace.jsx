@@ -321,7 +321,7 @@ function canAccessRoleRoute(role, path, responsibilities = [], isTeachingStaff =
     director_of_studies: [
       "elimu/students", "elimu/classes", "elimu/lessons", "elimu/assignments",
       "elimu/assessments", "elimu/exams", "elimu/attendance", "elimu/timetable",
-      "elimu/cbc", "elimu/reports", "elimu/documents", "elimu/calendar",
+      "elimu/cbc", "elimu/reports", "elimu/calendar",
     ],
     deputy_principal: [
       "elimu/students", "elimu/classes", "elimu/lessons", "elimu/assignments",
@@ -335,7 +335,7 @@ function canAccessRoleRoute(role, path, responsibilities = [], isTeachingStaff =
     ],
     exam_coordinator: [
       "elimu/students", "elimu/classes", "elimu/lessons", "elimu/assessments",
-      "elimu/exams", "elimu/attendance", "elimu/timetable", "elimu/cbc",
+      "elimu/exams", "elimu/timetable", "elimu/cbc",
       "elimu/reports", "elimu/calendar",
     ],
   };
