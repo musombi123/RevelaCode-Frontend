@@ -641,6 +641,15 @@ export default function AIAssistantDashboard({
         if (data?.available === true && data?.domain === "elimu") {
           setElimuContext(data);
           setElimuContextStatus("ready");
+        } else if (
+          data?.domain === "elimu" &&
+          data?.reason === "active_school_required" &&
+          Array.isArray(data?.school_options)
+        ) {
+          // Preserve verified school choices so RevelaAI can ask the user
+          // to select one instead of silently choosing a tenant.
+          setElimuContext(data);
+          setElimuContextStatus("selection_required");
         } else {
           setElimuContext(null);
           setElimuContextStatus("unavailable");
@@ -1896,7 +1905,7 @@ export default function AIAssistantDashboard({
                         "The school context is read-only orientation data, not permission to read every student, finance, staff, or academic record. For record-level questions, use only an explicitly authorized Elimu data operation; if none is available, explain that limitation.",
                         "The active page is " + String(location.pathname || "/") + ". Explain the actual workflow relevant to this page when possible.",
                         elimuContext
-                          ? "VERIFIED ELIMU CONTEXT (backend-authoritative): " + JSON.stringify(elimuContext)
+                          ? "VERIFIED ELIMU CONTEXT (backend-authoritative): " + JSON.stringify(elimuContext) + (elimuContextStatus === "selection_required" ? " MULTI-SCHOOL SAFETY: The school_options are verified memberships only. Ask the user to select one by its displayed school_name. Do not choose a school automatically. Use only the selected option's exact school_id for read tools; the backend will independently verify permission." : "")
                           : "VERIFIED ELIMU CONTEXT: unavailable (" + String(elimuContextStatus) + "). Do not assume the school, role, or school records. Ask the user to confirm their active Elimu workspace or explain that context could not be loaded.",
                       ].join("\n"),
                     }] : []),
