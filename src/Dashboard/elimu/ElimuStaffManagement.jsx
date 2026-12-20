@@ -31,7 +31,16 @@ const ROLE_LABELS = {
   registrar: "Registrar",
   storekeeper: "Storekeeper",
   librarian: "School Librarian",
+  exam_coordinator: "Examination Coordinator",
 };
+
+const RESPONSIBILITY_OPTIONS = [
+  { value: "registrar", label: "Registrar" },
+  { value: "director_of_studies", label: "Director of Studies" },
+  { value: "deputy_principal", label: "Deputy Principal" },
+  { value: "deputy_head_teacher", label: "Deputy Head Teacher" },
+  { value: "exam_coordinator", label: "Examination Coordinator" },
+];
 
 function unwrap(value) {
   let current = value;
@@ -154,6 +163,9 @@ export default function ElimuStaffManagement({ access, school, role, onNavigate 
     expires_in_days: "7",
     department: "",
     store: "",
+    job_title: "",
+    responsibilities: [],
+    is_teaching_staff: role !== "owner",
   });
 
   const schoolName = school?.name || school?.school_name || school?.institution_name || "your school";
@@ -224,6 +236,15 @@ export default function ElimuStaffManagement({ access, school, role, onNavigate 
     setForm((current) => ({ ...current, [field]: value }));
   };
 
+  const toggleResponsibility = (value) => {
+    setForm((current) => ({
+      ...current,
+      responsibilities: current.responsibilities.includes(value)
+        ? current.responsibilities.filter((item) => item !== value)
+        : [...current.responsibilities, value],
+    }));
+  };
+
   const handleInvite = async (event) => {
     event.preventDefault();
     if (!canManage || submitting) return;
@@ -236,11 +257,14 @@ export default function ElimuStaffManagement({ access, school, role, onNavigate 
       const response = await api.inviteStaff({
         email,
         role: form.role,
+        responsibilities: form.responsibilities,
+        is_teaching_staff: form.role === "teacher" ? true : form.is_teaching_staff,
         expires_in_days: Number(form.expires_in_days || 7),
         identity: { email, display_name: displayName || undefined },
         employment: {
           department: form.department.trim() || undefined,
           store: form.store.trim() || undefined,
+          job_title: form.job_title.trim() || undefined,
         },
       });
       const result = unwrap(response) || {};
@@ -249,7 +273,7 @@ export default function ElimuStaffManagement({ access, school, role, onNavigate 
       let deliveryErrorMessage = "";
       if (emailSent) {
         setNotice(`Invitation email accepted by the mail provider for ${email} as ${ROLE_LABELS[form.role] || form.role}.`);
-        setForm({ display_name: "", email: "", role: "teacher", expires_in_days: "7", department: "", store: "" });
+        setForm({ display_name: "", email: "", role: "teacher", expires_in_days: "7", department: "", store: "", job_title: "", responsibilities: [], is_teaching_staff: true });
       } else {
         const deliveryError = invitation.email_error || result.delivery_message || "The mail provider did not confirm acceptance. Check RESEND_API_KEY and EMAIL_FROM in the backend environment.";
         deliveryErrorMessage = `The invitation record was created for ${email}, but the email was not sent. ${deliveryError}`;
@@ -440,7 +464,10 @@ export default function ElimuStaffManagement({ access, school, role, onNavigate 
           <form onSubmit={handleInvite} className="mt-5 space-y-4">
             <div><label htmlFor="elimu-staff-name" className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">Invitee name (optional)</label><input id="elimu-staff-name" name="display_name" autoComplete="name" value={form.display_name} onChange={(event) => changeForm("display_name", event.target.value)} placeholder="e.g. Jane Wanjiku" className="min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-white" /></div>
             <div><label htmlFor="elimu-staff-email" className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">Invitee email address</label><input id="elimu-staff-email" name="email" type="email" autoComplete="email" required value={form.email} onChange={(event) => changeForm("email", event.target.value)} placeholder="person@example.com" className="min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-white" /><p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">They must register or sign in with this exact email address.</p></div>
-            <div><label htmlFor="elimu-staff-role" className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">School role</label><select id="elimu-staff-role" name="role" required value={form.role} onChange={(event) => changeForm("role", event.target.value)} className="min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-white">{ROLE_OPTIONS.map((option) => <option key={option.value} value={option.value} disabled={option.value === "principal" && !canInvitePrincipal}>{option.label}{option.value === "principal" && principalAssigned ? " (already assigned)" : option.value === "principal" && role !== "owner" ? " (owner only)" : ""}</option>)}</select><p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">Owner permissions cannot be granted from staff management.</p></div>
+            <div><label htmlFor="elimu-staff-role" className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">Primary appointment</label><select id="elimu-staff-role" name="role" required value={form.role} onChange={(event) => { const nextRole = event.target.value; changeForm("role", nextRole); if (nextRole === "teacher") changeForm("is_teaching_staff", true); else if (["bursar", "storekeeper", "librarian"].includes(nextRole)) changeForm("is_teaching_staff", false); }} className="min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-white">{ROLE_OPTIONS.map((option) => <option key={option.value} value={option.value} disabled={option.value === "principal" && !canInvitePrincipal}>{option.label}{option.value === "principal" && principalAssigned ? " (already assigned)" : option.value === "principal" && role !== "owner" ? " (owner only)" : ""}</option>)}</select><p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">This is the person's primary school appointment. Additional responsibilities are assigned separately; no second account is needed.</p></div>
+            <div><label htmlFor="elimu-staff-job-title" className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">School title (optional)</label><input id="elimu-staff-job-title" name="job_title" value={form.job_title} onChange={(event) => changeForm("job_title", event.target.value)} placeholder="e.g. Deputy Head Teacher, Director of Studies" className="min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-white" /><p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">Use the title your school recognizes. This label does not grant permissions by itself.</p></div>
+            <fieldset className="rounded-xl border border-slate-200 p-3 dark:border-slate-800"><legend className="px-1 text-xs font-semibold text-slate-700 dark:text-slate-200">Additional responsibilities</legend><div className="grid gap-2 sm:grid-cols-2">{RESPONSIBILITY_OPTIONS.map((item) => <label key={item.value} className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-900"><input type="checkbox" checked={form.responsibilities.includes(item.value)} onChange={() => toggleResponsibility(item.value)} className="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500" />{item.label}</label>)}</div><p className="mt-2 text-xs leading-5 text-slate-500 dark:text-slate-400">These duties are added to the same staff account. Each has a limited permission profile.</p></fieldset>
+            <label className="flex items-start gap-2 rounded-xl border border-slate-200 p-3 text-sm text-slate-700 dark:border-slate-800 dark:text-slate-200"><input type="checkbox" checked={form.role === "teacher" ? true : form.is_teaching_staff} disabled={form.role === "teacher"} onChange={(event) => changeForm("is_teaching_staff", event.target.checked)} className="mt-0.5 h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500" /><span><strong>Also has teaching assignments</strong><span className="mt-0.5 block text-xs leading-5 text-slate-500 dark:text-slate-400">Enable this for a Registrar, Deputy Principal or other appointment who also teaches. Bursar and Storekeeper remain non-teaching unless explicitly enabled.</span></span></label>
             <div><label htmlFor="elimu-staff-department" className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">Department (optional)</label><input id="elimu-staff-department" name="department" value={form.department} onChange={(event) => changeForm("department", event.target.value)} placeholder="e.g. Languages, Science, Finance" className="min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-white" /></div>
             <div><label htmlFor="elimu-staff-store" className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">Store assignment (optional)</label><input id="elimu-staff-store" name="store" value={form.store} onChange={(event) => changeForm("store", event.target.value)} placeholder="e.g. Science store" className="min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-white" /></div>
             <div><label htmlFor="elimu-staff-expiry" className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">Invitation validity</label><select id="elimu-staff-expiry" name="expires_in_days" value={form.expires_in_days} onChange={(event) => changeForm("expires_in_days", event.target.value)} className="min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-white"><option value="1">1 day</option><option value="3">3 days</option><option value="7">7 days</option><option value="14">14 days</option><option value="30">30 days</option></select></div>
@@ -453,7 +480,7 @@ export default function ElimuStaffManagement({ access, school, role, onNavigate 
           <div className="mt-5 overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
             {loading && !staff.length ? <div className="py-8 text-center text-sm text-slate-500"><RefreshCw size={18} className="mx-auto mb-2 animate-spin" />Loading school staff…</div> : staff.length ? (
               <table className="min-w-full divide-y divide-slate-200 text-left dark:divide-slate-800">
-                <thead className="bg-slate-50 dark:bg-slate-900"><tr>{["Role", "ID", "Contact", "Department", "Status", "Courses", "Action"].map((label) => <th key={label} className="whitespace-nowrap px-3 py-3 text-[10px] font-extrabold uppercase tracking-wide text-slate-500 dark:text-slate-400">{label}</th>)}</tr></thead>
+                <thead className="bg-slate-50 dark:bg-slate-900"><tr>{["Primary appointment", "Additional duties", "ID", "Contact", "Department", "Status", "Teaching", "Courses", "Action"].map((label) => <th key={label} className="whitespace-nowrap px-3 py-3 text-[10px] font-extrabold uppercase tracking-wide text-slate-500 dark:text-slate-400">{label}</th>)}</tr></thead>
                 <tbody className="divide-y divide-slate-100 bg-white dark:divide-slate-800 dark:bg-slate-950">
                   {staff.map((member, index) => {
                     const userId = String(member?.user_id || member?.userId || member?.revelacode_user_id || "");
@@ -466,11 +493,13 @@ export default function ElimuStaffManagement({ access, school, role, onNavigate 
                     const contact = member?.identity?.email || member?.email || member?.identity?.phone || member?.phone || member?.contact || "—";
                     return <tr key={member?._id || userId || index} className="align-top hover:bg-slate-50/70 dark:hover:bg-slate-900/60">
                       <td className="whitespace-nowrap px-3 py-3 text-xs font-bold text-slate-800 dark:text-slate-100">{ROLE_LABELS[memberRole] || text(memberRole, "Staff")}</td>
+                      <td className="min-w-[170px] px-3 py-3 text-xs text-slate-600 dark:text-slate-300">{responsibilities.length ? responsibilities.join(", ") : "—"}</td>
                       <td className="whitespace-nowrap px-3 py-3 text-xs text-slate-600 dark:text-slate-300">{text(member?.staff_id || member?.employment?.employee_number || userId)}</td>
                       <td className="max-w-[230px] px-3 py-3 text-xs text-slate-700 dark:text-slate-300"><span className="block break-all font-semibold">{staffName(member)}</span><span className="mt-1 block break-all text-slate-500">{contact}</span></td>
                       <td className="whitespace-nowrap px-3 py-3 text-xs text-slate-600 dark:text-slate-300">{text(member?.employment?.department || member?.department)}</td>
                       <td className="whitespace-nowrap px-3 py-3"><StatusPill tone={status === "active" ? "green" : status === "suspended" ? "amber" : "slate"}>{status.replace(/[_-]+/g, " ")}</StatusPill></td>
-                      <td className="max-w-[210px] px-3 py-3 text-xs text-slate-600 dark:text-slate-300">{memberRole === "teacher" ? text(Array.isArray(courses) ? courses.join(", ") : courses) : "—"}</td>
+                      <td className="whitespace-nowrap px-3 py-3 text-xs text-slate-600 dark:text-slate-300">{isTeachingStaff ? "Yes" : "No"}</td>
+                      <td className="max-w-[210px] px-3 py-3 text-xs text-slate-600 dark:text-slate-300">{isTeachingStaff ? text(Array.isArray(courses) ? courses.join(", ") : courses) : "—"}</td>
                       <td className="whitespace-nowrap px-3 py-3">{canRemove ? <div className="flex flex-wrap gap-2">{role === "principal" && <Button type="button" disabled={Boolean(busyStaffId)} onClick={() => openTransferRequest(member)}><ClipboardList size={14} /> Transfer</Button>}<Button type="button" variant="danger" disabled={Boolean(busyStaffId)} onClick={() => setPendingRemoval(member)}><Users size={14} /> {role === "owner" ? "Remove" : "Request removal"}</Button></div> : isSelf ? <StatusPill>Current account</StatusPill> : <span className="text-xs text-slate-400">Protected</span>}</td>
                     </tr>;
                   })}
@@ -513,7 +542,7 @@ export default function ElimuStaffManagement({ access, school, role, onNavigate 
             const mailFailed = invitation?.email_status === "failed";
             const busy = Boolean(invitationId && busyInvitationId === invitationId);
             const tone = status === "accepted" ? "green" : (mailFailed ? "red" : status === "invited" ? (invitation?.email_status === "sent" ? "blue" : "amber") : "slate");
-            return <article key={invitationId || index} className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 lg:flex-row lg:items-center"><div className="flex min-w-0 flex-1 items-start gap-3"><span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${mailFailed ? "bg-red-50 text-red-700 dark:bg-red-500/10 dark:text-red-300" : "bg-slate-100 text-slate-600 dark:bg-slate-900 dark:text-slate-300"}`}>{mailFailed ? <AlertCircle size={18} /> : status === "accepted" ? <CheckCircle2 size={18} /> : <Mail size={18} />}</span><div className="min-w-0 flex-1"><p className="break-all text-sm font-semibold text-slate-900 dark:text-white">{text(invitation?.email, "Unknown recipient")}</p><p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{invitationName(invitation)} · {ROLE_LABELS[String(invitation?.role || "").toLowerCase()] || text(invitation?.role, "Staff role")}</p><div className="mt-2 flex flex-wrap items-center gap-2"><StatusPill tone={tone}>{invitationStatusLabel(invitation)}</StatusPill><span className="inline-flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400"><Clock size={12} />Expires {formatDate(invitation?.expires_at)}</span></div>{mailFailed && <p className="mt-2 text-xs leading-5 text-red-700 dark:text-red-300">{text(invitation?.email_error, "Email delivery failed. Check the backend email-provider configuration and resend.")}{invitation?.email_error_code ? ` (Code: ${invitation.email_error_code})` : ""}</p>}</div></div><div className="flex flex-wrap gap-2 lg:justify-end">{isPending && <><Button type="button" disabled={busy || Boolean(busyInvitationId)} onClick={() => void handleResend(invitation)}>{busy ? <RefreshCw size={14} className="animate-spin" /> : <RefreshCw size={14} />}Resend email</Button><Button type="button" variant="danger" disabled={busy || Boolean(busyInvitationId)} onClick={() => void handleRevokeInvitation(invitation)}><X size={14} /> Revoke</Button></>}</div></article>;
+            return <article key={invitationId || index} className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 lg:flex-row lg:items-center"><div className="flex min-w-0 flex-1 items-start gap-3"><span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${mailFailed ? "bg-red-50 text-red-700 dark:bg-red-500/10 dark:text-red-300" : "bg-slate-100 text-slate-600 dark:bg-slate-900 dark:text-slate-300"}`}>{mailFailed ? <AlertCircle size={18} /> : status === "accepted" ? <CheckCircle2 size={18} /> : <Mail size={18} />}</span><div className="min-w-0 flex-1"><p className="break-all text-sm font-semibold text-slate-900 dark:text-white">{text(invitation?.email, "Unknown recipient")}</p><p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{invitationName(invitation)} · {ROLE_LABELS[String(invitation?.role || "").toLowerCase()] || text(invitation?.role, "Staff role")}{Array.isArray(invitation?.responsibilities) && invitation.responsibilities.length ? ` · ${invitation.responsibilities.map((item) => RESPONSIBILITY_OPTIONS.find((option) => option.value === item)?.label || item).join(", ")}` : ""}</p><div className="mt-2 flex flex-wrap items-center gap-2"><StatusPill tone={tone}>{invitationStatusLabel(invitation)}</StatusPill><span className="inline-flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400"><Clock size={12} />Expires {formatDate(invitation?.expires_at)}</span></div>{mailFailed && <p className="mt-2 text-xs leading-5 text-red-700 dark:text-red-300">{text(invitation?.email_error, "Email delivery failed. Check the backend email-provider configuration and resend.")}{invitation?.email_error_code ? ` (Code: ${invitation.email_error_code})` : ""}</p>}</div></div><div className="flex flex-wrap gap-2 lg:justify-end">{isPending && <><Button type="button" disabled={busy || Boolean(busyInvitationId)} onClick={() => void handleResend(invitation)}>{busy ? <RefreshCw size={14} className="animate-spin" /> : <RefreshCw size={14} />}Resend email</Button><Button type="button" variant="danger" disabled={busy || Boolean(busyInvitationId)} onClick={() => void handleRevokeInvitation(invitation)}><X size={14} /> Revoke</Button></>}</div></article>;
           }) : <div className="py-8 text-center"><Mail size={24} className="mx-auto text-slate-300 dark:text-slate-600" /><p className="mt-3 text-sm font-semibold text-slate-700 dark:text-slate-200">No invitations yet</p><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Invitations you send will appear here with their delivery and acceptance status.</p></div>}
         </div>
       </section>
