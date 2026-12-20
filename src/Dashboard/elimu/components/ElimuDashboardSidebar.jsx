@@ -394,6 +394,7 @@ export default function ElimuDashboardSidebar({
   const isTeachingStaff = typeof teachingValue === "boolean" ? teachingValue : role === "teacher";
 
   const dutyNavigation = {
+    registrar: ["students", "classes", "lessons", "assignments", "assessments", "exam-centre", "attendance", "timetable", "cbc", "reports", "intelligence", "documents", "calendar"],
     director_of_studies: ["students", "classes", "lessons", "assignments", "assessments", "exam-centre", "attendance", "timetable", "cbc", "reports", "documents", "calendar"],
     deputy_principal: ["students", "classes", "lessons", "assignments", "assessments", "exam-centre", "attendance", "timetable", "cbc", "reports", "documents", "calendar"],
     deputy_head_teacher: ["students", "classes", "lessons", "assignments", "assessments", "exam-centre", "attendance", "timetable", "cbc", "reports", "calendar"],
@@ -446,7 +447,6 @@ export default function ElimuDashboardSidebar({
     items: group.items.filter((item) => {
       // Only display items available to the current role.
       const visibleByDuty = dutyValues.some((duty) => {
-        if (duty === "registrar") return item.roles.includes("registrar");
         return (dutyNavigation[duty] || []).includes(item.id);
       });
       const visibleByTeaching = isTeachingStaff && item.roles.includes("teacher");
