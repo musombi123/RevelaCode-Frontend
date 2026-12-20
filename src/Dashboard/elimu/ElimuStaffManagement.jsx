@@ -490,6 +490,10 @@ export default function ElimuStaffManagement({ access, school, role, onNavigate 
                     const isSelf = Boolean(currentUserId && userId && userId === currentUserId);
                     const canRemove = !isOwner && !isSelf && Boolean(userId) && status !== "removed";
                     const courses = member?.teaching?.subjects || member?.subjects || member?.teaching?.learning_area_ids || [];
+                    const responsibilities = Array.isArray(member?.responsibilities)
+                      ? member.responsibilities.map((item) => RESPONSIBILITY_OPTIONS.find((option) => option.value === item)?.label || item)
+                      : [];
+                    const isTeachingStaff = Boolean(member?.is_teaching_staff ?? (memberRole === "teacher"));
                     const contact = member?.identity?.email || member?.email || member?.identity?.phone || member?.phone || member?.contact || "—";
                     return <tr key={member?._id || userId || index} className="align-top hover:bg-slate-50/70 dark:hover:bg-slate-900/60">
                       <td className="whitespace-nowrap px-3 py-3 text-xs font-bold text-slate-800 dark:text-slate-100">{ROLE_LABELS[memberRole] || text(memberRole, "Staff")}</td>
