@@ -394,11 +394,11 @@ export default function ElimuDashboardSidebar({
   const isTeachingStaff = typeof teachingValue === "boolean" ? teachingValue : role === "teacher";
 
   const dutyNavigation = {
-    registrar: ["students", "classes", "lessons", "assignments", "assessments", "exam-centre", "attendance", "timetable", "cbc", "reports", "intelligence", "documents", "calendar"],
-    director_of_studies: ["students", "classes", "lessons", "assignments", "assessments", "exam-centre", "attendance", "timetable", "cbc", "reports", "documents", "calendar"],
+    registrar: ["students", "classes", "lessons", "assignments", "assessments", "exam-centre", "attendance", "timetable", "cbc", "reports", "intelligence", "calendar"],
+    director_of_studies: ["students", "classes", "lessons", "assignments", "assessments", "exam-centre", "attendance", "timetable", "cbc", "reports", "calendar"],
     deputy_principal: ["students", "classes", "lessons", "assignments", "assessments", "exam-centre", "attendance", "timetable", "cbc", "reports", "documents", "calendar"],
     deputy_head_teacher: ["students", "classes", "lessons", "assignments", "assessments", "exam-centre", "attendance", "timetable", "cbc", "reports", "calendar"],
-    exam_coordinator: ["students", "classes", "lessons", "assessments", "exam-centre", "attendance", "timetable", "cbc", "reports", "calendar"],
+    exam_coordinator: ["students", "classes", "lessons", "assessments", "exam-centre", "timetable", "cbc", "reports", "calendar"],
   };
 
   const roleLabel =
