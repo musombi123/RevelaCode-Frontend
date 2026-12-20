@@ -233,14 +233,14 @@ const NAVIGATION = [
         label: "Automation",
         icon: Activity,
         path: "elimu/automation",
-        roles: ["owner", "principal"],
+        roles: ["owner", "principal", "registrar"],
       },
       {
         id: "sync",
-        label: "Synchronization",
+        label: "Synchronization & imports",
         icon: ArrowLeftRight,
         path: "elimu/sync",
-        roles: ["owner", "principal"],
+        roles: ["owner", "principal", "registrar"],
       },
       {
         id: "settings",
