@@ -286,6 +286,7 @@ function canAccessRoleRoute(role, path) {
       "elimu/assignments", "elimu/assessments", "elimu/exams",
       "elimu/attendance", "elimu/timetable", "elimu/cbc",
       "elimu/reports", "elimu/documents", "elimu/calendar",
+      "elimu/sync", "elimu/automation",
     ],
     teacher: [
       "elimu/students", "elimu/classes", "elimu/lessons",
@@ -296,7 +297,7 @@ function canAccessRoleRoute(role, path) {
   };
 
   const denied = {
-    registrar: ["elimu/fees", "elimu/reports/fees", "elimu/inventory", "elimu/library", "elimu/staff", "elimu/settings", "elimu/sync", "elimu/automation", "elimu/website", "elimu/media", "elimu/portal-requests"],
+    registrar: ["elimu/fees", "elimu/reports/fees", "elimu/inventory", "elimu/library", "elimu/staff", "elimu/settings", "elimu/website", "elimu/media", "elimu/portal-requests"],
     teacher: ["elimu/fees", "elimu/reports/fees", "elimu/inventory", "elimu/library", "elimu/staff", "elimu/settings", "elimu/sync", "elimu/automation", "elimu/website", "elimu/media", "elimu/portal-requests"],
     bursar: ["elimu/staff", "elimu/students", "elimu/classes", "elimu/lessons", "elimu/assignments", "elimu/assessments", "elimu/exams", "elimu/attendance", "elimu/timetable", "elimu/cbc", "elimu/calendar", "elimu/documents", "elimu/inventory", "elimu/library", "elimu/sync", "elimu/automation", "elimu/settings", "elimu/website", "elimu/media", "elimu/portal-requests"],
     storekeeper: ["elimu/staff", "elimu/students", "elimu/classes", "elimu/lessons", "elimu/assignments", "elimu/assessments", "elimu/exams", "elimu/attendance", "elimu/timetable", "elimu/cbc", "elimu/fees", "elimu/reports", "elimu/calendar", "elimu/documents", "elimu/library", "elimu/sync", "elimu/automation", "elimu/settings", "elimu/website", "elimu/media", "elimu/portal-requests"],
