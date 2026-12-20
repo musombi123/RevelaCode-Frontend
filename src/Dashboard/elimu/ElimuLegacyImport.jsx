@@ -238,7 +238,7 @@ export default function ElimuLegacyImport({ api, school }) {
                       event.target.value = "";
                       return;
                     }
-                    if (selected && !/\\.(zip|json|csv|xlsx)$/i.test(selected.name)) {
+                    if (selected && !/\.(zip|json|csv|xlsx)$/i.test(selected.name)) {
                       setError("Unsupported file type. Choose a ZIP, JSON, CSV or XLSX export.");
                       event.target.value = "";
                       return;
