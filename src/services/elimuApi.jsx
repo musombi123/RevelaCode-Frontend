@@ -1018,6 +1018,13 @@ export function createElimuApiClient({
     getElimuLegacyImportStatus: (importId, options) =>
       get(`sync/import/status/${pathSegment(importId, "import ID")}`, undefined, options),
 
+    getElimuLegacyImportBatchDetails: (importId, { offset = 0, limit = 20 } = {}, options) =>
+      get(
+        `sync/import/status/${pathSegment(importId, "import ID")}/batches`,
+        { offset, limit },
+        options,
+      ),
+
     getSyncConnection: (connectionId, options) =>
       get(
         `sync/connections/${pathSegment(connectionId, "connection ID")}`,

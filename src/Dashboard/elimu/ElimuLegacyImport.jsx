@@ -64,12 +64,33 @@ function ElimuLegacyImportContent({ api, school }) {
   const [running, setRunning] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [batchDetails, setBatchDetails] = useState([]);
+  const [batchOffset, setBatchOffset] = useState(0);
+  const [batchHasMore, setBatchHasMore] = useState(false);
+  const [loadingDetails, setLoadingDetails] = useState(false);
 
   const updateJob = useCallback((response) => {
     const data = summaryFrom(response);
     setJob((previous) => ({ ...(previous || {}), ...data }));
     return data;
   }, []);
+
+  const loadBatchDetails = async (importId, offset = 0, append = false) => {
+    if (!importId || loadingDetails) return;
+    setLoadingDetails(true);
+    try {
+      const response = await api.getElimuLegacyImportBatchDetails(importId, { offset, limit: 20 });
+      const data = summaryFrom(response);
+      const batches = Array.isArray(data.batches) ? data.batches : [];
+      setBatchDetails((previous) => append ? [...previous, ...batches] : batches);
+      setBatchOffset(offset + batches.length);
+      setBatchHasMore(Boolean(data.has_more));
+    } catch (requestError) {
+      setError(requestError?.message || "Could not load row-level import details.");
+    } finally {
+      setLoadingDetails(false);
+    }
+  };
 
   const handlePreview = async (event) => {
     event.preventDefault();
@@ -110,14 +131,17 @@ function ElimuLegacyImportContent({ api, school }) {
       shouldRetry = false;
       const next = updateJob(response);
       if (next.complete || next.status === "completed") {
+        await loadBatchDetails(importId);
         setNotice("Migration completed. Review the created/updated counts and any manual conflicts below.");
         return;
       }
       if (next.needs_retry || next.status === "paused") {
-        setNotice("The migration is paused at a failed batch. Review the error, then use Retry / continue. Successfully processed batches remain recorded.");
+        await loadBatchDetails(importId);
+        setNotice("The migration is paused at a failed batch. Review the row-level details, then use Retry / continue. Successfully processed batches remain recorded.");
         return;
       }
       if (next.status !== "running") {
+        await loadBatchDetails(importId);
         setNotice("Import status refreshed. Use Continue migration to resume processing.");
         return;
       }
@@ -169,7 +193,8 @@ function ElimuLegacyImportContent({ api, school }) {
     try {
       const response = await api.getElimuLegacyImportStatus(importId);
       updateJob(response);
-      setNotice("Import status refreshed from the server.");
+      await loadBatchDetails(importId);
+      setNotice("Import status and row-level batch details refreshed from the server.");
     } catch (requestError) {
       setError(requestError?.message || "Could not refresh import status.");
     }
@@ -235,6 +260,9 @@ function ElimuLegacyImportContent({ api, school }) {
                   setFile(null);
                   setPreview(null);
                   setJob(null);
+                  setBatchDetails([]);
+                  setBatchOffset(0);
+                  setBatchHasMore(false);
                   setError("");
                   setNotice("");
                   if (selected && selected.size > 25 * 1024 * 1024) {
@@ -302,6 +330,36 @@ function ElimuLegacyImportContent({ api, school }) {
             {[{label:"Records processed",value:active.processed_records},{label:"Created",value:active.created_records},{label:"Updated / merged",value:active.updated_records},{label:"Conflicts",value:active.conflict_records},{label:"Record errors",value:active.error_records},{label:"Failed batches",value:active.failed_batches},{label:"Successful records",value:active.successful_records},{label:"Status updated",value:displayTime(active.updated_at)}].map((item) => <div key={item.label} className="rounded-xl bg-slate-50 p-3 dark:bg-slate-900"><p className="text-xs text-slate-500">{item.label}</p><p className="mt-1 break-words text-base font-extrabold text-slate-950 dark:text-white">{typeof item.value === "number" ? item.value.toLocaleString("en-KE") : (item.value || "—")}</p></div>)}
           </div>
           {active.last_error && <p className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs leading-5 text-red-800 dark:border-red-900 dark:bg-red-950/30 dark:text-red-200">{active.last_error}</p>}
+          <div className="space-y-3 border-t border-slate-100 pt-4 dark:border-slate-800">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h4 className="text-sm font-bold text-slate-900 dark:text-white">Batch and row diagnostics</h4>
+                <p className="mt-1 text-xs text-slate-500">Shows row numbers, outcomes and validation errors without exposing imported student values.</p>
+              </div>
+              <button type="button" onClick={() => void loadBatchDetails(preview?.import_id || job?.import_id)} disabled={loadingDetails} className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 disabled:opacity-50 dark:border-slate-700 dark:text-slate-200">
+                {loadingDetails ? <Loader size={14} className="animate-spin" /> : <RefreshCw size={14} />} Load details
+              </button>
+            </div>
+            {batchDetails.length > 0 ? <div className="space-y-2">
+              {batchDetails.map((batch) => {
+                const recordResults = Array.isArray(batch.result?.record_results) ? batch.result.record_results : [];
+                const rowErrors = recordResults.filter((item) => item?.status === "error");
+                const rowConflicts = recordResults.filter((item) => ["conflict", "delete_conflict"].includes(item?.status));
+                return <div key={batch.sequence} className="rounded-xl border border-slate-200 p-3 dark:border-slate-800">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-xs font-bold text-slate-900 dark:text-white">Batch {batch.sequence} · {humanize(batch.entity_type)} · {Number(batch.record_count || 0).toLocaleString("en-KE")} rows</p>
+                    <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">{humanize(batch.status)}</span>
+                  </div>
+                  {batch.last_error && <p className="mt-2 rounded-lg bg-red-50 p-2 text-xs leading-5 text-red-800 dark:bg-red-950/30 dark:text-red-200">{batch.last_error}</p>}
+                  {rowErrors.length > 0 && <div className="mt-2 space-y-1">{rowErrors.map((item) => <p key={item.row} className="text-xs leading-5 text-red-700 dark:text-red-300">Row {item.row}: {item.error || "Record could not be processed."}</p>)}</div>}
+                  {rowConflicts.length > 0 && <p className="mt-2 text-xs leading-5 text-amber-700 dark:text-amber-300">{rowConflicts.length} row(s) require conflict review in Synchronization.</p>}
+                  {recordResults.length > 0 && rowErrors.length === 0 && rowConflicts.length === 0 && <p className="mt-2 text-xs text-emerald-700 dark:text-emerald-300">{recordResults.length} row outcomes recorded; no row-level errors in this batch.</p>}
+                  {recordResults.length === 0 && batch.status === "completed" && <p className="mt-2 text-xs text-slate-500">Batch counts are available; detailed row outcomes were not recorded for this batch.</p>}
+                </div>;
+              })}
+              {batchHasMore && <button type="button" onClick={() => void loadBatchDetails(preview?.import_id || job?.import_id, batchOffset, true)} disabled={loadingDetails} className="min-h-9 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 disabled:opacity-50 dark:border-slate-700 dark:text-slate-200">{loadingDetails ? "Loading…" : "Load next 20 batches"}</button>}
+            </div> : <p className="rounded-lg bg-slate-50 p-3 text-xs leading-5 text-slate-500 dark:bg-slate-900">No batch details loaded yet. Load details to inspect row outcomes.</p>}
+          </div>
           {isComplete && <p className="flex items-center gap-2 text-sm font-bold text-emerald-700 dark:text-emerald-300"><CheckCircle2 size={17} />Import batches have completed. Resolve any manual Sync conflicts from the Synchronization workspace.</p>}
           <p className="text-xs leading-5 text-slate-500">The preview expires after four hours. Completed batches are checkpointed; rerunning a failed request uses the same Elimu reconciliation engine. Existing cloud records are not automatically deleted, and conflicting edits remain visible for manual resolution.</p>
         </div>}
