@@ -1701,7 +1701,12 @@ export default function ElimuDashboardWorkspace({
               )}
 
               {isExamCenter && role && canAccessCurrentPath && (
-                <ElimuExamCentre role={role} school={school} onNavigate={handleNavigate} />
+                <ElimuExamCentre
+                  role={role}
+                  school={school}
+                  onNavigate={handleNavigate}
+                  canAuthorizeExams={role === "owner" || role === "principal" || role === "registrar" || responsibilities.includes("registrar")}
+                />
               )}
 
               {isInventoryCenter && role && canAccessCurrentPath && (
