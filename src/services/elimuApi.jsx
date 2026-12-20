@@ -679,6 +679,9 @@ export function createElimuApiClient({
       get("assessments/trends", params, options),
     getAssessmentLearnerInsights: (params, options) =>
       get("assessments/learner-insights", params, options),
+    getLearnerInterventions: (params, options) => get("interventions", params, options),
+    createLearnerIntervention: (data, options) => post("interventions", data, options),
+    updateLearnerIntervention: (id, data, options) => patch(`interventions/${encodeURIComponent(id)}`, data, options),
 
 
     createAssessment: (data, options) =>
