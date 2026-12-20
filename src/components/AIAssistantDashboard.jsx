@@ -1898,7 +1898,7 @@ export default function AIAssistantDashboard({
                         elimuContext
                           ? "VERIFIED ELIMU CONTEXT (backend-authoritative): " + JSON.stringify(elimuContext)
                           : "VERIFIED ELIMU CONTEXT: unavailable (" + String(elimuContextStatus) + "). Do not assume the school, role, or school records. Ask the user to confirm their active Elimu workspace or explain that context could not be loaded.",
-                      ].join("\\n"),
+                      ].join("\n"),
                     }] : []),
                     ...currentMessages.filter((item) => item.role === "user" || item.role === "assistant").slice(-12).map((item) => ({
                       role: item.role === "assistant" ? "assistant" : "user",
