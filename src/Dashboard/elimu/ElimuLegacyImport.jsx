@@ -176,6 +176,10 @@ export default function ElimuLegacyImport({ api, school }) {
   };
 
   const active = job || preview;
+  // Treat API payloads as untrusted input. A malformed preview must show an
+  // actionable error rather than crashing the whole workspace during render.
+  const previewEntities = Array.isArray(preview?.entities) ? preview.entities : [];
+  const previewWarnings = Array.isArray(preview?.warnings) ? preview.warnings : [];
   const totalBatches = Number(active?.total_batches || 0);
   const completedBatches = Number(active?.completed_batches || 0);
   const percent = Math.min(100, Math.max(0, Number(active?.progress_percent ?? (totalBatches ? Math.round(completedBatches * 100 / totalBatches) : 0))));
@@ -216,7 +220,32 @@ export default function ElimuLegacyImport({ api, school }) {
                   <span className="mt-0.5 block text-xs text-slate-500">Maximum 25 MB. ZIP packages may contain up to 100 data files.</span>
                 </span>
                 <Upload size={18} className="shrink-0 text-slate-400" />
-                <input className="sr-only" type="file" disabled={running || loadingPreview} accept=".zip,.json,.csv,.xlsx,application/json,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/zip" onChange={(event) => { setFile(event.target.files?.[0] || null); setPreview(null); setJob(null); setError(""); setNotice(""); }} />
+                <span className="shrink-0 rounded-lg border border-slate-300 px-3 py-2 text-xs font-bold text-slate-700 dark:border-slate-600 dark:text-slate-100">Browse</span>
+                <input
+                  className="sr-only"
+                  type="file"
+                  disabled={running || loadingPreview}
+                  accept=".zip,.json,.csv,.xlsx,application/json,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/zip"
+                  onChange={(event) => {
+                    const selected = event.target.files?.[0] || null;
+                    setFile(null);
+                    setPreview(null);
+                    setJob(null);
+                    setError("");
+                    setNotice("");
+                    if (selected && selected.size > 25 * 1024 * 1024) {
+                      setError("This file exceeds the 25 MB limit. Choose a smaller export or split it into ZIP packages.");
+                      event.target.value = "";
+                      return;
+                    }
+                    if (selected && !/\.(zip|json|csv|xlsx)$/i.test(selected.name)) {
+                      setError("Unsupported file type. Choose a ZIP, JSON, CSV or XLSX export.");
+                      event.target.value = "";
+                      return;
+                    }
+                    setFile(selected);
+                  }}
+                />
               </span>
             </label>
             {file && <p className="text-xs text-slate-500">Selected file: {(file.size / (1024 * 1024)).toFixed(2)} MB</p>}
@@ -252,10 +281,10 @@ export default function ElimuLegacyImport({ api, school }) {
             {[{label:"Records to import",value:Number(preview.total_records || 0).toLocaleString("en-KE")},{label:"Batches",value:Number(preview.total_batches || 0).toLocaleString("en-KE")},{label:"Package fingerprint",value:String(preview.digest || "").slice(0,12) || "—"}].map((item) => <div key={item.label} className="rounded-xl bg-slate-50 p-3 dark:bg-slate-900"><p className="text-xs text-slate-500">{item.label}</p><p className="mt-1 break-words text-lg font-extrabold text-slate-950 dark:text-white">{item.value}</p></div>)}
           </div>
           <div className="space-y-2">
-            {(preview.entities || []).map((entity) => <div key={entity.entity_type} className="flex flex-col gap-2 rounded-xl border border-slate-200 p-3 dark:border-slate-800 sm:flex-row sm:items-start sm:justify-between"><div><p className="text-sm font-bold text-slate-900 dark:text-white">{humanize(entity.entity_type)}</p><p className="mt-1 break-words text-xs leading-5 text-slate-500">Fields detected: {(entity.fields || []).join(", ") || "No field names detected"}</p></div><span className="shrink-0 text-sm font-bold text-emerald-700 dark:text-emerald-300">{Number(entity.count || 0).toLocaleString("en-KE")} rows</span></div>)}
+            {previewEntities.map((entity) => <div key={entity.entity_type} className="flex flex-col gap-2 rounded-xl border border-slate-200 p-3 dark:border-slate-800 sm:flex-row sm:items-start sm:justify-between"><div><p className="text-sm font-bold text-slate-900 dark:text-white">{humanize(entity.entity_type)}</p><p className="mt-1 break-words text-xs leading-5 text-slate-500">Fields detected: {(entity.fields || []).join(", ") || "No field names detected"}</p></div><span className="shrink-0 text-sm font-bold text-emerald-700 dark:text-emerald-300">{Number(entity.count || 0).toLocaleString("en-KE")} rows</span></div>)}
           </div>
-          {(preview.warnings || []).length > 0 && <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950 dark:border-amber-900/60 dark:bg-amber-950/20 dark:text-amber-100"><p className="flex items-center gap-2 font-bold"><AlertCircle size={16} />Some rows/files were skipped or need attention</p><ul className="mt-2 list-disc space-y-1 pl-5 text-xs leading-5">{preview.warnings.slice(0,12).map((warning,index)=><li key={`${index}-${warning}`}>{warning}</li>)}</ul></div>}
-          {preview.entities?.some((entity) => ["assignments", "timetables", "timetable_entries", "lessons"].includes(entity.entity_type)) && <p className="rounded-xl bg-blue-50 p-3 text-xs leading-5 text-blue-950 dark:bg-blue-950/30 dark:text-blue-100">Reference check: legacy teacher/user IDs do not automatically become RevelaCode account IDs. Invite staff in Manage Staff and review teacher references before relying on migrated lessons, assignments or timetables.</p>}
+          {previewWarnings.length > 0 && <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950 dark:border-amber-900/60 dark:bg-amber-950/20 dark:text-amber-100"><p className="flex items-center gap-2 font-bold"><AlertCircle size={16} />Some rows/files were skipped or need attention</p><ul className="mt-2 list-disc space-y-1 pl-5 text-xs leading-5">{previewWarnings.slice(0,12).map((warning,index)=><li key={`${index}-${warning}`}>{warning}</li>)}</ul></div>}
+          {previewEntities.some((entity) => ["assignments", "timetables", "timetable_entries", "lessons"].includes(entity.entity_type)) && <p className="rounded-xl bg-blue-50 p-3 text-xs leading-5 text-blue-950 dark:bg-blue-950/30 dark:text-blue-100">Reference check: legacy teacher/user IDs do not automatically become RevelaCode account IDs. Invite staff in Manage Staff and review teacher references before relying on migrated lessons, assignments or timetables.</p>}
           <div className="flex flex-wrap gap-2">
             {!job && <button type="button" onClick={() => void handleStart()} disabled={running || isComplete} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-800 disabled:opacity-50">{running ? <Loader size={17} className="animate-spin" /> : <Database size={17} />} {running ? "Migrating records…" : "Start import into Elimu"}</button>}
             {job && !isComplete && <button type="button" onClick={() => void (needsRetry ? handleRetry() : handleStart())} disabled={running} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-800 disabled:opacity-50">{running ? <Loader size={17} className="animate-spin" /> : needsRetry ? <RefreshCw size={17} /> : <Database size={17} />} {running ? "Migrating records…" : needsRetry ? "Retry failed batch / continue" : "Continue migration"}</button>}
