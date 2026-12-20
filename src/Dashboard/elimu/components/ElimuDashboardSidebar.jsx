@@ -261,7 +261,7 @@ const ROLE_LABELS = {
   owner: "Owner / School Director",
   principal: "Principal",
   bursar: "Bursar",
-  registrar: "Registrar",
+  registrar: "Registrar / Director of Studies",
   teacher: "Teacher",
   storekeeper: "Storekeeper",
   librarian: "School Librarian",
@@ -283,10 +283,17 @@ function normalizeRole(access) {
   const normalized = String(role).trim().toLowerCase();
 
   if (
-    normalized.includes("owner") ||
-    normalized.includes("director")
+    normalized === "owner" ||
+    normalized === "school owner" ||
+    normalized === "owner / school director" ||
+    normalized === "school director"
   ) {
     return "owner";
+  }
+
+  // Director of Studies is an academic-office title, not a school-owner role.
+  if (normalized.includes("director of studies") || normalized.includes("director_of_studies")) {
+    return "registrar";
   }
 
   if (normalized.includes("principal")) {

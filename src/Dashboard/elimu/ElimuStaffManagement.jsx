@@ -18,7 +18,7 @@ const ROLE_OPTIONS = [
   { value: "principal", label: "Principal / Headteacher" },
   { value: "teacher", label: "Teacher" },
   { value: "bursar", label: "Bursar" },
-  { value: "registrar", label: "Registrar" },
+  { value: "registrar", label: "Registrar / Director of Studies" },
   { value: "storekeeper", label: "Storekeeper" },
   { value: "librarian", label: "School Librarian (optional)" },
 ];
@@ -28,15 +28,15 @@ const ROLE_LABELS = {
   principal: "Principal / Headteacher",
   teacher: "Teacher",
   bursar: "Bursar",
-  registrar: "Registrar",
+  registrar: "Registrar / Director of Studies",
   storekeeper: "Storekeeper",
   librarian: "School Librarian",
   exam_coordinator: "Examination Coordinator",
 };
 
 const RESPONSIBILITY_OPTIONS = [
-  { value: "registrar", label: "Registrar" },
-  { value: "director_of_studies", label: "Director of Studies" },
+  { value: "registrar", label: "Registrar / Director of Studies" },
+  { value: "director_of_studies", label: "Director of Studies (separate appointment)" },
   { value: "deputy_principal", label: "Deputy Principal" },
   { value: "deputy_head_teacher", label: "Deputy Head Teacher" },
   { value: "exam_coordinator", label: "Examination Coordinator" },
