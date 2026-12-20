@@ -20,6 +20,7 @@ export default function ElimuExamCentre({role="",school,onNavigate}){
  const api=useElimuApi();
  const [assessments,setAssessments]=useState([]);
  const [serverAnalytics,setServerAnalytics]=useState(null);
+ const [filterOptions,setFilterOptions]=useState({academic_years:[],terms:[],classes:[],subjects:[]});
  const [pagination,setPagination]=useState({page:1,page_size:50,total:0,pages:0,has_next:false,has_previous:false});
  const [page,setPage]=useState(1);
  const [reports,setReports]=useState([]);
@@ -43,6 +44,7 @@ export default function ElimuExamCentre({role="",school,onNavigate}){
    const payload=unwrap(result[0].value)||{};
    setAssessments(rows(payload,["records","assessments","items","results"]));
    setServerAnalytics(payload.analytics||null);
+   setFilterOptions(payload.filter_options||{academic_years:[],terms:[],classes:[],subjects:[]});
    setPagination(payload.pagination||{page,page_size:50,total:0,pages:0,has_next:false,has_previous:false});
   }else failure=errorText(result[0].reason);
   if(result[1].status==="fulfilled")setReports(rows(result[1].value,["reports","exam_reports","items","records","results"]));else if(!failure)failure=errorText(result[1].reason);
@@ -52,10 +54,10 @@ export default function ElimuExamCentre({role="",school,onNavigate}){
  },[api,filters,page]);
  useEffect(()=>{load();},[load]);
  const change=e=>setForm(old=>({...old,[e.target.name]:e.target.value}));
- const availableYears=useMemo(()=>[...new Set(assessments.map(x=>clean(x.academic_year)).filter(Boolean))].sort().reverse(),[assessments]);
- const availableTerms=useMemo(()=>[...new Set(assessments.map(x=>clean(x.term)).filter(Boolean))].sort(),[assessments]);
- const availableSubjects=useMemo(()=>[...new Set(assessments.map(x=>clean(x.subject||x.learning_area)).filter(Boolean))].sort(),[assessments]);
- const availableClasses=useMemo(()=>[...new Set([...classes.map(x=>clean(x.name||x.class_name||x.title)),...assessments.map(className)].filter(x=>x&&x!=="Class not recorded"))].sort(),[classes,assessments]);
+ const availableYears=filterOptions.academic_years||[];
+ const availableTerms=filterOptions.terms||[];
+ const availableSubjects=filterOptions.subjects||[];
+ const availableClasses=[...new Set([...(filterOptions.classes||[]),...classes.map(x=>clean(x.name||x.class_name||x.title))].filter(Boolean))].sort();
  const filtered=assessments;
  const analytics=useMemo(()=>{
   const classStats=(serverAnalytics?.classes||[]).map(item=>({name:item.class_name||"Class not recorded",mean:numeric(item.mean),learners:Number(item.learners)||0,band:band(numeric(item.mean))}));
