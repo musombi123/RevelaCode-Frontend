@@ -54,7 +54,7 @@ function summaryFrom(value) {
   return data.import && typeof data.import === "object" ? { ...data.import, ...data } : data;
 }
 
-export default function ElimuLegacyImport({ api, school }) {
+function ElimuLegacyImportContent({ api, school }) {
   const [file, setFile] = useState(null);
   const [entityType, setEntityType] = useState("students");
   const [mappingText, setMappingText] = useState("");
@@ -178,8 +178,12 @@ export default function ElimuLegacyImport({ api, school }) {
   const active = job || preview;
   // Treat API payloads as untrusted input. A malformed preview must show an
   // actionable error rather than crashing the whole workspace during render.
-  const previewEntities = Array.isArray(preview?.entities) ? preview.entities : [];
-  const previewWarnings = Array.isArray(preview?.warnings) ? preview.warnings : [];
+  const previewEntities = Array.isArray(preview?.entities)
+    ? preview.entities.filter((entity) => entity && typeof entity === "object" && !Array.isArray(entity))
+    : [];
+  const previewWarnings = Array.isArray(preview?.warnings)
+    ? preview.warnings.filter((warning) => ["string", "number"].includes(typeof warning))
+    : [];
   const totalBatches = Number(active?.total_batches || 0);
   const completedBatches = Number(active?.completed_batches || 0);
   const percent = Math.min(100, Math.max(0, Number(active?.progress_percent ?? (totalBatches ? Math.round(completedBatches * 100 / totalBatches) : 0))));
@@ -187,7 +191,7 @@ export default function ElimuLegacyImport({ api, school }) {
   const needsRetry = active?.status === "paused" || active?.needs_retry === true;
 
   return (
-    <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-950">
+    <section className="w-full min-w-0 max-w-full overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-950">
       <div className="bg-gradient-to-r from-slate-950 via-emerald-950 to-slate-900 px-5 py-6 text-white sm:px-7">
         <div className="flex flex-wrap items-start gap-4">
           <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-white/10 text-emerald-200"><Database size={24} /></span>
@@ -209,54 +213,53 @@ export default function ElimuLegacyImport({ api, school }) {
           </div>
         </div>
 
-        <form onSubmit={handlePreview} className="grid gap-4 lg:grid-cols-[1fr_260px]">
-          <div className="space-y-4">
-            <label className="block">
-              <span className="mb-1.5 block text-xs font-bold text-slate-700 dark:text-slate-200">School export package</span>
-              <span className="flex min-h-14 items-center gap-3 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-3 dark:border-slate-700 dark:bg-slate-900">
-                {file?.name?.toLowerCase().endsWith(".zip") ? <FileText size={21} className="shrink-0 text-emerald-700" /> : <FileText size={21} className="shrink-0 text-emerald-700" />}
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-semibold text-slate-900 dark:text-white">{file?.name || "Choose ZIP, JSON, CSV or XLSX"}</span>
-                  <span className="mt-0.5 block text-xs text-slate-500">Maximum 25 MB. ZIP packages may contain up to 100 data files.</span>
-                </span>
-                <Upload size={18} className="shrink-0 text-slate-400" />
-                <span className="shrink-0 rounded-lg border border-slate-300 px-3 py-2 text-xs font-bold text-slate-700 dark:border-slate-600 dark:text-slate-100">Browse</span>
-                <input
-                  className="sr-only"
-                  type="file"
-                  disabled={running || loadingPreview}
-                  accept=".zip,.json,.csv,.xlsx,application/json,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/zip"
-                  onChange={(event) => {
-                    const selected = event.target.files?.[0] || null;
-                    setFile(null);
-                    setPreview(null);
-                    setJob(null);
-                    setError("");
-                    setNotice("");
-                    if (selected && selected.size > 25 * 1024 * 1024) {
-                      setError("This file exceeds the 25 MB limit. Choose a smaller export or split it into ZIP packages.");
-                      event.target.value = "";
-                      return;
-                    }
-                    if (selected && !/\.(zip|json|csv|xlsx)$/i.test(selected.name)) {
-                      setError("Unsupported file type. Choose a ZIP, JSON, CSV or XLSX export.");
-                      event.target.value = "";
-                      return;
-                    }
-                    setFile(selected);
-                  }}
-                />
-              </span>
-            </label>
+        <form onSubmit={handlePreview} className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_260px]">
+          <div className="min-w-0 space-y-4">
+            <div className="min-w-0 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-900">
+              <label htmlFor="elimu-legacy-upload-file" className="mb-2 block text-xs font-bold text-slate-700 dark:text-slate-200">School export package</label>
+              <div className="flex min-w-0 items-start gap-3">
+                <FileText size={21} className="mt-1 shrink-0 text-emerald-700" />
+                <div className="min-w-0 flex-1">
+                  <p className="break-words text-sm font-semibold text-slate-900 dark:text-white">{file?.name || "Choose ZIP, JSON, CSV or XLSX"}</p>
+                  <p className="mt-1 text-xs leading-5 text-slate-500">Maximum 25 MB. ZIP packages may contain up to 100 data files.</p>
+                </div>
+              </div>
+              <input
+                id="elimu-legacy-upload-file"
+                className="mt-3 block w-full min-w-0 max-w-full text-sm text-slate-700 file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-700 file:px-3 file:py-2.5 file:text-xs file:font-bold file:text-white dark:text-slate-200"
+                type="file"
+                disabled={running || loadingPreview}
+                accept=".zip,.json,.csv,.xlsx,application/json,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/zip"
+                onChange={(event) => {
+                  const selected = event.target.files?.[0] || null;
+                  setFile(null);
+                  setPreview(null);
+                  setJob(null);
+                  setError("");
+                  setNotice("");
+                  if (selected && selected.size > 25 * 1024 * 1024) {
+                    setError("This file exceeds the 25 MB limit. Choose a smaller export or split it into ZIP packages.");
+                    event.target.value = "";
+                    return;
+                  }
+                  if (selected && !/\.(zip|json|csv|xlsx)$/i.test(selected.name)) {
+                    setError("Unsupported file type. Choose a ZIP, JSON, CSV or XLSX export.");
+                    event.target.value = "";
+                    return;
+                  }
+                  setFile(selected);
+                }}
+              />
+            </div>
             {file && <p className="text-xs text-slate-500">Selected file: {(file.size / (1024 * 1024)).toFixed(2)} MB</p>}
-            <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-800">
+            <div className="min-w-0 rounded-xl border border-slate-200 p-4 dark:border-slate-800">
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-200" htmlFor="elimu-legacy-mappings">Optional source-field mapping</label>
               <textarea id="elimu-legacy-mappings" rows={3} value={mappingText} onChange={(event) => setMappingText(event.target.value)} placeholder={'{"AdmissionNo":"admission_number","Student Name":"full_name"}'} className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 font-mono text-xs text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-white" />
-              <p className="mt-1.5 text-xs leading-5 text-slate-500">Use a JSON object to map old column names to Elimu field names. For a ZIP, use canonical entity names in the filenames, such as students.csv and classes.xlsx; the package's entity names override this selector.</p>
+              <p className="mt-1.5 break-words text-xs leading-5 text-slate-500">Use a JSON object to map old column names to Elimu field names. For a ZIP, use canonical entity names in the filenames, such as students.csv and classes.xlsx; the package's entity names override this selector.</p>
             </div>
           </div>
-          <div className="space-y-4">
-            <label className="block">
+          <div className="min-w-0 space-y-4">
+            <label className="block min-w-0">
               <span className="mb-1.5 block text-xs font-bold text-slate-700 dark:text-slate-200">Data type for a single file</span>
               <select value={entityType} onChange={(event) => setEntityType(event.target.value)} className="min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-emerald-500 dark:border-slate-700 dark:bg-slate-900 dark:text-white">
                 {ENTITY_OPTIONS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
@@ -281,10 +284,10 @@ export default function ElimuLegacyImport({ api, school }) {
             {[{label:"Records to import",value:Number(preview.total_records || 0).toLocaleString("en-KE")},{label:"Batches",value:Number(preview.total_batches || 0).toLocaleString("en-KE")},{label:"Package fingerprint",value:String(preview.digest || "").slice(0,12) || "—"}].map((item) => <div key={item.label} className="rounded-xl bg-slate-50 p-3 dark:bg-slate-900"><p className="text-xs text-slate-500">{item.label}</p><p className="mt-1 break-words text-lg font-extrabold text-slate-950 dark:text-white">{item.value}</p></div>)}
           </div>
           <div className="space-y-2">
-            {previewEntities.map((entity) => <div key={entity.entity_type} className="flex flex-col gap-2 rounded-xl border border-slate-200 p-3 dark:border-slate-800 sm:flex-row sm:items-start sm:justify-between"><div><p className="text-sm font-bold text-slate-900 dark:text-white">{humanize(entity.entity_type)}</p><p className="mt-1 break-words text-xs leading-5 text-slate-500">Fields detected: {(entity.fields || []).join(", ") || "No field names detected"}</p></div><span className="shrink-0 text-sm font-bold text-emerald-700 dark:text-emerald-300">{Number(entity.count || 0).toLocaleString("en-KE")} rows</span></div>)}
+            {previewEntities.map((entity, index) => <div key={entity.entity_type || index} className="flex flex-col gap-2 rounded-xl border border-slate-200 p-3 dark:border-slate-800 sm:flex-row sm:items-start sm:justify-between"><div><p className="text-sm font-bold text-slate-900 dark:text-white">{humanize(entity.entity_type)}</p><p className="mt-1 break-words text-xs leading-5 text-slate-500">Fields detected: {(Array.isArray(entity.fields) ? entity.fields : []).filter((field) => typeof field === "string").join(", ") || "No field names detected"}</p></div><span className="shrink-0 text-sm font-bold text-emerald-700 dark:text-emerald-300">{Number(entity.count || 0).toLocaleString("en-KE")} rows</span></div>)}
           </div>
           {previewWarnings.length > 0 && <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950 dark:border-amber-900/60 dark:bg-amber-950/20 dark:text-amber-100"><p className="flex items-center gap-2 font-bold"><AlertCircle size={16} />Some rows/files were skipped or need attention</p><ul className="mt-2 list-disc space-y-1 pl-5 text-xs leading-5">{previewWarnings.slice(0,12).map((warning,index)=><li key={`${index}-${warning}`}>{warning}</li>)}</ul></div>}
-          {previewEntities.some((entity) => ["assignments", "timetables", "timetable_entries", "lessons"].includes(entity.entity_type)) && <p className="rounded-xl bg-blue-50 p-3 text-xs leading-5 text-blue-950 dark:bg-blue-950/30 dark:text-blue-100">Reference check: legacy teacher/user IDs do not automatically become RevelaCode account IDs. Invite staff in Manage Staff and review teacher references before relying on migrated lessons, assignments or timetables.</p>}
+          {previewEntities.some((entity) => ["assignments", "timetables", "timetable_entries", "lessons"].includes(entity?.entity_type)) && <p className="rounded-xl bg-blue-50 p-3 text-xs leading-5 text-blue-950 dark:bg-blue-950/30 dark:text-blue-100">Reference check: legacy teacher/user IDs do not automatically become RevelaCode account IDs. Invite staff in Manage Staff and review teacher references before relying on migrated lessons, assignments or timetables.</p>}
           <div className="flex flex-wrap gap-2">
             {!job && <button type="button" onClick={() => void handleStart()} disabled={running || isComplete} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-800 disabled:opacity-50">{running ? <Loader size={17} className="animate-spin" /> : <Database size={17} />} {running ? "Migrating records…" : "Start import into Elimu"}</button>}
             {job && !isComplete && <button type="button" onClick={() => void (needsRetry ? handleRetry() : handleStart())} disabled={running} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-800 disabled:opacity-50">{running ? <Loader size={17} className="animate-spin" /> : needsRetry ? <RefreshCw size={17} /> : <Database size={17} />} {running ? "Migrating records…" : needsRetry ? "Retry failed batch / continue" : "Continue migration"}</button>}
@@ -307,4 +310,37 @@ export default function ElimuLegacyImport({ api, school }) {
       </div>
     </section>
   );
+}
+
+
+class ElimuImportErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error, info) {
+    console.error("Elimu legacy import workspace render error", error, info);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <section role="alert" className="w-full min-w-0 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-900 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-100">
+          <h2 className="font-bold">The import panel encountered an error.</h2>
+          <p className="mt-1 leading-6">Your school workspace is still available. Retry this panel; if the problem continues, contact support with the browser console error.</p>
+          <button type="button" onClick={() => this.setState({ hasError: false })} className="mt-3 min-h-10 rounded-lg bg-red-700 px-4 py-2 font-bold text-white">Retry import panel</button>
+        </section>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+export default function ElimuLegacyImport(props) {
+  return <ElimuImportErrorBoundary><ElimuLegacyImportContent {...props} /></ElimuImportErrorBoundary>;
 }
