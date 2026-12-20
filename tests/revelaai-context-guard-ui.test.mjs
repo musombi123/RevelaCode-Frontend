@@ -67,3 +67,12 @@ test("workspace artifact links resolve on the RevelaAI origin and use the native
   assert.match(dashboard, /mime_type:/);
   assert.match(dashboard, /preview_filename:/);
 });
+
+
+test("Elimu multi-school context is preserved and requires explicit user selection", () => {
+  assert.match(dashboard, /data\?\.reason === "active_school_required"/);
+  assert.match(dashboard, /setElimuContextStatus\("selection_required"\)/);
+  assert.match(dashboard, /school_options are verified memberships only/);
+  assert.match(dashboard, /Do not choose a school automatically/);
+  assert.match(dashboard, /exact school_id for read tools/);
+});
