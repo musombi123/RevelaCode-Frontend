@@ -28,7 +28,7 @@ const ROLE_LABELS = {
   principal: "Principal / Headteacher",
   teacher: "Teacher",
   bursar: "Bursar",
-  registrar: "Registrar",
+  registrar: "Registrar / Director of Studies",
   storekeeper: "Storekeeper",
   librarian: "School Librarian",
   exam_coordinator: "Examination Coordinator",
