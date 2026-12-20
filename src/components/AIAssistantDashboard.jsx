@@ -605,6 +605,58 @@ export default function AIAssistantDashboard({
     "ACTIVE REVELACODE WORKSPACE: " + activeHubLabel + ".",
     "PERSONALIZATION RULE: Tailor answers, examples, recommendations, and next steps to this workspace when relevant. If the user asks an unrelated question, answer it normally. Do not claim access to private workspace records unless those records are actually included in the request context.",
   ].join(" ");
+
+  // Elimu context is fetched from the authenticated RevelaCode backend.
+  // The backend derives the caller identity and school membership from the
+  // session; the browser never chooses a school_id for this request.
+  const [elimuContext, setElimuContext] = useState(null);
+  const [elimuContextStatus, setElimuContextStatus] = useState("idle");
+
+  useEffect(() => {
+    if (activeHub !== "education" || isGuest || typeof authFetch !== "function" || !BACKEND_ORIGIN) {
+      setElimuContext(null);
+      setElimuContextStatus("idle");
+      return undefined;
+    }
+
+    const controller = new AbortController();
+    let active = true;
+    setElimuContext(null);
+    setElimuContextStatus("loading");
+
+    authFetch(`${BACKEND_ORIGIN}/api/jumuiya/elimu/ai-context`, {
+      method: "GET",
+      headers: { Accept: "application/json" },
+      signal: controller.signal,
+    })
+      .then(async (response) => {
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          throw new Error(payload?.error?.message || payload?.message || "Elimu workspace context is unavailable.");
+        }
+        return payload?.data && typeof payload.data === "object" ? payload.data : payload;
+      })
+      .then((data) => {
+        if (!active) return;
+        if (data?.available === true && data?.domain === "elimu") {
+          setElimuContext(data);
+          setElimuContextStatus("ready");
+        } else {
+          setElimuContext(null);
+          setElimuContextStatus("unavailable");
+        }
+      })
+      .catch((error) => {
+        if (!active || error?.name === "AbortError") return;
+        setElimuContext(null);
+        setElimuContextStatus("unavailable");
+      });
+
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, [activeHub, isGuest, authFetch]);
     const complianceApiBaseValue = String(
     import.meta.env.VITE_REVELACODE_API_URL || BACKEND_ORIGIN
   ).trim();
@@ -1835,6 +1887,19 @@ export default function AIAssistantDashboard({
                   visionDescription: null,
                   context: [
                     { role: "system", content: ANSWER_STYLE_INSTRUCTION },
+                    ...(activeHub === "education" ? [{
+                      role: "system",
+                      content: [
+                        "ELIMU OPERATIONAL ASSISTANT RULES:",
+                        "Help the user understand and operate the actual Jumuiya Elimu workspace.",
+                        "Use only the authenticated school context supplied below. Never infer a school from a name in the user's message, mix institutions, or claim access to records that were not supplied.",
+                        "The school context is read-only orientation data, not permission to read every student, finance, staff, or academic record. For record-level questions, use only an explicitly authorized Elimu data operation; if none is available, explain that limitation.",
+                        "The active page is " + String(location.pathname || "/") + ". Explain the actual workflow relevant to this page when possible.",
+                        elimuContext
+                          ? "VERIFIED ELIMU CONTEXT (backend-authoritative): " + JSON.stringify(elimuContext)
+                          : "VERIFIED ELIMU CONTEXT: unavailable (" + String(elimuContextStatus) + "). Do not assume the school, role, or school records. Ask the user to confirm their active Elimu workspace or explain that context could not be loaded.",
+                      ].join("\\n"),
+                    }] : []),
                     ...currentMessages.filter((item) => item.role === "user" || item.role === "assistant").slice(-12).map((item) => ({
                       role: item.role === "assistant" ? "assistant" : "user",
                       content: item.text || "",
