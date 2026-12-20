@@ -313,6 +313,11 @@ function canAccessRoleRoute(role, path, responsibilities = [], isTeachingStaff =
   };
 
   const dutyAllowed = {
+    registrar: [
+      "elimu/intelligence", "elimu/students", "elimu/classes", "elimu/lessons",
+      "elimu/assignments", "elimu/assessments", "elimu/exams", "elimu/attendance",
+      "elimu/timetable", "elimu/cbc", "elimu/reports", "elimu/documents", "elimu/calendar",
+    ],
     director_of_studies: [
       "elimu/students", "elimu/classes", "elimu/lessons", "elimu/assignments",
       "elimu/assessments", "elimu/exams", "elimu/attendance", "elimu/timetable",
@@ -335,7 +340,7 @@ function canAccessRoleRoute(role, path, responsibilities = [], isTeachingStaff =
     ],
   };
   const additionalAllowed = [
-    ...responsibilities.flatMap((duty) => allowed[duty] || dutyAllowed[duty] || []),
+    ...responsibilities.flatMap((duty) => dutyAllowed[duty] || (duty === "registrar" ? [] : allowed[duty]) || []),
     ...(isTeachingStaff ? allowed.teacher : []),
   ];
   if (additionalAllowed.some((root) => normalized === root || normalized.startsWith(root + "/"))) {
