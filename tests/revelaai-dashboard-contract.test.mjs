@@ -178,3 +178,13 @@ test("Home mobile hero and hub list use compact grouped mobile styling", () => {
   assert.match(styles, /\.rc-home-hub-list[\s\S]*background: #0b1120/);
   assert.match(styles, /\.rc-home-hub-icon[\s\S]*36px/);
 });
+
+
+test("Adaptive document attachments are uploaded intact to the authenticated server reader", () => {
+  assert.match(dashboard, /uploadForm\.append\("file", attachedFile/);
+  assert.match(dashboard, /\/api\/chat\/upload/);
+  assert.match(dashboard, /uploadForm\.append\("context", JSON\.stringify\(uploadContext\)\)/);
+  assert.match(dashboard, /Switch to Adaptive mode to use RevelaAI's secure server-side document reader/);
+  assert.match(dashboard, /hostedVisionCompleted = true; \/\/ The server has already interpreted the extracted document/);
+  assert.doesNotMatch(dashboard, /export it as TXT, MD, CSV or JSON for local analysis/);
+});
