@@ -316,7 +316,7 @@ function canAccessRoleRoute(role, path, responsibilities = [], isTeachingStaff =
     registrar: [
       "elimu/intelligence", "elimu/students", "elimu/classes", "elimu/lessons",
       "elimu/assignments", "elimu/assessments", "elimu/exams", "elimu/attendance",
-      "elimu/timetable", "elimu/cbc", "elimu/reports", "elimu/documents", "elimu/calendar",
+      "elimu/timetable", "elimu/cbc", "elimu/reports", "elimu/calendar",
     ],
     director_of_studies: [
       "elimu/students", "elimu/classes", "elimu/lessons", "elimu/assignments",
