@@ -31,7 +31,7 @@ import {
 
 import { useAuth } from "@/context/AuthContext.jsx";
 import { resolveBackendBaseUrl } from "@/auth/backendUrl.mjs";
-import { readTrustedDeviceToken, persistTrustedDeviceToken } from "@/auth/tokenStorage.mjs";
+import { loadTrustedDeviceToken, persistTrustedDeviceToken } from "@/auth/tokenStorage.mjs";
 import { registerPlugin } from "@capacitor/core";
 
 const NativeBrowser = registerPlugin("Browser");
@@ -214,6 +214,7 @@ export default function StartModal({ onComplete }) {
   const [mfaSetupData, setMfaSetupData] = useState(null);
   const [mfaRecoveryCodes, setMfaRecoveryCodes] = useState([]);
   const [pendingTrustRole, setPendingTrustRole] = useState("user");
+  const [pendingTrustDays, setPendingTrustDays] = useState(90);
 
   const [
     resetNewPassword,
@@ -261,6 +262,7 @@ export default function StartModal({ onComplete }) {
     setMfaSetupData(null);
     setMfaRecoveryCodes([]);
     setPendingTrustRole("user");
+    setPendingTrustDays(90);
 
     setResetNewPassword("");
     setResetConfirmPassword("");
@@ -408,7 +410,7 @@ export default function StartModal({ onComplete }) {
     currentPassword
   ) => {
     const isNative = Boolean(window.Capacitor?.isNativePlatform?.());
-    const trustedDeviceToken = isNative ? await readTrustedDeviceToken() : "";
+    const trustedDeviceToken = isNative ? await loadTrustedDeviceToken() : "";
     return apiPost("/api/login", {
       contact: currentContact,
       password: currentPassword,
@@ -938,6 +940,7 @@ const completeLogin = async (data = {}) => {
       setMfaChallengeToken(data.challenge_token);
       setMfaCode("");
       setMfaEmailAvailable(Boolean(data.email_available));
+      setPendingTrustDays(Number(data.trusted_device_days) || 90);
       setMfaMethod(data.email_available ? "email" : "totp");
       setMfaSetupData(null);
       setStep("mfa");
@@ -1071,6 +1074,7 @@ const completeLogin = async (data = {}) => {
         const result = await apiPost("/api/auth/trust-device", {
           client: isNative ? "android" : "web",
         });
+        setPendingTrustDays(Number(result.trust_days) || pendingTrustDays);
         if (isNative) {
           if (!result.trusted_device_token) {
             throw new Error("The server did not return a device credential. This device was not remembered.");
@@ -2417,7 +2421,7 @@ const completeLogin = async (data = {}) => {
                       </div>
                       <div className="text-center">
                         <h3 className="text-lg font-semibold">Do you trust this device?</h3>
-                        <p className="mt-2 text-sm leading-6 text-slate-300">Trust this device? You won't need a verification code here next time. Only do this on your own phone.</p>
+                        <p className="mt-2 text-sm leading-6 text-slate-300">Remember this device for up to {pendingTrustDays} days. Future sign-ins here will still require your password, but not another verification code. Only trust a device you control.</p>
                       </div>
                       <button type="button" onClick={() => finishTrustedDeviceChoice(true)} disabled={loading} className="w-full rounded-xl bg-violet-600 px-4 py-3.5 text-sm font-semibold text-white transition hover:bg-violet-500 disabled:opacity-60">
                         {loading ? "Saving device..." : "Trust this device"}
