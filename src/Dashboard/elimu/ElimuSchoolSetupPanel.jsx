@@ -55,6 +55,7 @@ export default function ElimuSchoolSetupPanel({ onNavigate }) {
   const [coursesByLevel, setCoursesByLevel] = useState({});
   const [pathways, setPathways] = useState([]);
   const [academicYear, setAcademicYear] = useState("");
+  const [customCourseDraft, setCustomCourseDraft] = useState({});
 
   const catalog = setup?.catalog || {};
   const sectionDefinitions = catalog.sections?.length
@@ -73,9 +74,17 @@ export default function ElimuSchoolSetupPanel({ onNavigate }) {
       const data = response?.data || response;
       const config = data?.academic_setup || {};
       setSetup(data);
-      setSections(config.sections?.length ? config.sections : inferSections(config.levels || []));
-      setStreamsByLevel(config.streams_by_level || {});
-      setCoursesByLevel(config.courses_by_level || {});
+      const initialSections = config.sections?.length ? config.sections : inferSections(config.levels || []);
+      const initialLevels = data?.catalog?.sections?.filter((section) => initialSections.includes(section.id)).flatMap((section) => section.levels || []) || config.levels || [];
+      const initialCourses = { ...(config.courses_by_level || {}) };
+      for (const level of initialLevels) {
+        if (!Object.prototype.hasOwnProperty.call(initialCourses, level)) {
+          initialCourses[level] = defaultCourses(level, data?.catalog?.courses_by_level?.[level] || []);
+        }
+      }
+      setSections(initialSections);
+      setStreamsByLevel(Object.fromEntries(Object.entries(config.streams_by_level || {}).map(([level, items]) => [level, Array.isArray(items) ? items.join(", ") : String(items || "")])));
+      setCoursesByLevel(initialCourses);
       setPathways(config.pathways || []);
       setAcademicYear(config.academic_year || "");
     } catch (requestError) {
@@ -88,9 +97,21 @@ export default function ElimuSchoolSetupPanel({ onNavigate }) {
   useEffect(() => { void load(); }, [load]);
 
   const toggleSection = (sectionId) => {
-    setSections((current) => current.includes(sectionId)
-      ? current.filter((item) => item !== sectionId)
-      : [...current, sectionId]);
+    const adding = !sections.includes(sectionId);
+    const nextSections = adding ? [...sections, sectionId] : sections.filter((item) => item !== sectionId);
+    setSections(nextSections);
+    if (adding) {
+      const definition = sectionDefinitions.find((section) => section.id === sectionId);
+      setCoursesByLevel((current) => {
+        const next = { ...current };
+        for (const level of definition?.levels || []) {
+          if (!Object.prototype.hasOwnProperty.call(next, level)) {
+            next[level] = defaultCourses(level, catalog.courses_by_level?.[level] || []);
+          }
+        }
+        return next;
+      });
+    }
   };
 
   const toggleCourse = (level, course) => {
@@ -103,6 +124,16 @@ export default function ElimuSchoolSetupPanel({ onNavigate }) {
           : [...selected, course],
       };
     });
+  };
+
+  const addCustomCourse = (level) => {
+    const value = String(customCourseDraft[level] || "").trim();
+    if (!value) return;
+    setCoursesByLevel((current) => ({
+      ...current,
+      [level]: [...new Set([...(current[level] || []), value])],
+    }));
+    setCustomCourseDraft((current) => ({ ...current, [level]: "" }));
   };
 
   const togglePathway = (pathwayId) => {
@@ -277,8 +308,12 @@ export default function ElimuSchoolSetupPanel({ onNavigate }) {
                           ))}
                         </div>
                       ) : (
-                        <p className="text-xs text-amber-700">No preset curriculum list is available for this level. Contact support or use a supported level.</p>
+                        <p className="text-xs text-amber-700">No preset curriculum list is available for this level. You can still add the learning area below.</p>
                       )}
+                      <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+                        <input value={customCourseDraft[level] || ""} onChange={(event) => setCustomCourseDraft((current) => ({ ...current, [level]: event.target.value }))} placeholder="Add another subject or learning area" className="min-h-9 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-900 dark:text-white" />
+                        <button type="button" onClick={() => addCustomCourse(level)} className="min-h-9 rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200">Add subject</button>
+                      </div>
                     </div>
                   </div>
                 </details>
