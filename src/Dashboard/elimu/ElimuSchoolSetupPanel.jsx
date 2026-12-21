@@ -47,6 +47,7 @@ export default function ElimuSchoolSetupPanel({ onNavigate }) {
   const [pathways, setPathways] = useState([]);
   const [academicYear, setAcademicYear] = useState("");
   const [customCourseDraft, setCustomCourseDraft] = useState({});
+  const [openCourseLevel, setOpenCourseLevel] = useState(null);
 
   const catalog = setup?.catalog || {};
   const sectionDefinitions = catalog.sections?.length
@@ -293,20 +294,34 @@ export default function ElimuSchoolSetupPanel({ onNavigate }) {
                     <input value={streamValue} onChange={(event) => setStreamsByLevel((current) => ({ ...current, [level]: event.target.value }))} placeholder="e.g. East, West, North" className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-900 dark:text-white" />
                     <div className="mt-3">
                       <p className="mb-2 text-xs font-semibold text-slate-700 dark:text-slate-300">Courses / subjects / learning areas</p>
-                      {options.length ? (
-                        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                          {options.map((course) => (
+                      <button
+                        type="button"
+                        aria-expanded={openCourseLevel === level}
+                        aria-controls={`course-options-${level.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
+                        onClick={() => setOpenCourseLevel((current) => current === level ? null : level)}
+                        className="flex min-h-10 w-full items-center justify-between rounded-lg border border-slate-300 bg-white px-3 py-2 text-left text-sm font-medium text-slate-800 hover:border-blue-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                      >
+                        <span>{selected.length ? `${selected.length} learning areas selected` : "Choose learning areas"}</span>
+                        <span aria-hidden="true">{openCourseLevel === level ? "−" : "+"}</span>
+                      </button>
+                      {openCourseLevel === level && (
+                        <div id={`course-options-${level.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`} className="mt-2 max-h-72 space-y-2 overflow-y-auto rounded-lg border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-950">
+                          {options.length ? options.map((course) => (
                             <label key={course} className="flex items-start gap-2 rounded-lg bg-slate-50 px-2.5 py-2 text-xs text-slate-700 dark:bg-slate-900 dark:text-slate-200">
                               <input type="checkbox" checked={selected.includes(course)} onChange={() => toggleCourse(level, course)} className="mt-0.5 h-3.5 w-3.5 accent-blue-700" />
                               <span>{course}</span>
                             </label>
-                          ))}
+                          )) : (
+                            <p className="text-xs text-amber-700">No preset list is available. Add the learning areas offered by your school below.</p>
+                          )}
+                          <div className="flex flex-col gap-2 border-t border-slate-200 pt-3 dark:border-slate-800 sm:flex-row">
+                            <input value={customCourseDraft[level] || ""} onChange={(event) => setCustomCourseDraft((current) => ({ ...current, [level]: event.target.value }))} placeholder="Add another subject or learning area" className="min-h-9 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-900 dark:text-white" />
+                            <button type="button" onClick={() => addCustomCourse(level)} className="min-h-9 rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200">Add subject</button>
+                          </div>
                         </div>
-                      ) : (
-                        <p className="text-xs text-amber-700">No preset curriculum list is available for this level. You can still add the learning area below.</p>
                       )}
                       {selected.filter((course) => !options.includes(course)).length > 0 && (
-                        <div className="mt-3 flex flex-wrap gap-2">
+                        <div className="mt-2 flex flex-wrap gap-2">
                           {selected.filter((course) => !options.includes(course)).map((course) => (
                             <span key={course} className="inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-1 text-xs text-blue-800 dark:bg-blue-950/40 dark:text-blue-200">
                               {course}
@@ -315,10 +330,6 @@ export default function ElimuSchoolSetupPanel({ onNavigate }) {
                           ))}
                         </div>
                       )}
-                      <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-                        <input value={customCourseDraft[level] || ""} onChange={(event) => setCustomCourseDraft((current) => ({ ...current, [level]: event.target.value }))} placeholder="Add another subject or learning area" className="min-h-9 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-900 dark:text-white" />
-                        <button type="button" onClick={() => addCustomCourse(level)} className="min-h-9 rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200">Add subject</button>
-                      </div>
                     </div>
                   </div>
                 </details>
