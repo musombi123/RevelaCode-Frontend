@@ -315,6 +315,26 @@ export function readTrustedDeviceToken() {
   return memoryTrustedDevice;
 }
 
+/**
+ * Read the native vault at sign-in time as well as during app hydration.
+ * This closes the startup race where login can begin before the trusted
+ * credential has been restored. Browsers continue to use the HttpOnly cookie.
+ */
+export async function loadTrustedDeviceToken() {
+  try {
+    const stored = await nativeSecureSessionCall("secureSessionGet", {
+      key: TRUSTED_DEVICE_VAULT_KEY,
+    });
+    if (stored !== null) {
+      memoryTrustedDevice = String(stored?.value || "").trim();
+    }
+    return memoryTrustedDevice;
+  } catch (error) {
+    console.error("[RevelaCode auth] Trusted-device credential could not be read from secure storage.");
+    throw error;
+  }
+}
+
 export async function persistTrustedDeviceToken(value) {
   const token = String(value || "").trim();
   if (!token) return false;

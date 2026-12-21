@@ -98,3 +98,25 @@ test("native trusted-device credential is persisted independently from the login
     delete globalThis.window;
   }
 });
+
+test("native sign-in can reload the trusted-device credential on demand before app hydration", async () => {
+  const saved = new Map([["trusted_device", "opaque-device-secret-from-vault"]]);
+  globalThis.window = {
+    Capacitor: {
+      Plugins: {
+        RevelaLocalDatabase: {
+          async secureSessionGet({ key }) { return { value: saved.get(key) || "" }; },
+          async secureSessionSet({ key, value }) { saved.set(key, value); return { saved: true }; },
+          async secureSessionDelete({ key }) { saved.delete(key); return { deleted: true }; },
+        },
+      },
+    },
+  };
+  try {
+    const storage = await import("../src/auth/tokenStorage.mjs?trusted-device-on-demand");
+    assert.equal(await storage.loadTrustedDeviceToken(), "opaque-device-secret-from-vault");
+    assert.equal(storage.readTrustedDeviceToken(), "opaque-device-secret-from-vault");
+  } finally {
+    delete globalThis.window;
+  }
+});
