@@ -78,6 +78,11 @@ export default function ElimuSchoolSetupPanel({ onNavigate }) {
       return;
     }
 
+    if (!setup?.principal_invited) {
+      setError("Invite the school Principal from Staff & access before saving the academic structure.");
+      return;
+    }
+
     setSaving(true);
     try {
       const response = await api.saveSchoolAcademicStructure({
@@ -130,6 +135,10 @@ export default function ElimuSchoolSetupPanel({ onNavigate }) {
         ))}
       </div>
 
+      {!setup?.principal_invited && (
+        <p className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-200">Principal invitation is required before this structure can be saved. Invite the Principal first; the backend verifies the invitation.</p>
+      )}
+
       <div className="mt-4 flex flex-wrap gap-2">
         <button type="button" onClick={() => onNavigate?.("elimu/staff")} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-900"><ShieldCheck size={16} /> Invite Principal / manage staff</button>
         <button type="button" onClick={() => void load()} disabled={loading || saving} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:text-slate-200"><RefreshCw size={15} className={loading ? "animate-spin" : ""} /> Refresh setup</button>
@@ -159,7 +168,7 @@ export default function ElimuSchoolSetupPanel({ onNavigate }) {
             <input value={academicYear} onChange={(event) => setAcademicYear(event.target.value)} placeholder="2027" className="w-full max-w-xs rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-900 dark:text-white" />
           </div>
           <div className="flex flex-wrap items-center gap-3">
-            <button type="submit" disabled={saving} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-60">{saving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />} Save academic structure</button>
+            <button type="submit" disabled={saving || !setup?.principal_invited} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-60">{saving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />} Save academic structure</button>
             {complete && <span className="text-xs text-emerald-700 dark:text-emerald-300">Saved configuration is available to the school workspace.</span>}
           </div>
         </form>
