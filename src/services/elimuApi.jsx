@@ -633,6 +633,12 @@ export function createElimuApiClient({
     saveProfile: (data, options) =>
       post("profile", data, options),
 
+    getSchoolSetup: (options) =>
+      get("setup", undefined, options),
+
+    saveSchoolAcademicStructure: (data, options) =>
+      put("setup/academic-structure", data, options),
+
     getClasses: (params, options) =>
       get("classes", params, options),
 

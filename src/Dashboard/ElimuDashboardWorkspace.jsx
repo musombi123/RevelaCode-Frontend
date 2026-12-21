@@ -27,6 +27,7 @@ import ElimuDashboardHeader from "@/Dashboard/elimu/components/ElimuDashboardHea
 import ElimuDashboardSidebar from "@/Dashboard/elimu/components/ElimuDashboardSidebar.jsx";
 
 import ElimuOwnerDashboard from "@/Dashboard/elimu/ElimuOwnerDashboard.jsx";
+import ElimuSchoolSetupPanel from "@/Dashboard/elimu/ElimuSchoolSetupPanel.jsx";
 import ElimuPrincipalDashboard from "@/Dashboard/elimu/ElimuPrincipalDashboard.jsx";
 import ElimuBursarDashboard from "@/Dashboard/elimu/ElimuBursarDashboard.jsx";
 import ElimuRegistrarDashboard from "@/Dashboard/elimu/ElimuRegistrarDashboard.jsx";
@@ -50,7 +51,7 @@ const ROLE_LABELS = {
   owner: "Owner / School Director",
   principal: "Principal",
   bursar: "Bursar",
-  registrar: "Registrar",
+  registrar: "Registrar / Director of Studies",
   teacher: "Teacher",
   storekeeper: "Storekeeper",
   librarian: "School Librarian",
@@ -1739,6 +1740,10 @@ export default function ElimuDashboardWorkspace({
                     onNavigate={handleNavigate}
                   />
                 )
+              )}
+
+              {isOverviewDashboard && (role === "owner" || role === "principal") && (
+                <ElimuSchoolSetupPanel onNavigate={handleNavigate} />
               )}
 
               {!isSpecialCenter && RoleDashboard && (
