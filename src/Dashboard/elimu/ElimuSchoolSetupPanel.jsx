@@ -19,14 +19,14 @@ function inferSections(levels = []) {
 function defaultCourses(level, options = []) {
   const lower = level.toLowerCase();
   const preferred = lower.startsWith("pp")
-    ? ["Language Activities", "Mathematical Activities", "Environmental Activities", "Psychomotor and Creative Activities", "Religious Education Activities"]
+    ? ["Language Activities", "Mathematical Activities", "Environmental Activities", "Psychomotor and Creative Activities", "Religious Education Activities", "Indigenous Language Activities"]
     : Number(lower.replace("grade ", "")) <= 3
       ? ["English", "Kiswahili", "Mathematics", "Environmental Activities", "Social Studies", "Creative Arts"]
       : Number(lower.replace("grade ", "")) <= 6
         ? ["English", "Kiswahili", "Mathematics", "Science and Technology", "Social Studies", "Creative Arts"]
         : Number(lower.replace("grade ", "")) <= 9
-          ? ["English", "Kiswahili", "Mathematics", "Integrated Science", "Social Studies", "Agriculture"]
-          : ["English", "Kiswahili", "Mathematics"];
+          ? ["English", "Kiswahili / Kenyan Sign Language", "Mathematics", "Integrated Science", "Health Education", "Pre-Technical and Pre-Career Education", "Social Studies", "Christian Religious Education", "Business Studies", "Agriculture", "Life Skills Education", "Sports and Physical Education"]
+          : ["English", "Kiswahili / Kenyan Sign Language", "Core Mathematics", "Community Service Learning (CSL)"];
   return preferred.filter((item) => options.includes(item));
 }
 
