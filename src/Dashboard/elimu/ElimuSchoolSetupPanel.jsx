@@ -34,15 +34,6 @@ function parseCommaList(value) {
   return [...new Set(String(value || "").split(",").map((item) => item.trim()).filter(Boolean))];
 }
 
-function sectionLabel(id, catalog) {
-  return catalog?.sections?.find((section) => section.id === id)?.label || ({
-    ecd: "Early Childhood Development (ECD)",
-    primary: "Primary School",
-    junior_secondary: "Junior Secondary",
-    senior_secondary: "Senior Secondary",
-  }[id] || id);
-}
-
 export default function ElimuSchoolSetupPanel({ onNavigate }) {
   const api = useElimuApi();
   const [loading, setLoading] = useState(true);
@@ -309,6 +300,16 @@ export default function ElimuSchoolSetupPanel({ onNavigate }) {
                         </div>
                       ) : (
                         <p className="text-xs text-amber-700">No preset curriculum list is available for this level. You can still add the learning area below.</p>
+                      )}
+                      {selected.filter((course) => !options.includes(course)).length > 0 && (
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          {selected.filter((course) => !options.includes(course)).map((course) => (
+                            <span key={course} className="inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-1 text-xs text-blue-800 dark:bg-blue-950/40 dark:text-blue-200">
+                              {course}
+                              <button type="button" aria-label={`Remove ${course}`} onClick={() => toggleCourse(level, course)} className="font-bold">×</button>
+                            </span>
+                          ))}
+                        </div>
                       )}
                       <div className="mt-3 flex flex-col gap-2 sm:flex-row">
                         <input value={customCourseDraft[level] || ""} onChange={(event) => setCustomCourseDraft((current) => ({ ...current, [level]: event.target.value }))} placeholder="Add another subject or learning area" className="min-h-9 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-900 dark:text-white" />
