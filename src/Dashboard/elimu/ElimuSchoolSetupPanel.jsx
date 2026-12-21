@@ -183,7 +183,8 @@ export default function ElimuSchoolSetupPanel({ onNavigate }) {
       });
       const data = response?.data || response;
       setSetup(data);
-      setNotice(`Academic structure saved. ${Number(data?.created_class_stream_records) || 0} new class-stream records created. Existing learner records were preserved.`);
+      const reconciliation = data?.learner_reconciliation_result || {};
+      setNotice(`Academic structure saved. ${Number(data?.created_class_stream_records) || 0} new class-stream records created; ${Number(reconciliation.linked_by_exact_match) || 0} existing learners linked by exact class/stream match. ${Number(reconciliation.needs_manual_review) || 0} learners still need manual review.`);
       await load();
     } catch (requestError) {
       setError(requestError?.message || "Could not save the academic structure.");
@@ -240,7 +241,7 @@ export default function ElimuSchoolSetupPanel({ onNavigate }) {
         <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm dark:border-slate-800 dark:bg-slate-900/60">
           <p className="font-semibold text-slate-900 dark:text-white">Existing learner records found: {reconciliation.total_learners}</p>
           <p className="mt-1 text-slate-600 dark:text-slate-300">They will be preserved. After class levels and streams are configured, we can reconcile each learner's existing class details without creating duplicate learners or guessing their placement.</p>
-          {Number(reconciliation.learners_without_class) > 0 && <p className="mt-1 text-amber-700 dark:text-amber-300">{reconciliation.learners_without_class} learner records currently have no class name recorded.</p>}
+          {Number(reconciliation.learners_without_class) > 0 && <p className="mt-1 text-amber-700 dark:text-amber-300">{reconciliation.learners_without_class} learner records are not yet linked to a class record.</p>}
         </div>
       )}
 
