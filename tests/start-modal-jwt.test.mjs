@@ -217,5 +217,7 @@ test("trusted-device consent is explicit after MFA and never stored by browser J
   assert.match(mfaSettings, /current_device/);
   assert.match(mfaSettings, /Remove all/);
   assert.match(startModal, /trusted_device_token: trustedDeviceToken/);
+  assert.match(startModal, /await loadTrustedDeviceToken\(\)/);
+  assert.match(startModal, /up to \{pendingTrustDays\} days/);
 });
 
