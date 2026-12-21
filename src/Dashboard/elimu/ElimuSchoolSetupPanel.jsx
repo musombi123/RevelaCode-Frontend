@@ -1,31 +1,46 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { AlertCircle, CheckCircle2, ClipboardList, Loader2, RefreshCw, Save, ShieldCheck } from "lucide-react";
 import { useElimuApi } from "@/services/elimuApi.jsx";
 
-function parseLines(value) {
-  return String(value || "").split(/\r?\n/).map((item) => item.trim()).filter(Boolean);
+const DEFAULT_LEVELS = {
+  ecd: ["PP1", "PP2"],
+  primary: ["Grade 1", "Grade 2", "Grade 3", "Grade 4", "Grade 5", "Grade 6"],
+  junior_secondary: ["Grade 7", "Grade 8", "Grade 9"],
+  senior_secondary: ["Grade 10", "Grade 11", "Grade 12"],
+};
+
+function inferSections(levels = []) {
+  const normalized = new Set((levels || []).map((level) => String(level).toLowerCase()));
+  return Object.entries(DEFAULT_LEVELS)
+    .filter(([, sectionLevels]) => sectionLevels.every((level) => normalized.has(level.toLowerCase())))
+    .map(([section]) => section);
 }
 
-function parseLevelMap(value, levels, label) {
-  const rows = new Map();
-  for (const line of parseLines(value)) {
-    const separator = line.indexOf(":");
-    if (separator < 1) throw new Error(`Each ${label} line must use "Class level: item 1, item 2".`);
-    const level = line.slice(0, separator).trim();
-    const values = line.slice(separator + 1).split(",").map((item) => item.trim()).filter(Boolean);
-    const matched = levels.find((item) => item.toLowerCase() === level.toLowerCase());
-    if (!matched) throw new Error(`"${level}" is not listed under class levels.`);
-    if (!values.length) throw new Error(`Add at least one ${label} for ${matched}.`);
-    rows.set(matched, values);
-  }
-  for (const level of levels) {
-    if (!rows.has(level)) throw new Error(`Add ${label} for ${level}.`);
-  }
-  return Object.fromEntries(levels.map((level) => [level, rows.get(level)]));
+function defaultCourses(level, options = []) {
+  const lower = level.toLowerCase();
+  const preferred = lower.startsWith("pp")
+    ? ["Language Activities", "Mathematical Activities", "Environmental Activities", "Psychomotor and Creative Activities", "Religious Education Activities"]
+    : Number(lower.replace("grade ", "")) <= 3
+      ? ["English", "Kiswahili", "Mathematics", "Environmental Activities", "Social Studies", "Creative Arts"]
+      : Number(lower.replace("grade ", "")) <= 6
+        ? ["English", "Kiswahili", "Mathematics", "Science and Technology", "Social Studies", "Creative Arts"]
+        : Number(lower.replace("grade ", "")) <= 9
+          ? ["English", "Kiswahili", "Mathematics", "Integrated Science", "Social Studies", "Agriculture"]
+          : ["English", "Kiswahili", "Mathematics"];
+  return preferred.filter((item) => options.includes(item));
 }
 
-function serializeMap(value) {
-  return Object.entries(value || {}).map(([level, items]) => `${level}: ${(items || []).join(", ")}`).join("\n");
+function parseCommaList(value) {
+  return [...new Set(String(value || "").split(",").map((item) => item.trim()).filter(Boolean))];
+}
+
+function sectionLabel(id, catalog) {
+  return catalog?.sections?.find((section) => section.id === id)?.label || ({
+    ecd: "Early Childhood Development (ECD)",
+    primary: "Primary School",
+    junior_secondary: "Junior Secondary",
+    senior_secondary: "Senior Secondary",
+  }[id] || id);
 }
 
 export default function ElimuSchoolSetupPanel({ onNavigate }) {
@@ -35,10 +50,20 @@ export default function ElimuSchoolSetupPanel({ onNavigate }) {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [setup, setSetup] = useState(null);
-  const [levels, setLevels] = useState("");
-  const [streams, setStreams] = useState("");
-  const [courses, setCourses] = useState("");
+  const [sections, setSections] = useState([]);
+  const [streamsByLevel, setStreamsByLevel] = useState({});
+  const [coursesByLevel, setCoursesByLevel] = useState({});
+  const [pathways, setPathways] = useState([]);
   const [academicYear, setAcademicYear] = useState("");
+
+  const catalog = setup?.catalog || {};
+  const sectionDefinitions = catalog.sections?.length
+    ? catalog.sections
+    : Object.entries(DEFAULT_LEVELS).map(([id, levels]) => ({ id, label: id, levels }));
+  const levels = useMemo(() => {
+    const generated = sectionDefinitions.filter((section) => sections.includes(section.id)).flatMap((section) => section.levels || []);
+    return generated.length ? generated : (setup?.academic_setup?.levels || []);
+  }, [sectionDefinitions, sections, setup?.academic_setup?.levels]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -48,9 +73,10 @@ export default function ElimuSchoolSetupPanel({ onNavigate }) {
       const data = response?.data || response;
       const config = data?.academic_setup || {};
       setSetup(data);
-      setLevels((config.levels || []).join("\n"));
-      setStreams(serializeMap(config.streams_by_level));
-      setCourses(serializeMap(config.courses_by_level));
+      setSections(config.sections?.length ? config.sections : inferSections(config.levels || []));
+      setStreamsByLevel(config.streams_by_level || {});
+      setCoursesByLevel(config.courses_by_level || {});
+      setPathways(config.pathways || []);
       setAcademicYear(config.academic_year || "");
     } catch (requestError) {
       setError(requestError?.message || "Could not load the school setup status.");
@@ -61,39 +87,81 @@ export default function ElimuSchoolSetupPanel({ onNavigate }) {
 
   useEffect(() => { void load(); }, [load]);
 
+  const toggleSection = (sectionId) => {
+    setSections((current) => current.includes(sectionId)
+      ? current.filter((item) => item !== sectionId)
+      : [...current, sectionId]);
+  };
+
+  const toggleCourse = (level, course) => {
+    setCoursesByLevel((current) => {
+      const selected = current[level] || [];
+      return {
+        ...current,
+        [level]: selected.includes(course)
+          ? selected.filter((item) => item !== course)
+          : [...selected, course],
+      };
+    });
+  };
+
+  const togglePathway = (pathwayId) => {
+    const selected = pathways.includes(pathwayId)
+      ? pathways.filter((item) => item !== pathwayId)
+      : [...pathways, pathwayId];
+    setPathways(selected);
+    const pathwayOptions = (catalog.senior_pathways || []).filter((item) => selected.includes(item.id));
+    const pathwayCourses = [...new Set(pathwayOptions.flatMap((item) => item.courses || []))];
+    setCoursesByLevel((current) => {
+      const next = { ...current };
+      for (const level of ["Grade 10", "Grade 11", "Grade 12"]) {
+        const existing = next[level] || [];
+        next[level] = [...new Set([...existing, ...pathwayCourses])];
+      }
+      return next;
+    });
+  };
+
   const save = async (event) => {
     event.preventDefault();
     setError("");
     setNotice("");
-    let classLevels;
-    let streamsByLevel;
-    let coursesByLevel;
-    try {
-      classLevels = parseLines(levels);
-      if (!classLevels.length) throw new Error("Add every class level offered by the school.");
-      streamsByLevel = parseLevelMap(streams, classLevels, "streams");
-      coursesByLevel = parseLevelMap(courses, classLevels, "courses or subjects");
-    } catch (validationError) {
-      setError(validationError.message);
+    if (!sections.length && !levels.length) {
+      setError("Select at least one school section to continue.");
       return;
     }
-
+    const streams = {};
+    const courses = {};
+    for (const level of levels) {
+      streams[level] = parseCommaList(streamsByLevel[level]);
+      courses[level] = coursesByLevel[level] || [];
+      if (!streams[level].length) {
+        setError(`Add at least one stream for ${level}.`);
+        return;
+      }
+      if (!courses[level].length) {
+        setError(`Choose at least one course or learning area for ${level}.`);
+        return;
+      }
+    }
     if (!setup?.principal_invited) {
-      setError("Invite the school Principal from Staff & access before saving the academic structure.");
+      setError("The school must have an appointed or invited Principal before its academic structure can be saved.");
       return;
     }
 
     setSaving(true);
     try {
       const response = await api.saveSchoolAcademicStructure({
-        levels: classLevels,
-        streams_by_level: streamsByLevel,
-        courses_by_level: coursesByLevel,
+        sections,
+        pathways,
+        levels,
+        streams_by_level: streams,
+        courses_by_level: courses,
         academic_year: academicYear.trim(),
       });
       const data = response?.data || response;
       setSetup(data);
-      setNotice(`Academic structure saved. ${Number(data?.created_class_stream_records) || 0} class-stream records were created; existing records were retained.`);
+      setNotice(`Academic structure saved. ${Number(data?.created_class_stream_records) || 0} new class-stream records created. Existing learner records were preserved.`);
       await load();
     } catch (requestError) {
       setError(requestError?.message || "Could not save the academic structure.");
@@ -103,6 +171,8 @@ export default function ElimuSchoolSetupPanel({ onNavigate }) {
   };
 
   const complete = Boolean(setup?.complete);
+  const reconciliation = setup?.learner_reconciliation || {};
+  const isSeniorSelected = sections.includes("senior_secondary");
 
   return (
     <section className="rounded-2xl border border-blue-200 bg-white p-5 shadow-sm dark:border-blue-900/60 dark:bg-slate-950 sm:p-6">
@@ -111,8 +181,8 @@ export default function ElimuSchoolSetupPanel({ onNavigate }) {
           <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-300"><ClipboardList size={21} /></span>
           <div>
             <p className="text-xs font-bold uppercase tracking-wide text-blue-700 dark:text-blue-300">School establishment</p>
-            <h2 className="mt-1 text-lg font-bold text-slate-950 dark:text-white">Configure the academic structure first</h2>
-            <p className="mt-1 max-w-3xl text-sm leading-6 text-slate-600 dark:text-slate-300">Invite the Principal, then define every class level, its streams and the courses or subjects offered before registering learners or importing results.</p>
+            <h2 className="mt-1 text-lg font-bold text-slate-950 dark:text-white">Set up your school sections</h2>
+            <p className="mt-1 max-w-3xl text-sm leading-6 text-slate-600 dark:text-slate-300">Choose the sections your school operates. RevelaCode will generate the class levels and curriculum options; you only add streams and select the learning areas you offer.</p>
           </div>
         </div>
         <span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold ${complete ? "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200" : "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200"}`}>
@@ -121,28 +191,36 @@ export default function ElimuSchoolSetupPanel({ onNavigate }) {
         </span>
       </div>
 
-      <div className="mt-5 grid gap-3 sm:grid-cols-3">
-        {[
-          ["1", "Invite Principal", "Staff & access"],
-          ["2", "Add class levels", "All levels offered"],
-          ["3", "Add streams and courses", "Per class level"],
-        ].map(([number, title, detail]) => (
-          <div key={number} className="rounded-xl border border-slate-200 p-3 dark:border-slate-800">
-            <p className="text-xs font-bold text-blue-700 dark:text-blue-300">STEP {number}</p>
-            <p className="mt-1 text-sm font-semibold text-slate-900 dark:text-white">{title}</p>
-            <p className="mt-1 text-xs text-slate-500">{detail}</p>
-          </div>
+      <div className="mt-5 grid gap-3 sm:grid-cols-2">
+        {sectionDefinitions.map((section) => (
+          <label key={section.id} className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition ${sections.includes(section.id) ? "border-blue-500 bg-blue-50/70 dark:border-blue-700 dark:bg-blue-950/30" : "border-slate-200 hover:border-slate-300 dark:border-slate-800"}`}>
+            <input type="checkbox" checked={sections.includes(section.id)} onChange={() => toggleSection(section.id)} className="mt-1 h-4 w-4 accent-blue-700" />
+            <span>
+              <span className="block text-sm font-semibold text-slate-900 dark:text-white">{section.label}</span>
+              <span className="mt-1 block text-xs text-slate-500">{(section.levels || []).join(" · ")}</span>
+            </span>
+          </label>
         ))}
       </div>
 
       {!setup?.principal_invited && (
-        <p className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-200">Principal invitation is required before this structure can be saved. Invite the Principal first; the backend verifies the invitation.</p>
+        <p className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-200">
+          No active or pending Principal appointment is recorded for this school. Invite or appoint the Principal first; an existing active Principal account will be recognized automatically.
+        </p>
       )}
 
       <div className="mt-4 flex flex-wrap gap-2">
-        <button type="button" onClick={() => onNavigate?.("elimu/staff")} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-900"><ShieldCheck size={16} /> Invite Principal / manage staff</button>
+        <button type="button" onClick={() => onNavigate?.("elimu/staff")} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200"><ShieldCheck size={16} /> Manage school leadership</button>
         <button type="button" onClick={() => void load()} disabled={loading || saving} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:text-slate-200"><RefreshCw size={15} className={loading ? "animate-spin" : ""} /> Refresh setup</button>
       </div>
+
+      {reconciliation.total_learners > 0 && (
+        <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm dark:border-slate-800 dark:bg-slate-900/60">
+          <p className="font-semibold text-slate-900 dark:text-white">Existing learner records found: {reconciliation.total_learners}</p>
+          <p className="mt-1 text-slate-600 dark:text-slate-300">They will be preserved. After class levels and streams are configured, we can reconcile each learner's existing class details without creating duplicate learners or guessing their placement.</p>
+          {Number(reconciliation.learners_without_class) > 0 && <p className="mt-1 text-amber-700 dark:text-amber-300">{reconciliation.learners_without_class} learner records currently have no class name recorded.</p>}
+        </div>
+      )}
 
       {error && <p role="alert" className="mt-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800 dark:border-rose-900 dark:bg-rose-950/30 dark:text-rose-200">{error}</p>}
       {notice && <p role="status" className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-200">{notice}</p>}
@@ -150,25 +228,70 @@ export default function ElimuSchoolSetupPanel({ onNavigate }) {
       {loading ? (
         <div className="mt-5 flex items-center gap-2 text-sm text-slate-500"><Loader2 size={16} className="animate-spin" /> Loading saved school structure…</div>
       ) : (
-        <form onSubmit={save} className="mt-5 space-y-4">
+        <form onSubmit={save} className="mt-5 space-y-5">
+          {isSeniorSelected && (catalog.senior_pathways || []).length > 0 && (
+            <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-800">
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Senior secondary pathways</h3>
+              <p className="mt-1 text-xs text-slate-500">Select the pathways your school offers. Their subject options will be added to Grades 10–12; you can still customize each grade below.</p>
+              <div className="mt-3 grid gap-2 sm:grid-cols-3">
+                {catalog.senior_pathways.map((pathway) => (
+                  <label key={pathway.id} className="flex items-center gap-2 rounded-lg border border-slate-200 p-3 text-sm dark:border-slate-700">
+                    <input type="checkbox" checked={pathways.includes(pathway.id)} onChange={() => togglePathway(pathway.id)} className="h-4 w-4 accent-blue-700" />
+                    <span className="font-medium text-slate-800 dark:text-slate-100">{pathway.label}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+          )}
+
           <div>
-            <label className="mb-1.5 block text-sm font-semibold text-slate-800 dark:text-slate-200">All class levels offered <span className="font-normal text-slate-500">(one per line)</span></label>
-            <textarea value={levels} onChange={(event) => setLevels(event.target.value)} rows={4} placeholder={"Grade 1\nGrade 2\nGrade 3\nGrade 7"} className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:focus:ring-blue-950" />
+            <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
+              <div>
+                <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Classes, streams and courses</h3>
+                <p className="mt-1 text-xs text-slate-500">Class levels are generated from your selected sections. Open each level to add streams and choose the subjects offered.</p>
+              </div>
+              <span className="text-xs text-slate-500">{levels.length} class levels</span>
+            </div>
+            {levels.map((level) => {
+              const options = catalog.courses_by_level?.[level] || [];
+              const selected = coursesByLevel[level] || (setup?.academic_setup?.courses_by_level?.[level] || []);
+              const streamValue = streamsByLevel[level] ?? (setup?.academic_setup?.streams_by_level?.[level] || []).join(", ");
+              return (
+                <details key={level} className="mb-2 rounded-xl border border-slate-200 p-3 dark:border-slate-800" open={levels.length <= 3}>
+                  <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-2 text-sm font-semibold text-slate-900 dark:text-white">
+                    <span>{level}</span>
+                    <span className="text-xs font-normal text-slate-500">{parseCommaList(streamValue).length} streams · {selected.length} selected learning areas</span>
+                  </summary>
+                  <div className="mt-3">
+                    <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Streams for {level}</label>
+                    <input value={streamValue} onChange={(event) => setStreamsByLevel((current) => ({ ...current, [level]: event.target.value }))} placeholder="e.g. East, West, North" className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-900 dark:text-white" />
+                    <div className="mt-3">
+                      <p className="mb-2 text-xs font-semibold text-slate-700 dark:text-slate-300">Courses / subjects / learning areas</p>
+                      {options.length ? (
+                        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                          {options.map((course) => (
+                            <label key={course} className="flex items-start gap-2 rounded-lg bg-slate-50 px-2.5 py-2 text-xs text-slate-700 dark:bg-slate-900 dark:text-slate-200">
+                              <input type="checkbox" checked={selected.includes(course)} onChange={() => toggleCourse(level, course)} className="mt-0.5 h-3.5 w-3.5 accent-blue-700" />
+                              <span>{course}</span>
+                            </label>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="text-xs text-amber-700">No preset curriculum list is available for this level. Contact support or use a supported level.</p>
+                      )}
+                    </div>
+                  </div>
+                </details>
+              );
+            })}
           </div>
-          <div>
-            <label className="mb-1.5 block text-sm font-semibold text-slate-800 dark:text-slate-200">Streams for each class <span className="font-normal text-slate-500">(one class per line)</span></label>
-            <textarea value={streams} onChange={(event) => setStreams(event.target.value)} rows={4} placeholder={"Grade 1: North, South\nGrade 2: East, West"} className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:focus:ring-blue-950" />
-          </div>
-          <div>
-            <label className="mb-1.5 block text-sm font-semibold text-slate-800 dark:text-slate-200">Courses / subjects offered per class <span className="font-normal text-slate-500">(one class per line)</span></label>
-            <textarea value={courses} onChange={(event) => setCourses(event.target.value)} rows={4} placeholder={"Grade 1: English, Kiswahili, Mathematics\nGrade 2: English, Kiswahili, Mathematics"} className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:focus:ring-blue-950" />
-          </div>
+
           <div>
             <label className="mb-1.5 block text-sm font-semibold text-slate-800 dark:text-slate-200">Academic year <span className="font-normal text-slate-500">(optional)</span></label>
             <input value={academicYear} onChange={(event) => setAcademicYear(event.target.value)} placeholder="2027" className="w-full max-w-xs rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-900 dark:text-white" />
           </div>
           <div className="flex flex-wrap items-center gap-3">
-            <button type="submit" disabled={saving || !setup?.principal_invited} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-60">{saving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />} Save academic structure</button>
+            <button type="submit" disabled={saving || !setup?.principal_invited || !levels.length} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-60">{saving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />} Save academic structure</button>
             {complete && <span className="text-xs text-emerald-700 dark:text-emerald-300">Saved configuration is available to the school workspace.</span>}
           </div>
         </form>
