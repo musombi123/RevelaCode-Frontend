@@ -231,7 +231,7 @@ export default function MfaSettings() {
           <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-gray-600 dark:text-gray-400">
             <span className="rounded-lg bg-white px-2.5 py-1.5 ring-1 ring-slate-200 dark:bg-black/20 dark:ring-white/10">Authenticator app</span>
             <span className="rounded-lg bg-white px-2.5 py-1.5 ring-1 ring-slate-200 dark:bg-black/20 dark:ring-white/10">{mfaStatus.email_available ? "Email verification available" : "Verified email required for email codes"}</span>
-            <span className="rounded-lg bg-white px-2.5 py-1.5 ring-1 ring-slate-200 dark:bg-black/20 dark:ring-white/10">Trusted device · {mfaStatus.trusted_device_days || 365} days</span>
+            <span className="rounded-lg bg-white px-2.5 py-1.5 ring-1 ring-slate-200 dark:bg-black/20 dark:ring-white/10">Trusted device · {mfaStatus.trusted_device_days || 90} days</span>
             <span className="rounded-lg bg-white px-2.5 py-1.5 ring-1 ring-slate-200 dark:bg-black/20 dark:ring-white/10">30-second codes</span>
             <span className="rounded-lg bg-white px-2.5 py-1.5 ring-1 ring-slate-200 dark:bg-black/20 dark:ring-white/10">Single-use recovery codes</span>
           </div>
