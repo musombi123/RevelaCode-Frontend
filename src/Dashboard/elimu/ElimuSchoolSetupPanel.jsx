@@ -54,7 +54,10 @@ export default function ElimuSchoolSetupPanel({ onNavigate }) {
     : Object.entries(DEFAULT_LEVELS).map(([id, levels]) => ({ id, label: id, levels }));
   const levels = useMemo(() => {
     const generated = sectionDefinitions.filter((section) => sections.includes(section.id)).flatMap((section) => section.levels || []);
-    return generated.length ? generated : (setup?.academic_setup?.levels || []);
+    const existing = setup?.academic_setup?.levels || [];
+    const generatedKeys = new Set(generated.map((level) => String(level).toLowerCase()));
+    const customExisting = existing.filter((level) => !generatedKeys.has(String(level).toLowerCase()));
+    return [...generated, ...customExisting];
   }, [sectionDefinitions, sections, setup?.academic_setup?.levels]);
 
   const load = useCallback(async () => {
