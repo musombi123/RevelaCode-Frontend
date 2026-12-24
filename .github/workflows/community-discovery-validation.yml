@@ -1,0 +1,42 @@
+name: Jumuiya Discover validation
+
+on:
+  pull_request:
+    paths:
+      - "src/Dashboard/Community/CommunityDiscoverWorkspace.jsx"
+      - "src/services/jumuiyaApi.jsx"
+      - "tests/community-discovery-contract.test.mjs"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/community-discovery-validation.yml"
+  push:
+    branches:
+      - "redesign/jumuiya-discover-2027"
+    paths:
+      - "src/Dashboard/Community/CommunityDiscoverWorkspace.jsx"
+      - "src/services/jumuiyaApi.jsx"
+      - "tests/community-discovery-contract.test.mjs"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/community-discovery-validation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  community-discovery:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Run discovery data contracts
+        run: node --test tests/community-discovery-contract.test.mjs
+      - name: Build production frontend
+        run: npm run build
