@@ -22,7 +22,6 @@ import {
   Sun,
   ShieldCheck,
   Smartphone,
-  Sparkles,
   UserPlus,
   Users,
   X,
