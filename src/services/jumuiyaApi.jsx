@@ -1364,6 +1364,9 @@ export function useJumuiyaApi() {
       ) =>
         getData(withQuery("/community/pulse", { category, hub, type, search, mode, limit })),
 
+      getCommunityMembers: ({ page = 1, limit = 12, search = "" } = {}) =>
+        getData(withQuery("/community/members", { page, limit, search })),
+
       getCommunityDiscovery: (
         { query = "", intent = "", hub = "", hubs = [], category = "", type = [], limit = 20 } = {},
       ) =>
