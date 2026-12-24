@@ -4805,3 +4805,20 @@ html[data-theme="light"] button.rc-home-hub .rc-home-top-badge {
 @media (prefers-reduced-motion: reduce) {
   .rc-home-2027 *, .rc-home-2027 *::before, .rc-home-2027 *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+
+/* Final cascade corrections for the existing shell's mobile/desktop rules. */
+#revelacode-dashboard-content.rc-home-dashboard-content { overflow-x: hidden !important; overflow-y: auto !important; }
+.rc-home-2027 { height: auto !important; max-height: none !important; overflow: visible !important; border-radius: 0; }
+.rc-home-2027 .rc-home-mobile-hub-heading { display: flex !important; }
+.rc-home-2027 .rc-home-view-all { display: inline-flex; align-items: center; gap: 6px; color: #8185ff; font-size: 13px; font-weight: 800; }
+.rc-home-2027 .rc-home-hub-title,
+.rc-home-2027 .rc-home-hub-description { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }
+@media (max-width: 640px) {
+  #revelacode-dashboard-content .rc-home-2027 .rc-home-hero h1 { font-size: 30px !important; line-height: 1.08 !important; }
+  #revelacode-dashboard-content .rc-home-2027 .rc-home-hero { padding: 4px 0 !important; }
+}
+@media (min-width: 1001px) {
+  #revelacode-dashboard-content.rc-home-dashboard-content { display: block !important; }
+  .rc-home-2027 { min-height: 100%; }
+}
