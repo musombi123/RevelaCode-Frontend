@@ -1258,6 +1258,20 @@ export default function CommunityDashboard({
 
 
   if (workspacePage === "home" && activeSurface === "discovery") {
+    const handleOpenDiscoveryItem = (item) => {
+      const entityType = item?.discovery?.entity_type || item?._discovery_entity_type || item?.entity_type;
+      const sourceType = item?.source?.type;
+      if (entityType === "product" || sourceType === "listing") {
+        navigate("community-marketplace");
+        return;
+      }
+      if (entityType === "person" || sourceType === "member") {
+        navigate("community-people");
+        return;
+      }
+      setSelectedBoardPost(item);
+    };
+
     const handleDiscoverIntent = (value) => {
       const tile = INTENT_TILES.find((item) => item.value === value);
       if (tile) {
@@ -1303,7 +1317,7 @@ export default function CommunityDashboard({
           onSubmit={submitDiscovery}
           onSelectIntent={handleDiscoverIntent}
           onRefresh={refresh}
-          onOpenPost={setSelectedBoardPost}
+          onOpenPost={handleOpenDiscoveryItem}
           onNavigate={navigate}
           displayName={displayName}
         />
