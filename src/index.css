@@ -4886,3 +4886,10 @@ nav[data-dashboard="home"] .rc-home-nav-ai > span:first-child {
   main > header[data-dashboard="home"] button[aria-label="Open menu"] { width: 48px; height: 48px; }
   main > header[data-dashboard="home"] .rc-home-avatar-frame { height: 48px; }
 }
+
+main > header[data-dashboard="home"] .rc-home-wordmark { display: inline-flex; align-items: center; gap: 8px; }
+main > header[data-dashboard="home"] .rc-home-wordmark img { display: block; width: 34px; height: 34px; object-fit: contain; }
+.rc-home-2027 .rc-home-ai-suggestions button svg { flex: 0 0 auto; color: #c7d2fe; }
+@media (max-width: 640px) {
+  main > header[data-dashboard="home"] .rc-home-wordmark img { width: 30px; height: 30px; }
+}
