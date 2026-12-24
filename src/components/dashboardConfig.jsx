@@ -1186,6 +1186,7 @@ function HomeDashboard({
     ecosystemLoading,
     setEcosystemLoading,
   ] = useState(false);
+  const [overviewConnectionStatus, setOverviewConnectionStatus] = useState("syncing");
 
   const isGuest =
     user?.role === "guest";
@@ -1261,13 +1262,12 @@ function HomeDashboard({
 
       if (cancelled) return;
 
-      setEcosystemData({
-        wallet: null,
-        biashara,
-        shamba,
-        education: null,
+      setEcosystemData((current) => ({
+        ...current,
+        biashara: biashara ?? current.biashara,
+        shamba: shamba ?? current.shamba,
         community: normalizeCommunityFeed(community),
-      });
+      }));
       setEcosystemLoading(false);
     }
 
@@ -1289,9 +1289,11 @@ function HomeDashboard({
   useEffect(() => {
     let active = true;
     if (!user || isGuest || typeof api.getWalletLedger !== "function") {
+      setOverviewConnectionStatus("guest");
       return () => { active = false; };
     }
 
+    setOverviewConnectionStatus("syncing");
     setEcosystemLoading(true);
     Promise.allSettled([
       api.getWalletLedger(),
@@ -1307,6 +1309,8 @@ function HomeDashboard({
       const walletPayload = unwrap(walletResult);
       const biasharaPayload = unwrap(biasharaResult);
       const shambaPayload = unwrap(shambaResult);
+      const successfulServices = [walletResult, biasharaResult, shambaResult].filter((result) => result.status === "fulfilled").length;
+      setOverviewConnectionStatus(successfulServices === 3 ? "synced" : successfulServices > 0 ? "partial" : "offline");
       setEcosystemData((current) => ({
         ...current,
         ...(walletPayload !== undefined ? { wallet: walletPayload.wallet || walletPayload.account || walletPayload } : {}),
@@ -1314,7 +1318,7 @@ function HomeDashboard({
         ...(shambaPayload !== undefined ? { shamba: shambaPayload.dashboard || shambaPayload } : {}),
       }));
     }).catch(() => {
-      // Promise.allSettled should not reject; this guard protects the shell.
+      setOverviewConnectionStatus("offline");
     }).finally(() => {
       if (active) setEcosystemLoading(false);
     });
@@ -1620,8 +1624,8 @@ function HomeDashboard({
           <span className="rc-home-greeting">{t(greetingKey)}</span>
           <h1>{displayName} <span aria-hidden="true">👋</span></h1>
         </div>
-        <span className={"rc-home-sync-pill" + (ecosystemLoading || notificationsLoading ? " is-syncing" : "")} role="status">
-          <i aria-hidden="true" />{ecosystemLoading || notificationsLoading ? t("Syncing") : t("Synced")}
+        <span className={"rc-home-sync-pill" + (overviewConnectionStatus === "syncing" ? " is-syncing" : "")} role="status">
+          <i aria-hidden="true" />{t(({ syncing: "Syncing", synced: "Synced", partial: "Partial", offline: "Offline", guest: "Guest" })[overviewConnectionStatus] || "Syncing")}
           <span className="rc-home-sync-refresh" aria-hidden="true">↻</span>
         </span>
       </section>
@@ -1673,7 +1677,7 @@ function HomeDashboard({
 
       <div className="rc-home-mobile-hub-heading" aria-label={t("Your connected hubs")}>
         <span>{t("YOUR HUBS")}</span>
-        <button type="button" onClick={() => onNavigate?.("community")}>{t("View all")} <ArrowRight size={13} /></button>
+        <span className="rc-home-view-all">{t("View all")} <ArrowRight size={13} /></span>
       </div>
       <section className="rc-home-hubs" aria-label={t("Your connected hubs")} data-demo="home-hubs">
         <div className="rc-home-hub-list">
