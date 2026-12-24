@@ -19,7 +19,9 @@ test("Jumuiya Discover marketplace cards are sourced from active Biashara listin
   assert.match(discover, /getMarketplaceListings\(\{ hub: "biashara" \}\)/);
   assert.match(discover, /listing\?\.title/);
   assert.match(discover, /listing\?\.location/);
-  assert.match(discover, /listing\?\.price/);\n  assert.match(discover, /visibleListings/);\n  assert.match(discover, /search: submittedQuery/);
+  assert.match(discover, /listing\?\.price/);
+  assert.match(discover, /visibleListings/);
+  assert.match(discover, /search: submittedQuery/);
   assert.match(discover, /Active Biashara listings from the marketplace/);
 });
 
