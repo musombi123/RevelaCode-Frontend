@@ -191,7 +191,7 @@ export default function CommunityDiscoverWorkspace({
   useEffect(() => {
     let active = true;
     setMembersLoading(true);
-    getCommunityMembers({ page: 1, limit: 8 })
+    getCommunityMembers({ page: 1, limit: 8, search: submittedQuery })
       .then((response) => {
         if (!active) return;
         setMembers(extractRows(response, ["items", "members", "results"]));
@@ -204,7 +204,7 @@ export default function CommunityDiscoverWorkspace({
       })
       .finally(() => { if (active) setMembersLoading(false); });
     return () => { active = false; };
-  }, [getCommunityMembers]);
+  }, [getCommunityMembers, submittedQuery]);
 
   useEffect(() => {
     let active = true;
@@ -228,6 +228,14 @@ export default function CommunityDiscoverWorkspace({
   const currentIntent = intents.find((item) => item.value === activeIntent);
   const resultCount = posts.length;
   const hubs = useMemo(() => new Set(posts.map(getResultHub).filter(Boolean)), [posts]);
+  const visibleListings = useMemo(() => {
+    const normalizedQuery = textValue(submittedQuery).toLowerCase();
+    if (!normalizedQuery) return listings;
+    return listings.filter((listing) => [
+      listing?.title, listing?.description, listing?.category, listing?.location,
+      listing?.business_name, listing?.seller?.name, listing?.seller_name,
+    ].some((value) => textValue(value).toLowerCase().includes(normalizedQuery)));
+  }, [listings, submittedQuery]);
   const hasSearch = Boolean(submittedQuery || submittedIntent);
 
   return (
@@ -292,7 +300,7 @@ export default function CommunityDiscoverWorkspace({
 
       <section className="space-y-3">
         <div className="flex items-center justify-between gap-3"><div><h2 className="text-[17px] font-black tracking-tight text-white">Marketplace picks</h2><p className="mt-0.5 text-[10px] text-slate-400">Active Biashara listings from the marketplace</p></div><button type="button" onClick={() => onNavigate?.("community-marketplace")} className="inline-flex items-center gap-1 text-[11px] font-black text-cyan-300">See all<ChevronRight size={15} /></button></div>
-        {listingsLoading ? <div className="grid grid-cols-2 gap-2.5">{[1,2].map((item) => <div key={item} className="h-[190px] animate-pulse rounded-[18px] border border-white/10 bg-[#0d1c38]" />)}</div> : listings.length ? <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-3">{listings.slice(0,3).map((listing, index) => <ListingCard key={listing?.id || listing?._id || listing?.listing_id || index} listing={listing} onOpen={() => onNavigate?.("community-marketplace")} />)}</div> : <div className="rounded-[18px] border border-white/10 bg-[#0d1c38] px-4 py-5 text-center"><Store size={22} className="mx-auto text-cyan-300" /><p className="mt-2 text-xs font-bold text-white">{listingsError ? "Marketplace unavailable" : "No active listings yet"}</p><p className="mt-1 text-[10px] text-slate-400">{listingsError || "New active Biashara listings will appear here."}</p><button type="button" onClick={() => onNavigate?.("community-marketplace")} className="mt-3 text-[10px] font-black text-cyan-300">Explore marketplace<ArrowRight size={11} className="ml-1 inline" /></button></div>}
+        {listingsLoading ? <div className="grid grid-cols-2 gap-2.5">{[1,2].map((item) => <div key={item} className="h-[190px] animate-pulse rounded-[18px] border border-white/10 bg-[#0d1c38]" />)}</div> : visibleListings.length ? <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-3">{visibleListings.slice(0,3).map((listing, index) => <ListingCard key={listing?.id || listing?._id || listing?.listing_id || index} listing={listing} onOpen={() => onNavigate?.("community-marketplace")} />)}</div> : <div className="rounded-[18px] border border-white/10 bg-[#0d1c38] px-4 py-5 text-center"><Store size={22} className="mx-auto text-cyan-300" /><p className="mt-2 text-xs font-bold text-white">{listingsError ? "Marketplace unavailable" : submittedQuery ? "No matching marketplace listings" : "No active listings yet"}</p><p className="mt-1 text-[10px] text-slate-400">{listingsError || (submittedQuery ? "Try another keyword or clear your search to see active listings." : "New active Biashara listings will appear here.")}</p><button type="button" onClick={() => onNavigate?.("community-marketplace")} className="mt-3 text-[10px] font-black text-cyan-300">Explore marketplace<ArrowRight size={11} className="ml-1 inline" /></button></div>}
       </section>
 
       <section className="space-y-3">
