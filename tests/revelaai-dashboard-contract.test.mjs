@@ -253,7 +253,7 @@ test("RevelaAI launchers are contextual to Jumuiya, Elimu and Faith rather than 
   const faith = read("../src/components/FaithDashboard.jsx");
   const faithLayout = read("../src/components/faith/workspace/FaithWorkspaceLayout.jsx");
 
-  assert.match(main, /\["education", "faith", "bible", "prophecy", "prophecy-events", "referential"\]\.includes\(activeView\)/);
+  assert.match(main, /\["faith", "bible", "prophecy", "prophecy-events", "referential"\]\.includes\(activeView\)/);
   assert.match(main, /onClick=\{\(\) => openAIWorkspace\(\)\}/);
   assert.doesNotMatch(main, /onClick=\{openAIWidget\}/);
   assert.match(community, /Ask RevelaAI in Jumuiya Community/);
