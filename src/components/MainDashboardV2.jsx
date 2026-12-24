@@ -1823,7 +1823,6 @@ const BIASHARA_SECTION_KEYS = new Set(
                     </button>
                   </div>
                 )}
-                </div>
               </nav>
             </>
           )}
