@@ -115,7 +115,7 @@ function DiscoveryResultCard({ post, onOpen }) {
         {description ? <p className="mt-2 line-clamp-3 whitespace-pre-wrap break-words text-xs leading-[1.6] text-slate-300">{description}</p> : null}
         {reason ? <div className="mt-3 flex items-start gap-2 rounded-xl border border-cyan-300/10 bg-cyan-300/[0.05] px-3 py-2.5 text-[10px] leading-4 text-cyan-100/80"><Sparkles size={12} className="mt-0.5 shrink-0 text-cyan-300" /><span>{reason}</span></div> : null}
         {location ? <p className="mt-3 flex items-center gap-1.5 text-[10px] font-semibold text-slate-400"><MapPin size={12} className="text-cyan-300" />{location}</p> : null}
-        <button type="button" onClick={onOpen} className="mt-4 inline-flex min-h-10 w-full items-center justify-between gap-2 rounded-xl bg-cyan-300 px-3.5 py-2.5 text-left text-[11px] font-black text-[#08213c] transition hover:bg-cyan-200">View details<ArrowRight size={14} /></button>
+        <button type="button" onClick={onOpen} className="mt-4 inline-flex min-h-10 w-full items-center justify-between gap-2 rounded-xl bg-cyan-300 px-3.5 py-2.5 text-left text-[11px] font-black text-[#08213c] transition hover:bg-cyan-200">{type === "person" ? "View member directory" : post?.entity_type === "product" || post?.source?.type === "listing" ? "Browse marketplace" : "View details"}<ArrowRight size={14} /></button>
       </div>
     </article>
   );
@@ -294,7 +294,7 @@ export default function CommunityDiscoverWorkspace({
       </section>
 
       <section className="space-y-3">
-        <div className="flex items-center justify-between gap-3"><div><h2 className="text-[17px] font-black tracking-tight text-white">People to discover</h2><p className="mt-0.5 text-[10px] text-slate-400">Verified, active RevelaCode members</p></div><button type="button" onClick={() => onNavigate?.("community-people")} className="inline-flex items-center gap-1 text-[11px] font-black text-cyan-300">See all<ChevronRight size={15} /></button></div>
+        <div className="flex items-center justify-between gap-3"><div><h2 className="text-[17px] font-black tracking-tight text-white">People to discover</h2><p className="mt-0.5 text-[10px] text-slate-400">Active RevelaCode members</p></div><button type="button" onClick={() => onNavigate?.("community-people")} className="inline-flex items-center gap-1 text-[11px] font-black text-cyan-300">See all<ChevronRight size={15} /></button></div>
         {membersLoading ? <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{[1,2,3,4].map((item) => <div key={item} className="h-[116px] animate-pulse rounded-[18px] border border-white/10 bg-[#0d1c38]" />)}</div> : members.length ? <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-4">{members.slice(0,4).map((member) => <MemberCard key={member?.id || member?.name} member={member} onOpen={() => onNavigate?.("community-people")} />)}</div> : <div className="rounded-[18px] border border-white/10 bg-[#0d1c38] px-4 py-5 text-center"><Users size={22} className="mx-auto text-cyan-300" /><p className="mt-2 text-xs font-bold text-white">{membersError ? "Member directory unavailable" : "No members to display yet"}</p><p className="mt-1 text-[10px] text-slate-400">{membersError || "Active member profiles will appear here when available."}</p><button type="button" onClick={() => onNavigate?.("community-people")} className="mt-3 text-[10px] font-black text-cyan-300">Open member directory<ArrowRight size={11} className="ml-1 inline" /></button></div>}
       </section>
 
