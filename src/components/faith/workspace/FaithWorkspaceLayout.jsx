@@ -169,7 +169,6 @@ export function FaithMobileBottomNav({
   active = "home",
   onHome,
   onStudy,
-  onAskAI,
   onMission,
   onMe,
   hidden = false,
