@@ -1886,7 +1886,7 @@ const BIASHARA_SECTION_KEYS = new Set(
             )}
           </AnimatePresence>
 
-          {!showStartModal && user && ["education", "faith", "bible", "prophecy", "prophecy-events", "referential"].includes(activeView) && (
+          {!showStartModal && user && ["faith", "bible", "prophecy", "prophecy-events", "referential"].includes(activeView) && (
             <button
               type="button"
               onClick={() => openAIWorkspace()}
