@@ -32,12 +32,11 @@ import CommunityMediaCards from "@/Dashboard/Community/CommunityMediaCards.jsx";
 import CommunityPostCard from "@/Dashboard/Community/components/CommunityPostCard.jsx";
 import { useTheme } from "@/components/hooks/useTheme.jsx";
 import WorldEventsDesk from "@/Dashboard/Community/WorldEventsDesk.jsx";
+import "./CommunityHubDashboard.css";
 
 // Pexels free-to-use community lifestyle photo by Boko Shots.
 const HERO_IMAGE =
   "https://images.pexels.com/photos/19834919/pexels-photo-19834919.jpeg?auto=compress&cs=tinysrgb&w=1800";
-const CITY_IMAGE =
-  "https://images.unsplash.com/photo-1741991110666-88115e724741?auto=format&fit=crop&fm=jpg&ixlib=rb-4.1.0&q=82&w=1200";
 
 function initials(name = "Community member") {
   return String(name)
@@ -187,6 +186,17 @@ export default function CommunityHubDashboard({
   const author = posts[0] ? getPostAuthor(posts[0]) : "";
   const firstPostText = posts[0] ? getPostText(posts[0]) : "";
   const activeOpportunities = aroundYouItems.length;
+  const memberHighlights = [...new Map(
+    posts.filter((post) => getPostAuthor(post) !== "Community member").map((post, index) => {
+      const name = getPostAuthor(post);
+      return [String(post?.author?.id || post?.author?._id || name).toLowerCase(), {
+        id: post?.author?.id || post?.author?._id || name + "-" + index,
+        name,
+        avatar: post?.author?.avatar_url || post?.author?.profile_image || post?.author_avatar_url || "",
+        post,
+      }];
+    }),
+  ).values()].slice(0, 6);
   const contributionCount =
     profile?.stats?.contributions ??
     profile?.contributions ??
@@ -218,7 +228,7 @@ export default function CommunityHubDashboard({
   ];
 
   return (
-    <div data-demo="community-overview" data-community-pulse-dashboard="true" data-theme={resolvedTheme} className={"min-h-screen w-full lg:h-full lg:min-h-0 lg:overflow-hidden " + (resolvedTheme === "dark" ? "dark bg-[#081326] text-slate-100" : "light bg-[#f1f3ff] text-[#111c3b]")}>
+    <div data-demo="community-overview" data-community-pulse-dashboard="true" data-community-2027="true" data-theme={resolvedTheme} className={"min-h-screen w-full lg:h-full lg:min-h-0 lg:overflow-hidden " + (resolvedTheme === "dark" ? "dark bg-[#081326] text-slate-100" : "light bg-[#f1f3ff] text-[#111c3b]")}>
       <div className="min-h-screen lg:grid lg:h-full lg:min-h-0 lg:grid-cols-[208px_minmax(0,1fr)]">
         {/* Desktop navigation rail */}
         <aside className="relative z-20 hidden min-h-screen overflow-hidden bg-gradient-to-b from-[#071a3d] via-[#08265b] to-[#061b40] text-white lg:h-full lg:min-h-0 lg:flex lg:flex-col">
@@ -365,6 +375,33 @@ export default function CommunityHubDashboard({
                 </div>
               </section>
 
+              <section className="rc-community-member-strip" aria-label="Recent community members">
+                <div className="rc-community-member-list">
+                  {memberHighlights.length ? memberHighlights.map((member) => (
+                    <button key={member.id} type="button" onClick={() => onOpenPost?.(member.post)} className="rc-community-member" aria-label={"Open recent post by " + member.name}>
+                      <span className="rc-community-member-ring">
+                        {member.avatar ? <img src={member.avatar} alt="" loading="lazy" /> : <span>{initials(member.name)}</span>}
+                      </span>
+                      <span className="rc-community-member-name">{member.name}</span>
+                    </button>
+                  )) : <p className="rc-community-empty-members">Member updates will appear here as the community becomes active.</p>}
+                  <button type="button" onClick={() => onNavigate("community-people")} className="rc-community-add-member" aria-label="Find community members"><Plus size={23} /><span>Find</span></button>
+                </div>
+              </section>
+
+              <section className="rc-community-pulse" aria-label="Community activity summary">
+                <div className="rc-community-pulse-copy">
+                  <span className="rc-community-pulse-label"><i /> COMMUNITY PULSE</span>
+                  <strong>{shortNumber(posts.length)} recent updates</strong>
+                  <span className="rc-community-pulse-caption">{shortNumber(activeOpportunities)} opportunities and offers surfaced</span>
+                </div>
+                <div className="rc-community-pulse-actions">
+                  <span className="rc-community-pulse-count">{shortNumber(posts.length + activeOpportunities)}</span>
+                  <span>live items</span>
+                  <button type="button" onClick={onRefresh} disabled={loading || refreshing} aria-label="Refresh community pulse"><ArrowRight size={17} /></button>
+                </div>
+              </section>
+
               {/* Main destinations */}
               <section aria-label="Community destinations" className="grid grid-cols-3 gap-2 sm:grid-cols-6 sm:gap-2.5">
                 <HubButton icon={Users} title="People" subtitle="Connect" color="blue" onClick={() => onNavigate("community-people")} />
@@ -380,13 +417,21 @@ export default function CommunityHubDashboard({
                 <article className="min-w-0 overflow-hidden rounded-[20px] border border-[#e4e8f6] bg-white p-3.5 shadow-[0_4px_18px_rgba(25,48,104,.045)] sm:p-4">
                   <SectionHeading title="🌍 World & Community Matters" action="Featured" onAction={() => onNavigate("community-feed")} />
                   <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
-                    <img src={CITY_IMAGE} alt="Nairobi skyline, Kenya" loading="lazy" className="h-[150px] w-full rounded-xl object-cover sm:h-[150px]" />
-                    <div className="flex min-w-0 flex-col justify-center">
-                      <p className="text-[9px] font-black uppercase tracking-[0.16em] text-blue-600">Featured insight</p>
-                      <h2 className="mt-1.5 text-[16px] font-black leading-[1.18] tracking-tight text-[#142348] sm:text-[17px]">Africa's Digital Future: Opportunities for Our Youth</h2>
-                      <p className="mt-2 text-[11px] leading-[1.55] text-slate-600">Innovation, practical skills and inclusion can transform our continent.</p>
-                      <button type="button" onClick={() => onNavigate("community-feed")} className="mt-3 inline-flex w-fit items-center gap-1 text-[11px] font-extrabold text-blue-600 hover:text-blue-800">Read the full story <ArrowRight size={13} /></button>
-                    </div>
+                    {posts[1] || posts[0] ? (
+                      <>
+                        {((posts[1] || posts[0])?.media?.[0]?.url || (posts[1] || posts[0])?.image_url) ? (
+                          <img src={(posts[1] || posts[0])?.media?.[0]?.url || (posts[1] || posts[0])?.image_url} alt="" loading="lazy" className="h-[150px] w-full rounded-xl object-cover sm:h-[150px]" />
+                        ) : <div className="rc-community-feature-visual"><Users size={34} /><span>Jumuiya community update</span></div>}
+                        <div className="flex min-w-0 flex-col justify-center">
+                          <p className="text-[9px] font-black uppercase tracking-[0.16em] text-cyan-300">From the community</p>
+                          <h2 className="mt-1.5 text-[16px] font-black leading-[1.18] tracking-tight text-white sm:text-[17px]">{getPostText(posts[1] || posts[0]).slice(0, 120) || "A community update"}</h2>
+                          <p className="mt-2 text-[11px] leading-[1.55] text-slate-300">{getPostAuthor(posts[1] || posts[0])} · {((posts[1] || posts[0])?.created_at ? new Date((posts[1] || posts[0]).created_at).toLocaleDateString("en-KE") : "Recently shared")}</p>
+                          <button type="button" onClick={() => onOpenPost?.(posts[1] || posts[0])} className="mt-3 inline-flex w-fit items-center gap-1 text-[11px] font-extrabold text-cyan-300 hover:text-cyan-100">Open community update <ArrowRight size={13} /></button>
+                        </div>
+                      </>
+                    ) : (
+                      <div className="rc-community-feature-empty"><Users size={26} /><strong>No featured update yet</strong><span>Real community posts will appear here when members share them.</span><button type="button" onClick={onCreatePost}>Share the first update <ArrowRight size={12} /></button></div>
+                    )}
                   </div>
                   <div className="mt-3 flex items-center justify-center gap-1.5" aria-label="Featured story 1 of 5">
                     <span className="h-2 w-2 rounded-full bg-blue-600" />
