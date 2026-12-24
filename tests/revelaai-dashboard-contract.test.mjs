@@ -244,3 +244,23 @@ test("Jumuiya Community 2027 uses real member activity and removes sample featur
   assert.match(styles, /#06132d/);
   assert.match(styles, /#57d7e7/);
 });
+
+
+test("RevelaAI launchers are contextual to Jumuiya, Elimu and Faith rather than global Home", () => {
+  const main = read("../src/components/MainDashboardV2.jsx");
+  const community = read("../src/Dashboard/CommunityDashboard.jsx");
+  const elimu = read("../src/Dashboard/ElimuDashboard.jsx");
+  const faith = read("../src/components/FaithDashboard.jsx");
+  const faithLayout = read("../src/components/faith/workspace/FaithWorkspaceLayout.jsx");
+
+  assert.match(main, /\["education", "faith", "bible", "prophecy", "prophecy-events", "referential"\]\.includes\(activeView\)/);
+  assert.match(main, /onClick=\{\(\) => openAIWorkspace\(\)\}/);
+  assert.doesNotMatch(main, /activeView !== "community" && activeView !== "shamba" && \(/);
+  assert.match(community, /Ask RevelaAI in Jumuiya Community/);
+  assert.match(community, /onOpenAI\(\{ contextType: "community"/);
+  assert.match(elimu, /Ask RevelaAI in Elimu/);
+  assert.match(elimu, /contextType: "elimu"/);
+  assert.doesNotMatch(faith, /aria-label="Open RevelaAI"|aria-label="Ask RevelaAI"/);
+  assert.doesNotMatch(faithLayout, /label: "Ask AI"/);
+  assert.match(faithLayout, /grid-cols-4 border-t/);
+});
