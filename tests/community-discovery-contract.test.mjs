@@ -11,7 +11,7 @@ test("Jumuiya Discover loads real authenticated member-directory records", () =>
   assert.match(discover, /getCommunityMembers\(\{ page: 1, limit: 8, search: submittedQuery \}\)/);
   assert.match(discover, /member\?\.avatar_url/);
   assert.match(discover, /member\?\.joined_at/);
-  assert.match(discover, /Verified, active RevelaCode members/);
+  assert.match(discover, /Active RevelaCode members/);
 });
 
 test("Jumuiya Discover marketplace cards are sourced from active Biashara listings", () => {
