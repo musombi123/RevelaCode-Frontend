@@ -4822,3 +4822,67 @@ html[data-theme="light"] button.rc-home-hub .rc-home-top-badge {
   #revelacode-dashboard-content.rc-home-dashboard-content { display: block !important; }
   .rc-home-2027 { min-height: 100%; }
 }
+
+
+/* Home-only application chrome: branded header and five-point mobile dock. */
+main > header[data-dashboard="home"] {
+  border-color: rgba(67, 91, 151, .28) !important;
+  background: #030d28 !important;
+}
+main > header[data-dashboard="home"] .rc-home-shell-header-inner { min-height: 76px; }
+main > header[data-dashboard="home"] .rc-home-shell-title { display: none; }
+main > header[data-dashboard="home"] .rc-home-wordmark {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%);
+  color: #f5f7ff; font-size: 19px; font-weight: 900; letter-spacing: .015em;
+  white-space: nowrap; pointer-events: none;
+}
+main > header[data-dashboard="home"] .rc-home-shell-header-inner > div:first-child > img {
+  display: none;
+}
+main > header[data-dashboard="home"] button[aria-label="Open menu"] {
+  width: 54px; height: 54px; border-radius: 50%;
+  border-color: rgba(91,119,185,.24) !important; color: #dbe7fb !important;
+  background: rgba(10,24,55,.8) !important; box-shadow: none !important;
+}
+main > header[data-dashboard="home"] .rc-home-avatar-frame {
+  height: 54px; border-radius: 50%; border-color: rgba(91,119,185,.3) !important;
+  background: rgba(10,24,55,.8) !important; padding: 3px !important;
+}
+main > header[data-dashboard="home"] .rc-home-avatar-frame button,
+main > header[data-dashboard="home"] .rc-home-avatar-frame > div {
+  border-radius: 50%;
+}
+main > header[data-dashboard="home"] .rc-home-avatar-frame img { border-radius: 50%; }
+main > header[data-dashboard="home"] .rc-home-avatar-frame + button { color: #fff; }
+nav[data-dashboard="home"] {
+  border-color: rgba(91,119,185,.3) !important;
+  background: rgba(4,13,38,.97) !important;
+  box-shadow: 0 -8px 28px rgba(0,0,0,.24) !important;
+}
+nav[data-dashboard="home"] .rc-home-2027-bottom-nav { min-height: 66px; align-items: center; }
+nav[data-dashboard="home"] .rc-home-nav-item {
+  position: relative; display: flex; min-width: 0; flex-direction: column; align-items: center; justify-content: center;
+  gap: 4px; min-height: 58px; padding: 3px 2px; border: 0; border-radius: 14px;
+  color: #8393b6; background: transparent; font-size: 11px; font-weight: 700; cursor: pointer;
+}
+nav[data-dashboard="home"] .rc-home-nav-item.is-active { color: #f3f5ff; }
+nav[data-dashboard="home"] .rc-home-nav-item.is-active::after {
+  content: ""; position: absolute; bottom: -1px; width: 5px; height: 5px; border-radius: 50%;
+  background: #9b83ff; box-shadow: 0 0 10px #8b5cf6;
+}
+nav[data-dashboard="home"] .rc-home-nav-item.rc-home-nav-ai { gap: 2px; color: #f4f0ff; }
+nav[data-dashboard="home"] .rc-home-nav-ai > span:first-child {
+  display: grid; place-items: center; width: 58px; height: 58px; margin-top: -24px;
+  border: 1px solid rgba(180,160,255,.7); border-radius: 50%; color: #fff;
+  background: radial-gradient(circle at 35% 25%, #9b6bff, #4c38d8 65%, #1d3baf);
+  box-shadow: 0 0 0 5px rgba(97,76,220,.13), 0 0 22px rgba(111,87,255,.55);
+}
+@media (min-width: 1024px) {
+  nav[data-dashboard="home"] { display: none !important; }
+}
+@media (max-width: 640px) {
+  main > header[data-dashboard="home"] .rc-home-shell-header-inner { min-height: 68px; padding-inline: 14px; }
+  main > header[data-dashboard="home"] .rc-home-wordmark { font-size: 17px; }
+  main > header[data-dashboard="home"] button[aria-label="Open menu"] { width: 48px; height: 48px; }
+  main > header[data-dashboard="home"] .rc-home-avatar-frame { height: 48px; }
+}
