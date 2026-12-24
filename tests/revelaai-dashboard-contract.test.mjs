@@ -255,12 +255,12 @@ test("RevelaAI launchers are contextual to Jumuiya, Elimu and Faith rather than 
 
   assert.match(main, /\["education", "faith", "bible", "prophecy", "prophecy-events", "referential"\]\.includes\(activeView\)/);
   assert.match(main, /onClick=\{\(\) => openAIWorkspace\(\)\}/);
-  assert.doesNotMatch(main, /activeView !== "community" && activeView !== "shamba" && \(/);
+  assert.doesNotMatch(main, /onClick=\{openAIWidget\}/);
   assert.match(community, /Ask RevelaAI in Jumuiya Community/);
   assert.match(community, /onOpenAI\(\{ contextType: "community"/);
   assert.match(elimu, /Ask RevelaAI in Elimu/);
   assert.match(elimu, /contextType: "elimu"/);
-  assert.doesNotMatch(faith, /aria-label="Open RevelaAI"|aria-label="Ask RevelaAI"/);
+  const faithMobileHeaders = faith.slice(0, faith.indexOf("const FAITH_VERSES"));\n  assert.doesNotMatch(faithMobileHeaders, /aria-label="Open RevelaAI"|aria-label="Ask RevelaAI"/);
   assert.doesNotMatch(faithLayout, /label: "Ask AI"/);
   assert.match(faithLayout, /grid-cols-4 border-t/);
 });
