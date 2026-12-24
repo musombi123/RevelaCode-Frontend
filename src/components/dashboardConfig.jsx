@@ -1587,7 +1587,7 @@ function HomeDashboard({
     ""
   ).toString().trim() || "Guest User";
 
-  const displayHubs = ["faith", "education", "biashara", "shamba"]
+  const displayHubs = ["faith", "education", "biashara", "shamba", "community"]
     .map((key) => HOME_HUBS.find((hub) => hub.key === key))
     .filter(Boolean);
   const hubDisplayTitles = {

@@ -68,7 +68,9 @@ test("Mobile Home follows the compact dark reference and exposes Humanizer in th
   assert.ok(dashboard.includes('t("Plan my week")'));
   assert.ok(dashboard.includes('t("Daily lesson")'));
   assert.ok(dashboard.includes('t("Write")'));
-  assert.ok(dashboard.includes("onClick={() => setHomeAiDraft(label)}"));
+  assert.ok(dashboard.includes('onClick={() => setHomeAiDraft(t("Plan my week"))}'));
+  assert.ok(dashboard.includes('onClick={() => setHomeAiDraft(t("Daily lesson"))}'));
+  assert.ok(dashboard.includes('onClick={() => setHomeAiDraft(t("Write"))}'));
   assert.ok(dashboard.includes('onOpenAI?.({ question, contextType: "home" })'));
   assert.ok(shell.includes('{ key: "writing", label: "Writing tools", keys: ["humanizer"] }'));
   assert.ok(shell.includes('<span>Work</span>'));

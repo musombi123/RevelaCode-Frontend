@@ -167,7 +167,9 @@ test("Home mobile hero renders one AI composer and one suggestion row", () => {
   assert.equal((home.match(/className="rc-home-ai-compose"/g) || []).length, 1);
   assert.equal((home.match(/className="rc-home-ai-suggestions"/g) || []).length, 1);
   assert.match(home, /className="rc-home-ai-input"/);
-  assert.match(home, /setHomeAiDraft\(label\)/);
+  assert.match(home, /setHomeAiDraft\(t\("Plan my week"\)\)/);
+  assert.match(home, /setHomeAiDraft\(t\("Daily lesson"\)\)/);
+  assert.match(home, /setHomeAiDraft\(t\("Write"\)\)/);
   assert.doesNotMatch(home, /<DemoLauncher/);
   assert.doesNotMatch(home, /formatNumber\(uses\).*opens/);
 });
@@ -200,7 +202,7 @@ test("RevelaCode 2027 Home overview reads authenticated service data without sam
   }
   assert.match(component, /Promise\.allSettled/);
   assert.match(component, /overviewConnectionStatus/);
-  assert.match(component, /const displayHubs = \["faith", "education", "biashara", "shamba"\]/);
+  assert.match(component, /const displayHubs = \["faith", "education", "biashara", "shamba", "community"\]/);
   assert.match(component, /rc-home-quick-actions/);
 });
 
@@ -221,4 +223,24 @@ test("Home 2027 design includes mobile and desktop responsive surfaces", () => {
   assert.match(styles, /\.rc-home-2027-bottom-nav/);
   assert.match(styles, /@media \(min-width: 900px\)/);
   assert.match(styles, /@media \(max-width: 560px\)/);
+});
+
+
+test("Home exposes all five connected hubs including Jumuiya Community", () => {
+  const home = read("../src/components/dashboardConfig.jsx");
+  assert.match(home, /const displayHubs = \["faith", "education", "biashara", "shamba", "community"\]/);
+  assert.match(home, /key: "community"[\s\S]*title: "Community"/);
+  assert.match(home, /handleHubOpen\(hub\.key\)/);
+});
+
+test("Jumuiya Community 2027 uses real member activity and removes sample featured content", () => {
+  const hub = read("../src/Dashboard/Community/CommunityHubDashboard.jsx");
+  assert.match(hub, /memberHighlights/);
+  assert.match(hub, /posts\.length/);
+  assert.match(hub, /aroundYouItems\.length/);
+  assert.match(hub, /posts\[1\] \|\| posts\[0\]/);
+  assert.doesNotMatch(hub, /482 members online|Amina|Brian|Africa's Digital Future: Opportunities for Our Youth/);
+  const styles = read("../src/Dashboard/Community/CommunityHubDashboard.css");
+  assert.match(styles, /#06132d/);
+  assert.match(styles, /#57d7e7/);
 });
