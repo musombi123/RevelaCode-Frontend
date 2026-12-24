@@ -182,12 +182,11 @@ export function FaithMobileBottomNav({
   const items = [
     { key: "home", label: "Home", icon: Home, action: onHome },
     { key: "study", label: "Study", icon: BookOpen, action: onStudy },
-    { key: "ask", label: "Ask AI", icon: Sparkles, action: onAskAI },
     { key: "mission", label: "Mission", icon: HeartHandshake, action: onMission },
     { key: "me", label: "Me", icon: UserCircle, action: onMe },
   ];
   return (
-    <nav aria-label="Faith mobile navigation" className={"fixed inset-x-0 bottom-0 z-50 grid min-h-[calc(3.5rem+env(safe-area-inset-bottom))] grid-cols-5 border-t pb-[env(safe-area-inset-bottom)] pt-1 shadow-[0_-8px_28px_rgba(3,20,43,0.28)] backdrop-blur-lg " + (nativeAndroid ? (nativeDark ? "border-white/10 bg-[#061D36]/96 " : "border-slate-200 bg-white/95 ") : "border-slate-200 bg-white/95 dark:border-slate-800 dark:bg-slate-950/95 ") + (keepDockInAndroidLandscape ? "" : "sm:hidden")}>
+    <nav aria-label="Faith mobile navigation" className={"fixed inset-x-0 bottom-0 z-50 grid min-h-[calc(3.5rem+env(safe-area-inset-bottom))] grid-cols-4 border-t pb-[env(safe-area-inset-bottom)] pt-1 shadow-[0_-8px_28px_rgba(3,20,43,0.28)] backdrop-blur-lg " + (nativeAndroid ? (nativeDark ? "border-white/10 bg-[#061D36]/96 " : "border-slate-200 bg-white/95 ") : "border-slate-200 bg-white/95 dark:border-slate-800 dark:bg-slate-950/95 ") + (keepDockInAndroidLandscape ? "" : "sm:hidden")}>
       {items.map((item) => {
         const Icon = item.icon;
         const selected = active === item.key;
