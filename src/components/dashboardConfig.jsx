@@ -25,6 +25,7 @@ import {
   CalendarDays,
   MessageSquare,
   ClipboardList,
+  Pencil,
   Package,
   DollarSign,
   Sparkles,
@@ -34,7 +35,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 
-import { API_ROOT } from "@/services/jumuiyaApi.jsx";
+import { API_ROOT, useJumuiyaApi } from "@/services/jumuiyaApi.jsx";
 import {
   offlineScopeForUser,
   readCachedApiResponse,
@@ -1017,6 +1018,7 @@ function HomeDashboard({
   user,
 }) {
   const { language, t } = usePreferences();
+  const api = useJumuiyaApi();
 
   const {
     notifications,
@@ -1185,6 +1187,7 @@ function HomeDashboard({
     ecosystemLoading,
     setEcosystemLoading,
   ] = useState(false);
+  const [overviewConnectionStatus, setOverviewConnectionStatus] = useState("syncing");
 
   const isGuest =
     user?.role === "guest";
@@ -1260,13 +1263,12 @@ function HomeDashboard({
 
       if (cancelled) return;
 
-      setEcosystemData({
-        wallet: null,
-        biashara,
-        shamba,
-        education: null,
+      setEcosystemData((current) => ({
+        ...current,
+        biashara: biashara ?? current.biashara,
+        shamba: shamba ?? current.shamba,
         community: normalizeCommunityFeed(community),
-      });
+      }));
       setEcosystemLoading(false);
     }
 
@@ -1281,6 +1283,49 @@ function HomeDashboard({
   /* ====================================================
      NORMALIZED SERVICE DATA
   ==================================================== */
+
+  // Refresh the signed-in overview from the same authenticated service APIs
+  // used by the hubs. A failed service stays visibly unavailable; no sample
+  // figures are substituted into the Home dashboard.
+  useEffect(() => {
+    let active = true;
+    if (!user || isGuest || typeof api.getWalletLedger !== "function") {
+      setOverviewConnectionStatus("guest");
+      return () => { active = false; };
+    }
+
+    setOverviewConnectionStatus("syncing");
+    setEcosystemLoading(true);
+    Promise.allSettled([
+      api.getWalletLedger(),
+      typeof api.getBiasharaDashboard === "function" ? api.getBiasharaDashboard() : Promise.reject(new Error("Biashara dashboard API unavailable")),
+      typeof api.getShambaDashboard === "function" ? api.getShambaDashboard() : Promise.reject(new Error("Shamba dashboard API unavailable")),
+    ]).then(([walletResult, biasharaResult, shambaResult]) => {
+      if (!active) return;
+      const unwrap = (result) => {
+        if (result.status !== "fulfilled") return undefined;
+        const value = result.value;
+        return value?.data && typeof value.data === "object" ? value.data : value;
+      };
+      const walletPayload = unwrap(walletResult);
+      const biasharaPayload = unwrap(biasharaResult);
+      const shambaPayload = unwrap(shambaResult);
+      const successfulServices = [walletResult, biasharaResult, shambaResult].filter((result) => result.status === "fulfilled").length;
+      setOverviewConnectionStatus(successfulServices === 3 ? "synced" : successfulServices > 0 ? "partial" : "offline");
+      setEcosystemData((current) => ({
+        ...current,
+        ...(walletPayload !== undefined ? { wallet: walletPayload.wallet || walletPayload.account || walletPayload } : {}),
+        ...(biasharaPayload !== undefined ? { biashara: biasharaPayload.dashboard || biasharaPayload } : {}),
+        ...(shambaPayload !== undefined ? { shamba: shambaPayload.dashboard || shambaPayload } : {}),
+      }));
+    }).catch(() => {
+      setOverviewConnectionStatus("offline");
+    }).finally(() => {
+      if (active) setEcosystemLoading(false);
+    });
+
+    return () => { active = false; };
+  }, [api, user, isGuest]);
 
   const wallet =
     ecosystemData.wallet ||
@@ -1542,7 +1587,7 @@ function HomeDashboard({
     ""
   ).toString().trim() || "Guest User";
 
-  const displayHubs = ["faith", "education", "biashara", "shamba", "community"]
+  const displayHubs = ["faith", "education", "biashara", "shamba"]
     .map((key) => HOME_HUBS.find((hub) => hub.key === key))
     .filter(Boolean);
   const hubDisplayTitles = {
@@ -1574,12 +1619,16 @@ function HomeDashboard({
   };
 
   return (
-    <div className="rc-home-one-screen" role="region" aria-label={t("RevelaCode home")}>
+    <div className="rc-home-one-screen rc-home-2027" role="region" aria-label={t("RevelaCode home")}>
       <section className="rc-home-hero" data-demo="home-welcome" aria-label={t("Welcome")}>
         <div className="rc-home-hero-copy">
           <span className="rc-home-greeting">{t(greetingKey)}</span>
-          <h1>{displayName}</h1>
+          <h1>{displayName} <span aria-hidden="true">👋</span></h1>
         </div>
+        <span className={"rc-home-sync-pill" + (overviewConnectionStatus === "syncing" ? " is-syncing" : "")} role="status">
+          <i aria-hidden="true" />{t(({ syncing: "Syncing", synced: "Synced", partial: "Partial", offline: "Offline", guest: "Guest" })[overviewConnectionStatus] || "Syncing")}
+          <span className="rc-home-sync-refresh" aria-hidden="true">↻</span>
+        </span>
       </section>
 
       <section className="rc-home-ai-card" aria-label={t("RevelaAI assistant")} data-demo="home-revelaai">
@@ -1611,25 +1660,15 @@ function HomeDashboard({
           </button>
         </form>
         <div className="rc-home-ai-suggestions" aria-label={t("Quick prompts")}>
-          {[
-            t("Plan my week"),
-            t("Daily lesson"),
-            t("Write"),
-          ].map((label) => (
-            <button
-              key={label}
-              type="button"
-              onClick={() => setHomeAiDraft(label)}
-            >
-              {label}
-            </button>
-          ))}
+          <button type="button" onClick={() => setHomeAiDraft(t("Plan my week"))}><CalendarDays size={16} />{t("Plan my week")}</button>
+          <button type="button" onClick={() => setHomeAiDraft(t("Daily lesson"))}><BookOpen size={16} />{t("Daily lesson")}</button>
+          <button type="button" onClick={() => setHomeAiDraft(t("Write"))}><Pencil size={16} />{t("Write")}</button>
         </div>
       </section>
 
       <div className="rc-home-mobile-hub-heading" aria-label={t("Your connected hubs")}>
         <span>{t("YOUR HUBS")}</span>
-        <span>{ecosystemLoading || notificationsLoading ? t("Syncing") : t("All connected")}</span>
+        <span className="rc-home-view-all">{t("View all")} <ArrowRight size={13} /></span>
       </div>
       <section className="rc-home-hubs" aria-label={t("Your connected hubs")} data-demo="home-hubs">
         <div className="rc-home-hub-list">
@@ -1658,7 +1697,11 @@ function HomeDashboard({
         </div>
       </section>
 
-      <section className="rc-home-overview" aria-label={t("Ecosystem overview")}>
+      <section className="rc-home-overview" aria-label={t("Today at a glance")}>
+        <div className="rc-home-section-heading">
+          <div><span>{t("TODAY AT A GLANCE")}</span></div>
+          <span className="rc-home-date-chip"><CalendarDays size={13} />{new Intl.DateTimeFormat(language || "en-KE", { weekday: "short", day: "2-digit", month: "short" }).format(new Date())}</span>
+        </div>
         <div className="rc-home-stats">
           {primaryOverview.map((item) => {
             const Icon = item.icon || WalletCards;
@@ -1681,7 +1724,23 @@ function HomeDashboard({
         </div>
       </section>
 
-
+      <section className="rc-home-quick-actions" aria-label={t("Quick actions")}>
+        <div className="rc-home-section-heading"><div><span>{t("QUICK ACTIONS")}</span></div></div>
+        <div className="rc-home-quick-grid">
+          <button type="button" onClick={() => onOpenAI?.({ question: "Plan my week", contextType: "home" })}>
+            <span className="rc-home-quick-icon quick-plan"><CalendarDays size={19} /></span><span>{t("Plan")}</span>
+          </button>
+          <button type="button" onClick={() => handleHubOpen("faith")}>
+            <span className="rc-home-quick-icon quick-lesson"><BookOpen size={19} /></span><span>{t("Lesson")}</span>
+          </button>
+          <button type="button" onClick={() => handleHubOpen("biashara")}>
+            <span className="rc-home-quick-icon quick-sell"><ShoppingCart size={19} /></span><span>{t("Sell")}</span>
+          </button>
+          <button type="button" onClick={() => handleHubOpen("shamba")}>
+            <span className="rc-home-quick-icon quick-farm"><Leaf size={19} /></span><span>{t("Add Farm")}</span>
+          </button>
+        </div>
+      </section>
 
       {notificationToast ? (
         <button type="button" onClick={() => openHomeNotification(notificationToast)} className="rc-home-toast" aria-live="polite">
