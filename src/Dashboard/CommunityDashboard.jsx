@@ -513,6 +513,7 @@ function MarketplaceListingCard({ listing }) {
 
 export default function CommunityDashboard({
   onNavigate,
+  onOpenAI,
 }) {
   const { user } = useAuth();
   const { resolvedTheme } = useTheme();
@@ -1841,6 +1842,18 @@ export default function CommunityDashboard({
           </div>
         </aside>
       </div>
+
+      {typeof onOpenAI === "function" && (
+        <button
+          type="button"
+          onClick={() => onOpenAI({ contextType: "community", contextData: { surface: workspacePage, discoveryMode: activeSurface } })}
+          aria-label="Ask RevelaAI in Jumuiya Community"
+          title="Ask RevelaAI about Community"
+          className="fixed bottom-[calc(6.25rem+env(safe-area-inset-bottom))] right-4 z-[95] flex h-12 w-12 items-center justify-center rounded-2xl border border-cyan-200/30 bg-gradient-to-br from-violet-600 to-cyan-500 text-white shadow-xl shadow-cyan-950/30 transition hover:-translate-y-1 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 lg:bottom-7 lg:right-7"
+        >
+          <Sparkles size={21} />
+        </button>
+      )}
 
       {/* Floating phone navigation dock */}
       <nav aria-label="Jumuiya Community navigation" className="fixed inset-x-3 bottom-[max(10px,env(safe-area-inset-bottom))] z-[90] mx-auto grid w-auto max-w-[440px] grid-cols-5 items-end gap-1 rounded-[24px] border border-slate-200/90 bg-white/95 p-2 shadow-2xl shadow-slate-950/20 backdrop-blur-xl dark:border-white/[0.09] dark:bg-[#101c2e]/95 lg:hidden">

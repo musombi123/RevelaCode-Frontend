@@ -1886,17 +1886,16 @@ const BIASHARA_SECTION_KEYS = new Set(
             )}
           </AnimatePresence>
 
-          {!showStartModal && user && activeView !== "community" && activeView !== "shamba" && (
-          <button
-            type="button"
-            onClick={openAIWidget}
-            className="fixed bottom-20 right-3 z-[9996] flex h-14 w-14 items-center justify-center rounded-2xl border border-gray-200 bg-white shadow-xl shadow-slate-950/15 transition hover:-translate-y-1 hover:shadow-2xl active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:border-gray-700 dark:bg-gray-900 dark:focus-visible:ring-offset-gray-950 sm:bottom-20 sm:right-6 lg:bottom-6"
-            title={"RevelaAI Assistant — " + activeHubTitle + " (Ctrl + K)"}
-            aria-label={"Open RevelaAI Assistant for " + activeHubTitle}
-          >
-            <RevelaAIIcon size={34} />
-            <span className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full border-2 border-white bg-emerald-500 dark:border-gray-900" />
-          </button>
+          {!showStartModal && user && ["faith", "bible", "prophecy", "prophecy-events", "referential"].includes(activeView) && (
+            <button
+              type="button"
+              onClick={() => openAIWorkspace()}
+              className="fixed bottom-[calc(5.75rem+env(safe-area-inset-bottom))] right-4 z-[9996] flex h-14 w-14 items-center justify-center rounded-2xl border border-violet-300/30 bg-gradient-to-br from-violet-600 to-blue-600 text-white shadow-xl shadow-violet-950/30 transition hover:-translate-y-1 hover:shadow-2xl active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-950 sm:bottom-6 sm:right-6"
+              title={"Ask RevelaAI in " + activeHubTitle}
+              aria-label={"Open RevelaAI in " + activeHubTitle}
+            >
+              <RevelaAIIcon size={30} />
+            </button>
           )}
         </main>
       </div>
