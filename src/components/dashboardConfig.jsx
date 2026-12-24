@@ -25,6 +25,7 @@ import {
   CalendarDays,
   MessageSquare,
   ClipboardList,
+  Pencil,
   Package,
   DollarSign,
   Sparkles,
@@ -1659,19 +1660,9 @@ function HomeDashboard({
           </button>
         </form>
         <div className="rc-home-ai-suggestions" aria-label={t("Quick prompts")}>
-          {[
-            t("Plan my week"),
-            t("Daily lesson"),
-            t("Write"),
-          ].map((label) => (
-            <button
-              key={label}
-              type="button"
-              onClick={() => setHomeAiDraft(label)}
-            >
-              {label}
-            </button>
-          ))}
+          <button type="button" onClick={() => setHomeAiDraft(t("Plan my week"))}><CalendarDays size={16} />{t("Plan my week")}</button>
+          <button type="button" onClick={() => setHomeAiDraft(t("Daily lesson"))}><BookOpen size={16} />{t("Daily lesson")}</button>
+          <button type="button" onClick={() => setHomeAiDraft(t("Write"))}><Pencil size={16} />{t("Write")}</button>
         </div>
       </section>
 
