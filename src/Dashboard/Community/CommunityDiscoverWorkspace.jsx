@@ -115,7 +115,7 @@ function DiscoveryResultCard({ post, onOpen }) {
         {description ? <p className="mt-2 line-clamp-3 whitespace-pre-wrap break-words text-xs leading-[1.6] text-slate-300">{description}</p> : null}
         {reason ? <div className="mt-3 flex items-start gap-2 rounded-xl border border-cyan-300/10 bg-cyan-300/[0.05] px-3 py-2.5 text-[10px] leading-4 text-cyan-100/80"><Sparkles size={12} className="mt-0.5 shrink-0 text-cyan-300" /><span>{reason}</span></div> : null}
         {location ? <p className="mt-3 flex items-center gap-1.5 text-[10px] font-semibold text-slate-400"><MapPin size={12} className="text-cyan-300" />{location}</p> : null}
-        <button type="button" onClick={onOpen} className="mt-4 inline-flex min-h-10 w-full items-center justify-between gap-2 rounded-xl bg-cyan-300 px-3.5 py-2.5 text-left text-[11px] font-black text-[#08213c] transition hover:bg-cyan-200">View details<ArrowRight size={14} /></button>
+        <button type="button" onClick={onOpen} className="mt-4 inline-flex min-h-10 w-full items-center justify-between gap-2 rounded-xl bg-cyan-300 px-3.5 py-2.5 text-left text-[11px] font-black text-[#08213c] transition hover:bg-cyan-200">{type === "person" ? "View member directory" : post?.entity_type === "product" || post?.source?.type === "listing" ? "Browse marketplace" : "View details"}<ArrowRight size={14} /></button>
       </div>
     </article>
   );
