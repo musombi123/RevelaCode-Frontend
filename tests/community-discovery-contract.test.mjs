@@ -8,7 +8,7 @@ test("Jumuiya Discover loads real authenticated member-directory records", () =>
   const api = read("../src/services/jumuiyaApi.jsx");
   const discover = read("../src/Dashboard/Community/CommunityDiscoverWorkspace.jsx");
   assert.match(api, /getCommunityMembers:\s*\(\{ page = 1, limit = 12, search = "" \} = \{\}\) =>\s*getData\(withQuery\("\/community\/members"/);
-  assert.match(discover, /getCommunityMembers\(\{ page: 1, limit: 8 \}\)/);
+  assert.match(discover, /getCommunityMembers\(\{ page: 1, limit: 8, search: submittedQuery \}\)/);
   assert.match(discover, /member\?\.avatar_url/);
   assert.match(discover, /member\?\.joined_at/);
   assert.match(discover, /Verified, active RevelaCode members/);
@@ -19,7 +19,7 @@ test("Jumuiya Discover marketplace cards are sourced from active Biashara listin
   assert.match(discover, /getMarketplaceListings\(\{ hub: "biashara" \}\)/);
   assert.match(discover, /listing\?\.title/);
   assert.match(discover, /listing\?\.location/);
-  assert.match(discover, /listing\?\.price/);
+  assert.match(discover, /listing\?\.price/);\n  assert.match(discover, /visibleListings/);\n  assert.match(discover, /search: submittedQuery/);
   assert.match(discover, /Active Biashara listings from the marketplace/);
 });
 
