@@ -188,3 +188,37 @@ test("Adaptive document attachments are uploaded intact to the authenticated ser
   assert.match(dashboard, /hostedVisionCompleted = true; \/\/ The server has already interpreted the extracted document/);
   assert.doesNotMatch(dashboard, /export it as TXT, MD, CSV or JSON for local analysis/);
 });
+
+
+test("RevelaCode 2027 Home overview reads authenticated service data without sample metrics", () => {
+  const home = read("../src/components/dashboardConfig.jsx");
+  const start = home.indexOf("function HomeDashboard");
+  const end = home.indexOf("GLOBAL DASHBOARD REGISTRY", start);
+  const component = home.slice(start, end);
+  for (const api of ["api.getWalletLedger()", "api.getBiasharaDashboard()", "api.getShambaDashboard()"]) {
+    assert.ok(component.includes(api), "Missing live Home data source: " + api);
+  }
+  assert.match(component, /Promise\.allSettled/);
+  assert.match(component, /overviewConnectionStatus/);
+  assert.match(component, /const displayHubs = \["faith", "education", "biashara", "shamba"\]/);
+  assert.match(component, /rc-home-quick-actions/);
+});
+
+test("Home mobile dock preserves the five reference destinations and real navigation handlers", () => {
+  const shell = read("../src/components/MainDashboardV2.jsx");
+  const homeDock = shell.slice(shell.indexOf("rc-home-2027-bottom-nav"), shell.indexOf("</nav>", shell.indexOf("rc-home-2027-bottom-nav")));
+  for (const label of ["Home", "Hubs", "AI", "Wallet", "Profile"]) {
+    assert.ok(homeDock.includes("<span>" + label + "</span>"), "Missing Home dock destination: " + label);
+  }
+  assert.match(homeDock, /openAIWorkspace\(\)/);
+  assert.match(homeDock, /handleNavigate\("payments"\)/);
+  assert.match(homeDock, /handleNavigate\("profile"\)/);
+});
+
+test("Home 2027 design includes mobile and desktop responsive surfaces", () => {
+  const styles = read("../src/index.css");
+  assert.match(styles, /\.rc-home-2027[\s\S]*grid-template-columns: repeat\(12, minmax\(0, 1fr\)\)/);
+  assert.match(styles, /\.rc-home-2027-bottom-nav/);
+  assert.match(styles, /@media \(min-width: 900px\)/);
+  assert.match(styles, /@media \(max-width: 560px\)/);
+});
