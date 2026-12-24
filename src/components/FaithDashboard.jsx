@@ -61,7 +61,7 @@ function isNativeAndroid() {
   return (Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android") || import.meta.env.VITE_ANDROID_APP === "true";
 }
 
-function FaithAndroidHubHeader({ title = "Faith Hub", onOpenAI }) {
+function FaithAndroidHubHeader({ title = "Faith Hub" }) {
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-[#041726]/95 px-4 py-3 text-white shadow-sm backdrop-blur-xl">
       <div className="mx-auto flex max-w-[760px] items-center gap-3">
