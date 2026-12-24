@@ -167,7 +167,9 @@ test("Home mobile hero renders one AI composer and one suggestion row", () => {
   assert.equal((home.match(/className="rc-home-ai-compose"/g) || []).length, 1);
   assert.equal((home.match(/className="rc-home-ai-suggestions"/g) || []).length, 1);
   assert.match(home, /className="rc-home-ai-input"/);
-  assert.match(home, /setHomeAiDraft\(label\)/);
+  assert.match(home, /setHomeAiDraft\(t\("Plan my week"\)\)/);
+  assert.match(home, /setHomeAiDraft\(t\("Daily lesson"\)\)/);
+  assert.match(home, /setHomeAiDraft\(t\("Write"\)\)/);
   assert.doesNotMatch(home, /<DemoLauncher/);
   assert.doesNotMatch(home, /formatNumber\(uses\).*opens/);
 });
