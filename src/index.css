@@ -4893,3 +4893,28 @@ main > header[data-dashboard="home"] .rc-home-wordmark img { display: block; wid
 @media (max-width: 640px) {
   main > header[data-dashboard="home"] .rc-home-wordmark img { width: 30px; height: 30px; }
 }
+
+.rc-home-2027 .rc-home-hero::before,
+.rc-home-2027 .rc-home-hero::after { display: none !important; }
+nav[data-dashboard="home"] .rc-home-nav-item.is-active svg {
+  filter: drop-shadow(0 0 7px rgba(139,92,246,.8));
+}
+@media (max-width: 640px) {
+  #revelacode-dashboard-content .rc-home-2027 .rc-home-hub {
+    min-height: 145px !important; padding: 12px 10px !important; border-radius: 18px !important;
+  }
+  #revelacode-dashboard-content .rc-home-2027 .rc-home-hub-icon {
+    width: 48px !important; height: 48px !important; border-radius: 15px !important;
+    border: 1px solid rgba(var(--hub-rgb),.42) !important;
+    background: rgba(var(--hub-rgb),.17) !important;
+    color: rgb(var(--hub-rgb)) !important;
+  }
+  #revelacode-dashboard-content .rc-home-2027 .rc-home-hub-title {
+    margin: 0 !important; font-size: 14px !important; line-height: 1.25 !important;
+    white-space: normal !important; overflow: visible !important;
+  }
+  #revelacode-dashboard-content .rc-home-2027 .rc-home-hub-description {
+    margin-top: 5px !important; font-size: 11px !important; line-height: 1.4 !important;
+    white-space: normal !important; overflow: visible !important;
+  }
+}
