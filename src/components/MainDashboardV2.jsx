@@ -1548,7 +1548,7 @@ const BIASHARA_SECTION_KEYS = new Set(
                 </div>
               </div>
 
-              {activeView === "home" ? <span className="rc-home-wordmark" aria-label="RevelaCode">REVELACODE</span> : null}
+              {activeView === "home" ? <span className="rc-home-wordmark" aria-label="RevelaCode"><img src="/Logo.png" alt="" />REVELACODE</span> : null}
 
               {/* RIGHT */}
 
