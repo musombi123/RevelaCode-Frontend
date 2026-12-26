@@ -1161,6 +1161,18 @@ export function useJumuiyaApi() {
       createShambaPlot: (farmId, data) =>
         postData(`/shamba/operations/farms/${encodeId(farmId, "Farm ID")}/plots`, data),
 
+      getShambaPlots: (farmId) =>
+        getData(`/shamba/operations/farms/${encodeId(farmId, "Farm ID")}/plots`),
+
+      getShambaPlot: (farmId, plotId) =>
+        getData(`/shamba/operations/farms/${encodeId(farmId, "Farm ID")}/plots/${encodeId(plotId, "Plot ID")}`),
+
+      updateShambaPlot: (farmId, plotId, data) =>
+        patchData(`/shamba/operations/farms/${encodeId(farmId, "Farm ID")}/plots/${encodeId(plotId, "Plot ID")}`, data),
+
+      archiveShambaPlot: (farmId, plotId) =>
+        deleteData(`/shamba/operations/farms/${encodeId(farmId, "Farm ID")}/plots/${encodeId(plotId, "Plot ID")}`),
+
       createShambaLivestock: (farmId, data) =>
         postData(`/shamba/operations/farms/${encodeId(farmId, "Farm ID")}/livestock`, data),
 
