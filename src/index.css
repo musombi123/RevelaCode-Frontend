@@ -4865,13 +4865,6 @@ nav[data-dashboard="home"] .rc-home-nav-item.is-active::after {
   content: ""; position: absolute; bottom: -1px; width: 5px; height: 5px; border-radius: 50%;
   background: #9b83ff; box-shadow: 0 0 10px #8b5cf6;
 }
-nav[data-dashboard="home"] .rc-home-nav-item.rc-home-nav-ai { gap: 2px; color: #f4f0ff; }
-nav[data-dashboard="home"] .rc-home-nav-ai > span:first-child {
-  display: grid; place-items: center; width: 58px; height: 58px; margin-top: -24px;
-  border: 1px solid rgba(180,160,255,.7); border-radius: 50%; color: #fff;
-  background: radial-gradient(circle at 35% 25%, #9b6bff, #4c38d8 65%, #1d3baf);
-  box-shadow: 0 0 0 5px rgba(97,76,220,.13), 0 0 22px rgba(111,87,255,.55);
-}
 @media (min-width: 1024px) {
   nav[data-dashboard="home"] { display: none !important; }
 }
@@ -4995,4 +4988,85 @@ nav[data-dashboard="home"] .rc-home-nav-item.is-active svg {
 }
 @media (min-width: 900px) {
   .rc-home-2027 .rc-home-quick-grid { grid-template-columns: repeat(4, minmax(0,1fr)) 58px; }
+}
+
+
+/* Exact Home reference correction: 2x2 hub cards and a five-destination dock.
+   Keep the single compact RevelaAI shortcut in Quick Actions; no AI item in the dock. */
+@media (max-width: 640px) {
+  #revelacode-dashboard-content .rc-home-2027 .rc-home-hub-list {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-auto-flow: row !important;
+    gap: 9px !important;
+    width: 100% !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+  }
+  #revelacode-dashboard-content .rc-home-2027 .rc-home-hub-list > button.rc-home-hub {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 9px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 108px !important;
+    margin: 0 !important;
+    padding: 10px 9px !important;
+    border: 1px solid rgba(91,119,185,.34) !important;
+    border-radius: 18px !important;
+    background: linear-gradient(145deg, rgba(var(--hub-rgb),.16), rgba(8,20,49,.94) 68%) !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.04), 0 10px 24px rgba(0,0,0,.12) !important;
+    text-align: left !important;
+  }
+  #revelacode-dashboard-content .rc-home-2027 .rc-home-hub-list > button.rc-home-hub .rc-home-hub-icon {
+    flex: 0 0 42px !important;
+    width: 42px !important;
+    height: 42px !important;
+    min-width: 42px !important;
+    min-height: 42px !important;
+    border-radius: 14px !important;
+  }
+  #revelacode-dashboard-content .rc-home-2027 .rc-home-hub-list > button.rc-home-hub .rc-home-hub-copy {
+    flex: 1 1 0% !important;
+    min-width: 0 !important;
+    text-align: left !important;
+  }
+  #revelacode-dashboard-content .rc-home-2027 .rc-home-hub-list > button.rc-home-hub .rc-home-hub-title {
+    font-size: 13px !important;
+    line-height: 1.25 !important;
+    white-space: normal !important;
+  }
+  #revelacode-dashboard-content .rc-home-2027 .rc-home-hub-list > button.rc-home-hub .rc-home-hub-description {
+    margin-top: 4px !important;
+    font-size: 10px !important;
+    line-height: 1.4 !important;
+    white-space: normal !important;
+  }
+  #revelacode-dashboard-content .rc-home-2027 .rc-home-hub-list > button.rc-home-hub .rc-home-hub-arrow {
+    flex: 0 0 13px !important;
+    width: 13px !important;
+    margin-left: auto !important;
+  }
+  #revelacode-dashboard-content .rc-home-2027 .rc-home-hub-list > button.rc-home-hub .rc-home-top-badge {
+    top: 7px !important;
+    right: 7px !important;
+  }
+  nav[data-dashboard="home"] .rc-home-2027-bottom-nav {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    min-height: 66px !important;
+    gap: 2px !important;
+  }
+  nav[data-dashboard="home"] .rc-home-nav-item {
+    min-height: 58px !important;
+    gap: 4px !important;
+    margin: 0 !important;
+    padding: 3px 1px !important;
+    border-radius: 13px !important;
+    font-size: 10px !important;
+  }
 }
