@@ -17,6 +17,7 @@ export default function ShambaOperationsDashboard({ onNavigate }) {
   const [notice, setNotice] = useState("");
   const [form, setForm] = useState({});
   const [mediaFiles, setMediaFiles] = useState([]);
+  const [mediaGallery, setMediaGallery] = useState([]);
   const [editingPlotId, setEditingPlotId] = useState("");
   const activeFarm = useMemo(() => farms.find((farm) => String(farm.id || farm._id) === farmId), [farms, farmId]);
 
@@ -42,6 +43,45 @@ export default function ShambaOperationsDashboard({ onNavigate }) {
   }, [api.getFarms]);
 
   useEffect(() => { if (farmId) load(farmId); }, [farmId, load]);
+
+  useEffect(() => {
+    if (!farmId || !overview || !["animals", "crops", "livestock"].includes(section)) {
+      setMediaGallery([]);
+      return undefined;
+    }
+    let active = true;
+    const objectUrls = [];
+    const records = section === "animals" ? rows(overview, "animals")
+      : section === "crops" ? rows(overview, "crops") : rows(overview, "livestock");
+    const entityType = section === "animals" ? "animal" : section === "crops" ? "crop" : "livestock";
+    const loadGallery = async () => {
+      const entries = await Promise.all(records.map(async (record) => {
+        const entityId = record.id || record._id;
+        if (!entityId) return [];
+        try {
+          const files = rows(await api.getShambaRecordMedia(farmId, entityType, entityId));
+          return await Promise.all(files.map(async (file) => {
+            let previewUrl = "";
+            if (file.media_kind === "photo") {
+              try {
+                const blob = await api.getShambaRecordMediaFile(farmId, file.file_id);
+                previewUrl = URL.createObjectURL(blob);
+                objectUrls.push(previewUrl);
+              } catch { /* retain the private attachment entry without a preview */ }
+            }
+            return { ...file, entityType, entityId, recordName: record.name || record.animal_tag || record.crop_name || record.category || "Farm record", previewUrl };
+          }));
+        } catch { return []; }
+      }));
+      if (active) setMediaGallery(entries.flat());
+    };
+    loadGallery();
+    return () => {
+      active = false;
+      objectUrls.forEach((url) => URL.revokeObjectURL(url));
+    };
+  }, [farmId, overview, section, api.getShambaRecordMedia, api.getShambaRecordMediaFile]);
+
 
   const lists = {
     plots: rows(overview, "plots"),
@@ -197,6 +237,15 @@ export default function ShambaOperationsDashboard({ onNavigate }) {
             {tabs.map(([key,label,Icon]) => <button key={key} onClick={() => { setSection(key); setForm({}); setEditingPlotId(""); }} className={"inline-flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-black " + (section === key ? "bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200" : "text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-900")}><Icon size={15}/>{label}</button>)}
           </div>
           <div className="mt-4 flex items-center justify-between gap-2"><h2 className="font-black text-slate-900 dark:text-white">{title}</h2><span className="text-xs text-slate-400">{lists[section].length} records</span></div>
+          {["animals", "crops", "livestock"].includes(section) && mediaGallery.length > 0 && <section className="mt-4 rounded-xl border border-emerald-100 bg-emerald-50/40 p-3 dark:border-emerald-900 dark:bg-emerald-950/20">
+            <h3 className="text-xs font-black uppercase tracking-wide text-emerald-900 dark:text-emerald-200">Farm record gallery</h3>
+            <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {mediaGallery.map((file) => <article key={file.file_id} className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950">
+                {file.previewUrl ? <img src={file.previewUrl} alt={file.recordName + " farm attachment"} className="h-28 w-full object-cover"/> : <div className="flex h-20 items-center justify-center text-xs font-bold text-slate-400">PDF / document</div>}
+                <div className="p-2"><p className="truncate text-xs font-bold">{file.recordName}</p><p className="truncate text-[10px] text-slate-500">{file.filename}</p></div>
+              </article>)}
+            </div>
+          </section>}
           {loading ? <div className="flex justify-center py-10"><Loader2 className="animate-spin text-emerald-700"/></div> : lists[section].length ? <div className="mt-3 divide-y divide-slate-100 dark:divide-slate-800">
             {lists[section].map((item) => <article key={item.id || item._id} className="py-3"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="truncate text-sm font-bold text-slate-800 dark:text-slate-100">{item.name || item.title || item.crop_name || item.category || item.description || item.stage}</p><p className="mt-1 text-xs text-slate-500">{section === "plots" ? (item.area + " " + (item.area_unit || "acres") + (item.soil_type ? " · " + item.soil_type : "") + " · " + lists.crops.filter((crop) => String(crop.plot_id || "") === String(item.id || item._id)).length + " crops") : section === "crop_journey" ? ((item.crop_name || "Crop") + " · " + String(item.stage || "").replaceAll("_"," ") + " · " + (item.recorded_at || "")) : section === "calendar" ? ("Planting: " + (item.planting_date || "not set") + " · Expected harvest: " + (item.expected_harvest_date || "not set")) : section === "livestock_performance" ? (item.category + " · " + item.group_name + " · " + item.record_type + ": " + item.total_quantity + " " + (item.unit || "units") + " · " + item.record_count + " records") : section === "veterinary_due" ? (item.record_type + " · " + (item.group_name || "Livestock") + " · due " + (item.next_due_at || "date unavailable") + " · " + item.due_status) : section === "rotation" ? ((lists.plots.find((plot) => String(plot.id || plot._id) === String(item.plot_id))?.name || "Plot") + " · " + (item.planting_date || "date not recorded") + " · " + (item.status || "active")) : section === "crops" ? ((item.variety ? item.variety + " · " : "") + "Plot: " + (lists.plots.find((plot) => String(plot.id || plot._id) === String(item.plot_id || ""))?.name || "Unassigned") + (item.planting_date ? " · planted " + item.planting_date : "")) : section === "livestock" ? (item.count + " · " + item.category + (item.daily_production ? " · " + item.daily_production + " " + (item.production_unit || "") + "/day" : "")) : section === "animals" ? ((item.animal_tag || "No tag") + " · " + item.species + " · " + item.sex + " · " + (item.breed || "Breed not recorded") + " · " + (item.status || "active") + (item.weight_kg ? " · " + item.weight_kg + " kg" : "")) : section === "production" ? (item.record_type + " · " + (item.quantity ?? "—") + " " + (item.unit || "") + " · " + (item.recorded_at || "")) : section === "veterinary" ? (item.record_type + " · " + (item.diagnosis || item.treatment || "Veterinary record") + " · " + (item.occurred_at || "")) : section === "tasks" ? ((item.due_date || "No due date") + " · " + item.priority + " · " + item.status) : (item.entry_type + " · " + item.category + " · " + money(item.amount))}</p></div>{section === "plots" && <div className="flex shrink-0 gap-2"><button type="button" onClick={() => { setEditingPlotId(String(item.id || item._id)); setForm({ name: item.name || "", code: item.code || "", area: String(item.area || ""), area_unit: item.area_unit || "acres", soil_type: item.soil_type || "", water_source: item.water_source || "", latitude: item.latitude == null ? "" : String(item.latitude), longitude: item.longitude == null ? "" : String(item.longitude), boundary: item.boundary ? JSON.stringify(item.boundary) : "", notes: item.notes || "" }); }} className="rounded-lg border px-2 py-1 text-xs font-bold text-emerald-700">Edit</button><button type="button" onClick={async () => { if (!window.confirm("Archive this plot? Existing crop records will remain linked.")) return; try { await api.archiveShambaPlot(farmId, item.id || item._id); await load(farmId); } catch (err) { setError(err?.message || "Plot could not be archived."); } }} className="rounded-lg border px-2 py-1 text-xs font-bold text-slate-500">Archive</button></div>}{section === "tasks" && item.status === "pending" && <button onClick={async () => { try { await api.updateShambaTask(farmId, item.id || item._id, "completed"); await load(farmId); } catch (err) { setError(err?.message || "Task update failed."); } }} className="shrink-0 rounded-lg border px-2 py-1 text-xs font-bold text-emerald-700"><CheckCircle2 size={14}/></button>}</div></article>)}
           </div> : <div className="py-10 text-center text-sm text-slate-500">No {title.toLowerCase()} recorded for this farm yet.</div>}
