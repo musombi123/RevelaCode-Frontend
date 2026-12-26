@@ -202,19 +202,18 @@ test("RevelaCode 2027 Home overview reads authenticated service data without sam
   }
   assert.match(component, /Promise\.allSettled/);
   assert.match(component, /overviewConnectionStatus/);
-  assert.match(component, /const displayHubs = \["faith", "education", "biashara", "shamba", "community"\]/);
+  assert.match(component, /const displayHubs = \["faith", "education", "biashara", "shamba"\]/);
   assert.match(component, /rc-home-quick-actions/);
 });
 
 test("Home mobile dock preserves the five reference destinations and real navigation handlers", () => {
   const shell = read("../src/components/MainDashboardV2.jsx");
   const homeDock = shell.slice(shell.indexOf("rc-home-2027-bottom-nav"), shell.indexOf("</nav>", shell.indexOf("rc-home-2027-bottom-nav")));
-  for (const label of ["Home", "Hubs", "AI", "Wallet", "Profile"]) {
+  for (const label of ["Home", "Learn", "Work", "Community", "More"]) {
     assert.ok(homeDock.includes("<span>" + label + "</span>"), "Missing Home dock destination: " + label);
   }
-  assert.match(homeDock, /openAIWorkspace\(\)/);
-  assert.match(homeDock, /handleNavigate\("payments"\)/);
-  assert.match(homeDock, /handleNavigate\("profile"\)/);
+  assert.match(homeDock, /handleNavigate\("community"\)/);
+  assert.match(homeDock, /setSidebarOpen\(true\)/);
 });
 
 test("Home 2027 design includes mobile and desktop responsive surfaces", () => {
@@ -226,9 +225,9 @@ test("Home 2027 design includes mobile and desktop responsive surfaces", () => {
 });
 
 
-test("Home exposes all five connected hubs including Jumuiya Community", () => {
+test("Home exposes four primary hub cards while Community remains in navigation", () => {
   const home = read("../src/components/dashboardConfig.jsx");
-  assert.match(home, /const displayHubs = \["faith", "education", "biashara", "shamba", "community"\]/);
+  assert.match(home, /const displayHubs = \["faith", "education", "biashara", "shamba"\]/);
   assert.match(home, /key: "community"[\s\S]*title: "Community"/);
   assert.match(home, /handleHubOpen\(hub\.key\)/);
 });
