@@ -1194,6 +1194,9 @@ export function useJumuiyaApi() {
       createShambaVeterinaryRecord: (farmId, groupId, data) =>
         postData(`/shamba/operations/farms/${encodeId(farmId, "Farm ID")}/livestock/${encodeId(groupId, "Livestock group ID")}/veterinary`, data),
 
+      getShambaCropLifecycle: (farmId, cropId) =>
+        getData(`/shamba/operations/farms/${encodeId(farmId, "Farm ID")}/crops/${encodeId(cropId, "Crop ID")}/lifecycle`),
+
       recordShambaCropLifecycle: (farmId, cropId, data) =>
         postData(`/shamba/operations/farms/${encodeId(farmId, "Farm ID")}/crops/${encodeId(cropId, "Crop ID")}/lifecycle`, data),
 
