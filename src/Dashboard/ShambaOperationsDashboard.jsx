@@ -16,6 +16,7 @@ export default function ShambaOperationsDashboard({ onNavigate }) {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [form, setForm] = useState({});
+  const [editingPlotId, setEditingPlotId] = useState("");
   const activeFarm = useMemo(() => farms.find((farm) => String(farm.id || farm._id) === farmId), [farms, farmId]);
 
   const load = useCallback(async (selectedId) => {
@@ -43,6 +44,7 @@ export default function ShambaOperationsDashboard({ onNavigate }) {
 
   const lists = {
     plots: rows(overview, "plots"),
+    crops: rows(overview, "crops"),
     livestock: rows(overview, "livestock"),
     tasks: rows(overview, "tasks"),
     ledger: rows(overview, "ledger"),
@@ -55,29 +57,46 @@ export default function ShambaOperationsDashboard({ onNavigate }) {
     if (!farmId) return;
     setSaving(true); setError(""); setNotice("");
     try {
-      if (section === "plots") await api.createShambaPlot(farmId, { ...form, area: Number(form.area) });
+      if (section === "plots") {
+        const payload = {
+          ...form,
+          area: Number(form.area),
+          latitude: form.latitude === "" || form.latitude == null ? null : Number(form.latitude),
+          longitude: form.longitude === "" || form.longitude == null ? null : Number(form.longitude),
+          boundary: form.boundary ? JSON.parse(form.boundary) : null,
+        };
+        if (editingPlotId) await api.updateShambaPlot(farmId, editingPlotId, payload);
+        else await api.createShambaPlot(farmId, payload);
+      }
+      if (section === "crops") await api.createCrop(farmId, {
+        ...form,
+        area: form.area === "" ? null : Number(form.area),
+        plot_id: form.plot_id || null,
+      });
       if (section === "livestock") await api.createShambaLivestock(farmId, { ...form, count: Number(form.count), daily_production: form.daily_production === "" ? null : Number(form.daily_production) });
       if (section === "tasks") await api.createShambaTask(farmId, form);
       if (section === "ledger") await api.createShambaLedgerEntry(farmId, { ...form, amount: Number(form.amount) });
       setForm({});
-      setNotice("Record saved successfully.");
+      setEditingPlotId("");
+      setNotice(section === "plots" && editingPlotId ? "Plot updated successfully." : "Record saved successfully.");
       await load(farmId);
     } catch (err) { setError(err?.message || "The record could not be saved."); }
     finally { setSaving(false); }
   };
 
   const tabs = [
-    ["plots", "Plots", MapPin], ["livestock", "Livestock", Tractor],
+    ["plots", "Plots", MapPin], ["crops", "Crops", Sprout], ["livestock", "Livestock", Tractor],
     ["tasks", "Daily tasks", ClipboardList], ["ledger", "Farm finances", Wallet],
   ];
   const config = {
-    plots: { title: "Create a plot", fields: [["name","Plot name","text"],["code","Plot code","text"],["area","Area","number"],["area_unit","Unit","select:acres,hectares,square_metres"],["soil_type","Soil type","text"],["water_source","Water source","text"]] },
+    plots: { title: editingPlotId ? "Edit plot" : "Register a farm plot", fields: [["name","Plot name","text"],["code","Plot code","text"],["area","Area","number"],["area_unit","Area unit","select:acres,hectares,square_metres"],["soil_type","Soil type","text"],["water_source","Water source","text"],["latitude","GPS latitude","number"],["longitude","GPS longitude","number"],["boundary","Plot boundary GeoJSON (optional)","textarea"],["notes","Land notes","textarea"]] },
+    crops: { title: "Assign a crop to a plot", fields: [["name","Crop","text"],["variety","Variety","text"],["plot_id","Farm plot","plot-select"],["area","Planted area","number"],["area_unit","Area unit","select:acres,hectares,square_metres"],["planting_date","Planting date","date"],["expected_harvest_date","Expected harvest","date"],["planting_method","Planting method","text"],["seed_quantity","Seed quantity","number"],["seed_unit","Seed unit","select:kg,g,packets"]] },
     livestock: { title: "Register livestock", fields: [["name","Group or herd name","text"],["category","Type","select:dairy,poultry,goats,sheep,pigs,fish,bees,other"],["breed","Breed","text"],["count","Number of animals","number"],["production_unit","Production unit (litres, eggs)","text"],["daily_production","Average daily production","number"]] },
     tasks: { title: "Schedule farm work", fields: [["title","Task","text"],["category","Category","select:planting,irrigation,weeding,fertilising,pest_control,feeding,vaccination,harvesting,general"],["due_date","Due date","date"],["priority","Priority","select:low,normal,high,urgent"],["description","Notes","text"]] },
     ledger: { title: "Record farm money", fields: [["entry_type","Entry type","select:expense,income"],["amount","Amount (KES)","number"],["category","Category","text"],["description","Description","text"]] },
   }[section];
 
-  const submitLabel = section === "plots" ? "Save plot" : section === "livestock" ? "Save livestock" : section === "tasks" ? "Create task" : "Save transaction";
+  const submitLabel = section === "plots" ? (editingPlotId ? "Update plot" : "Save plot") : section === "crops" ? "Save crop on plot" : section === "livestock" ? "Save livestock" : section === "tasks" ? "Create task" : "Save transaction";
   const title = tabs.find(([key]) => key === section)?.[1] || "Farm operations";
 
   return <div className="mx-auto w-full max-w-6xl space-y-5 p-3 sm:p-6">
@@ -105,11 +124,11 @@ export default function ShambaOperationsDashboard({ onNavigate }) {
       <div className="grid gap-5 lg:grid-cols-[1.15fr_.85fr]">
         <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-950">
           <div className="flex flex-wrap gap-2 border-b border-slate-100 pb-3 dark:border-slate-800">
-            {tabs.map(([key,label,Icon]) => <button key={key} onClick={() => { setSection(key); setForm({}); }} className={"inline-flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-black " + (section === key ? "bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200" : "text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-900")}><Icon size={15}/>{label}</button>)}
+            {tabs.map(([key,label,Icon]) => <button key={key} onClick={() => { setSection(key); setForm({}); setEditingPlotId(""); }} className={"inline-flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-black " + (section === key ? "bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200" : "text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-900")}><Icon size={15}/>{label}</button>)}
           </div>
           <div className="mt-4 flex items-center justify-between gap-2"><h2 className="font-black text-slate-900 dark:text-white">{title}</h2><span className="text-xs text-slate-400">{lists[section].length} records</span></div>
           {loading ? <div className="flex justify-center py-10"><Loader2 className="animate-spin text-emerald-700"/></div> : lists[section].length ? <div className="mt-3 divide-y divide-slate-100 dark:divide-slate-800">
-            {lists[section].map((item) => <article key={item.id || item._id} className="py-3"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="truncate text-sm font-bold text-slate-800 dark:text-slate-100">{item.name || item.title || item.category || item.description}</p><p className="mt-1 text-xs text-slate-500">{section === "plots" ? (item.area + " " + (item.area_unit || "acres") + (item.soil_type ? " · " + item.soil_type : "")) : section === "livestock" ? (item.count + " · " + item.category + (item.daily_production ? " · " + item.daily_production + " " + (item.production_unit || "") + "/day" : "")) : section === "tasks" ? ((item.due_date || "No due date") + " · " + item.priority + " · " + item.status) : (item.entry_type + " · " + item.category + " · " + money(item.amount))}</p></div>{section === "tasks" && item.status === "pending" && <button onClick={async () => { try { await api.updateShambaTask(farmId, item.id || item._id, "completed"); await load(farmId); } catch (err) { setError(err?.message || "Task update failed."); } }} className="shrink-0 rounded-lg border px-2 py-1 text-xs font-bold text-emerald-700"><CheckCircle2 size={14}/></button>}</div></article>)}
+            {lists[section].map((item) => <article key={item.id || item._id} className="py-3"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="truncate text-sm font-bold text-slate-800 dark:text-slate-100">{item.name || item.title || item.category || item.description}</p><p className="mt-1 text-xs text-slate-500">{section === "plots" ? (item.area + " " + (item.area_unit || "acres") + (item.soil_type ? " · " + item.soil_type : "") + " · " + lists.crops.filter((crop) => String(crop.plot_id || "") === String(item.id || item._id)).length + " crops") : section === "crops" ? ((item.variety ? item.variety + " · " : "") + "Plot: " + (lists.plots.find((plot) => String(plot.id || plot._id) === String(item.plot_id || ""))?.name || "Unassigned") + (item.planting_date ? " · planted " + item.planting_date : "")) : section === "livestock" ? (item.count + " · " + item.category + (item.daily_production ? " · " + item.daily_production + " " + (item.production_unit || "") + "/day" : "")) : section === "tasks" ? ((item.due_date || "No due date") + " · " + item.priority + " · " + item.status) : (item.entry_type + " · " + item.category + " · " + money(item.amount))}</p></div>{section === "plots" && <div className="flex shrink-0 gap-2"><button type="button" onClick={() => { setEditingPlotId(String(item.id || item._id)); setForm({ name: item.name || "", code: item.code || "", area: String(item.area || ""), area_unit: item.area_unit || "acres", soil_type: item.soil_type || "", water_source: item.water_source || "", latitude: item.latitude == null ? "" : String(item.latitude), longitude: item.longitude == null ? "" : String(item.longitude), boundary: item.boundary ? JSON.stringify(item.boundary) : "", notes: item.notes || "" }); }} className="rounded-lg border px-2 py-1 text-xs font-bold text-emerald-700">Edit</button><button type="button" onClick={async () => { if (!window.confirm("Archive this plot? Existing crop records will remain linked.")) return; try { await api.archiveShambaPlot(farmId, item.id || item._id); await load(farmId); } catch (err) { setError(err?.message || "Plot could not be archived."); } }} className="rounded-lg border px-2 py-1 text-xs font-bold text-slate-500">Archive</button></div>}{section === "tasks" && item.status === "pending" && <button onClick={async () => { try { await api.updateShambaTask(farmId, item.id || item._id, "completed"); await load(farmId); } catch (err) { setError(err?.message || "Task update failed."); } }} className="shrink-0 rounded-lg border px-2 py-1 text-xs font-bold text-emerald-700"><CheckCircle2 size={14}/></button>}</div></article>)}
           </div> : <div className="py-10 text-center text-sm text-slate-500">No {title.toLowerCase()} recorded for this farm yet.</div>}
         </section>
 
@@ -117,9 +136,11 @@ export default function ShambaOperationsDashboard({ onNavigate }) {
           <div className="flex items-center gap-2"><span className="rounded-xl bg-emerald-100 p-2 text-emerald-800"><Plus size={17}/></span><div><h2 className="font-black text-slate-900 dark:text-white">{config.title}</h2><p className="text-xs text-slate-500">Saved against {activeFarm?.name || "your farm"}</p></div></div>
           <div className="mt-4 space-y-3">
             {config.fields.map(([key,label,type]) => <label key={key} className="block text-xs font-bold text-slate-600 dark:text-slate-300">{label}
-              {type.startsWith("select:") ? <select required={["area_unit","category","entry_type","priority"].includes(key)} value={form[key] || type.split(":")[1].split(",")[0]} onChange={(e) => setField(key,e.target.value)} className="mt-1 min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-900">{type.split(":")[1].split(",").map((option) => <option key={option} value={option}>{option.replaceAll("_"," ")}</option>)}</select> : <input required={["name","area","count","title","entry_type","amount","category"].includes(key)} type={type} step={type === "number" ? "any" : undefined} value={form[key] || ""} onChange={(e) => setField(key,e.target.value)} className="mt-1 min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-900"/>}
+              {type === "plot-select" ? <select required value={form[key] || ""} onChange={(e) => setField(key,e.target.value)} className="mt-1 min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-900"><option value="">Choose a plot</option>{lists.plots.filter((plot) => !["archived","deleted"].includes(plot.status)).map((plot) => <option key={plot.id || plot._id} value={plot.id || plot._id}>{plot.name} · {plot.area} {plot.area_unit}</option>)}</select> : type.startsWith("select:") ? <select required={["area_unit","category","entry_type","priority"].includes(key)} value={form[key] || type.split(":")[1].split(",")[0]} onChange={(e) => setField(key,e.target.value)} className="mt-1 min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-900">{type.split(":")[1].split(",").map((option) => <option key={option} value={option}>{option.replaceAll("_"," ")}</option>)}</select> : type === "textarea" ? <textarea rows={key === "boundary" ? 4 : 3} value={form[key] || ""} onChange={(e) => setField(key,e.target.value)} placeholder={key === "boundary" ? '{"type":"Polygon","coordinates":[[[longitude,latitude],...]]}' : ""} className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"/> : <input required={["name","area","count","title","entry_type","amount","category"].includes(key)} type={type} step={type === "number" ? "any" : undefined} value={form[key] || ""} onChange={(e) => setField(key,e.target.value)} className="mt-1 min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-900"/>}
             </label>)}
           </div>
+          {section === "plots" && <button type="button" onClick={() => { if (!navigator.geolocation) { setError("GPS is not available on this device."); return; } navigator.geolocation.getCurrentPosition((position) => { setField("latitude", String(position.coords.latitude)); setField("longitude", String(position.coords.longitude)); setNotice("GPS coordinates captured. Save the plot to keep them."); }, (gpsError) => setError(gpsError.message || "Unable to capture GPS coordinates."), { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }); }} className="mt-3 min-h-10 w-full rounded-xl border border-emerald-700 px-3 text-xs font-black text-emerald-800 dark:text-emerald-300"><MapPin size={14} className="mr-2 inline"/>Capture current GPS location</button>}
+          {section === "plots" && editingPlotId && <button type="button" onClick={() => { setEditingPlotId(""); setForm({}); }} className="mt-2 min-h-9 w-full rounded-xl border px-3 text-xs font-bold text-slate-500">Cancel editing</button>}
           <button disabled={saving || !farmId} className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#123D2F] px-4 text-sm font-black text-white disabled:opacity-50">{saving ? <Loader2 size={16} className="animate-spin"/> : <Plus size={16}/>} {submitLabel}</button>
         </form>
       </div>
