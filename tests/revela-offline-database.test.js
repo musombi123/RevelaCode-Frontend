@@ -86,6 +86,59 @@ test("maps farm soil tests with the parent farm identifier", () => {
   assert.equal(event.record.farm_id, "farm-01");
 });
 
+test("maps Farmer OS crop lifecycle writes to append-only farm-scoped events", () => {
+  const event = mapOfflineDomainMutation(
+    "https://api.revelacode.co.ke/api/jumuiya/shamba/operations/farms/farm-01/crops/crop-01/lifecycle",
+    "POST",
+    { stage: "planting", notes: "North plot" },
+  );
+  assert.equal(event.entity, "crop_lifecycle");
+  assert.equal(event.operation, "append");
+  assert.equal(event.record.farm_id, "farm-01");
+  assert.equal(event.record.crop_id, "crop-01");
+  const local = normalizeOfflineEvent({ ...event, scope: "user:123", eventId: "crop-stage-01" });
+  assert.equal(local.table, "crop_journey");
+  assert.equal(local.sync_status, "pending");
+});
+
+test("maps Farmer OS livestock production and veterinary writes", () => {
+  const production = mapOfflineDomainMutation(
+    "https://api.revelacode.co.ke/api/jumuiya/shamba/operations/farms/farm-01/livestock/group-01/production",
+    "POST",
+    { record_type: "milk", quantity: 12, recorded_at: "2026-12-26T08:00:00Z" },
+  );
+  const veterinary = mapOfflineDomainMutation(
+    "https://api.revelacode.co.ke/api/jumuiya/shamba/operations/farms/farm-01/livestock/group-01/veterinary",
+    "POST",
+    { record_type: "vaccination", occurred_at: "2026-12-26T08:00:00Z" },
+  );
+  assert.equal(production.entity, "livestock_production");
+  assert.equal(production.record.group_id, "group-01");
+  assert.equal(veterinary.entity, "veterinary_record");
+  assert.equal(veterinary.record.group_id, "group-01");
+});
+
+test("maps Farmer OS plot, livestock group and task updates with stable IDs", () => {
+  const plot = mapOfflineDomainMutation(
+    "https://api.revelacode.co.ke/api/jumuiya/shamba/operations/farms/farm-01/plots/plot-01",
+    "PATCH",
+    { name: "Upper field" },
+  );
+  const group = mapOfflineDomainMutation(
+    "https://api.revelacode.co.ke/api/jumuiya/shamba/operations/farms/farm-01/livestock/group-01",
+    "PATCH",
+    { count: 18 },
+  );
+  const task = mapOfflineDomainMutation(
+    "https://api.revelacode.co.ke/api/jumuiya/shamba/operations/farms/farm-01/tasks/task-01",
+    "PATCH",
+    { status: "completed" },
+  );
+  assert.equal(plot.recordId, "plot-01");
+  assert.equal(group.recordId, "group-01");
+  assert.equal(task.recordId, "task-01");
+});
+
 test("does not make payment processing replayable offline", () => {
   const event = mapOfflineDomainMutation(
     "https://api.revelacode.co.ke/api/jumuiya/payments/daraja/charge",
