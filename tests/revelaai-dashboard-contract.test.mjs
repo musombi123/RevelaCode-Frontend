@@ -290,3 +290,14 @@ test("Home mobile sections follow the reference hierarchy", () => {
   assert.ok(hierarchy.indexOf("order: 4 !important") < hierarchy.indexOf("order: 5 !important"));
   assert.ok(hierarchy.indexOf("order: 5 !important") < hierarchy.indexOf("order: 6 !important"));
 });
+
+
+test("Home mobile places Quick Actions before the unframed Today overview", () => {
+  const styles = read("../src/index.css");
+  const finalComposition = styles.slice(styles.lastIndexOf("Final Home mobile composition"));
+  assert.match(finalComposition, /\.rc-home-quick-actions\s*\{\s*order:\s*5 !important/);
+  assert.match(finalComposition, /\.rc-home-overview\s*\{\s*order:\s*6 !important/);
+  assert.match(finalComposition, /\.rc-home-hubs\s*\{[\s\S]*border:\s*0 !important[\s\S]*background:\s*transparent !important[\s\S]*box-shadow:\s*none !important/);
+  assert.match(finalComposition, /\.rc-home-overview \.rc-home-section-heading\s*\{[\s\S]*flex-direction:\s*row !important[\s\S]*justify-content:\s*space-between !important/);
+  assert.match(finalComposition, /\.rc-home-overview \.rc-home-date-chip\s*\{[\s\S]*margin-left:\s*auto !important/);
+});
