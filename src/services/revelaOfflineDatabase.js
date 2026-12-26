@@ -16,6 +16,7 @@ const ENTITY_TABLE = Object.freeze({
   plot: "plots",
   crop_lifecycle: "crop_journey",
   livestock_group: "livestock_groups",
+  livestock_animal: "livestock_animals",
   livestock_production: "livestock_production",
   veterinary_record: "veterinary_records",
   farm_task: "farm_tasks",
@@ -28,7 +29,7 @@ const ENTITY_TABLE = Object.freeze({
   product: "products",
 });
 
-const APPEND_ONLY_TABLES = new Set(["fees", "inventory", "transactions", "attendance", "assessments", "soil_tests", "activities", "harvests", "crop_journey", "livestock_production", "veterinary_records"]);
+const APPEND_ONLY_TABLES = new Set(["fees", "inventory", "transactions", "attendance", "assessments", "soil_tests", "activities", "harvests", "crop_journey", "livestock_production", "livestock_animals", "veterinary_records"]);
 
 const OFFLINE_EVENT_CONTRACTS = Object.freeze({
   elimu: Object.freeze({
@@ -48,6 +49,7 @@ const OFFLINE_EVENT_CONTRACTS = Object.freeze({
     plot: ["create", "update"],
     crop_lifecycle: ["append"],
     livestock_group: ["create", "update"],
+    livestock_animal: ["append"],
     livestock_production: ["append"],
     veterinary_record: ["append"],
     farm_task: ["create", "update"],
