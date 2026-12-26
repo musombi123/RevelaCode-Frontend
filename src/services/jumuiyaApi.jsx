@@ -1188,6 +1188,31 @@ export function useJumuiyaApi() {
       updateShambaAnimal: (farmId, animalId, data) =>
         patchData(`/shamba/operations/farms/${encodeId(farmId, "Farm ID")}/animals/${encodeId(animalId, "Animal ID")}`, data),
 
+      uploadShambaRecordMedia: (farmId, entityType, entityId, file) => {
+        const formData = new FormData();
+        formData.append("file", file);
+        return postData(
+          `/shamba/operations/farms/${encodeId(farmId, "Farm ID")}/media/${encodeURIComponent(entityType)}/${encodeId(entityId, "Farm record ID")}`,
+          formData,
+        );
+      },
+
+      getShambaRecordMedia: (farmId, entityType, entityId) =>
+        getData(`/shamba/operations/farms/${encodeId(farmId, "Farm ID")}/media/${encodeURIComponent(entityType)}/${encodeId(entityId, "Farm record ID")}`),
+
+      getShambaRecordMediaFile: async (farmId, fileId) => {
+        const response = await authFetch(
+          `${API_ROOT}/shamba/operations/farms/${encodeId(farmId, "Farm ID")}/media/${encodeId(fileId, "Attachment ID")}`,
+          { method: "GET", headers: { Accept: "image/*,application/pdf" } },
+        );
+        if (!response.ok) {
+          let message = "Unable to open farm attachment.";
+          try { const payload = await response.json(); message = payload?.error?.message || payload?.message || message; } catch { /* safe fallback */ }
+          throw new JumuiyaAPIError(message, response.status, "shamba_media_download_failed");
+        }
+        return response.blob();
+      },
+
       getShambaReproduction: (farmId, groupId) =>
         getData(`/shamba/operations/farms/${encodeId(farmId, "Farm ID")}/livestock/${encodeId(groupId, "Livestock group ID")}/reproduction`),
       createShambaReproduction: (farmId, groupId, data) =>
