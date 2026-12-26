@@ -891,7 +891,7 @@ export default function ShambaMobileExperience({ user, location, onOpenAI, onNav
   const header = screen === "home" ? (
     <MobileHeader title="RevelaCode" subtitle="Shamba Hub" onHome={() => (onExit || onNavigate)?.("home")} onAlerts={() => go("alerts")} alertCount={alertCount} onProfile={() => go("profile")} profileInitial={firstName} />
   ) : screen === "tools" ? (
-    <MobileHeader title="SHAMBA OS" subtitle="All Tools" onHome={() => (onExit || onNavigate)?.("home")} onAlerts={() => go("alerts")} alertCount={alertCount} right={<button type="button" onClick={() => toolsSearchRef.current?.focus()} aria-label="Search tools" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#1D4057] bg-[#0A2237] text-[#B9D0DC]"><Search size={18}/></button>} />
+    <MobileHeader title="SHAMBA OS" subtitle="All Tools" onAlerts={() => go("alerts")} alertCount={alertCount} right={<button type="button" onClick={() => toolsSearchRef.current?.focus()} aria-label="Search tools" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#1D4057] bg-[#0A2237] text-[#B9D0DC]"><Search size={18}/></button>} />
   ) : (
     <MobileHeader title={titleMap[screen] || "Shamba"} subtitle={farmLocation(selectedFarm)} onHome={() => (onExit || onNavigate)?.("home")} onBack={() => screen === "detail" ? go("farms") : screen === "crops" ? go("detail") : go("home")} onAlerts={() => go("alerts")} />
   );
