@@ -311,3 +311,18 @@ test("maps farm ledger POSTs to append-only offline transaction events", () => {
   assert.equal(local.table, "transactions");
   assert.equal(local.sync_status, "pending");
 });
+
+test("maps individual livestock registration to append-only offline animal events", () => {
+  const event = mapOfflineDomainMutation(
+    "https://api.revelacode.co.ke/api/jumuiya/shamba/operations/farms/farm-01/livestock/group-01/animals",
+    "POST",
+    { animal_tag: "cow-001", sex: "female" },
+  );
+  assert.equal(event.module, "shamba");
+  assert.equal(event.entity, "livestock_animal");
+  assert.equal(event.operation, "append");
+  assert.equal(event.record.group_id, "group-01");
+  const local = normalizeOfflineEvent({ ...event, scope: "user:123", eventId: "animal-01" });
+  assert.equal(local.table, "livestock_animals");
+  assert.equal(local.sync_status, "pending");
+});
