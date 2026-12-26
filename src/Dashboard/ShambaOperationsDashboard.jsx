@@ -107,6 +107,11 @@ export default function ShambaOperationsDashboard({ onNavigate }) {
           cost: form.cost === "" ? null : Number(form.cost),
         });
       }
+      if (section === "reproduction") {
+        if (!form.group_id || !form.animal_id) throw new Error("Choose a livestock group and an individual animal.");
+        const offspring = form.offspring_tag ? [{ animal_tag: form.offspring_tag, name: form.offspring_name || "", sex: form.offspring_sex || "unknown", weight_kg: form.offspring_weight === "" ? null : Number(form.offspring_weight) }] : undefined;
+        await api.createShambaReproduction(farmId, form.group_id, { ...form, event_type: form.event_type || "heat_detected", offspring, cost: form.cost === "" ? null : Number(form.cost) });
+      }
       if (section === "veterinary") {
         if (!form.group_id) throw new Error("Choose a livestock group first.");
         await api.createShambaVeterinaryRecord(farmId, form.group_id, {
@@ -145,7 +150,7 @@ export default function ShambaOperationsDashboard({ onNavigate }) {
     ledger: { title: "Record farm money", fields: [["entry_type","Entry type","select:expense,income"],["amount","Amount (KES)","number"],["category","Category","text"],["description","Description","text"]] },
   }[section];
 
-  const submitLabel = section === "plots" ? (editingPlotId ? "Update plot" : "Save plot") : section === "crops" ? "Save crop on plot" : section === "crop_journey" ? "Record crop stage" : section === "livestock" ? "Save livestock group" : section === "animals" ? "Register animal" : section === "production" ? "Save production record" : section === "veterinary" ? "Save veterinary record" : section === "tasks" ? "Create task" : "Save transaction";
+  const submitLabel = section === "plots" ? (editingPlotId ? "Update plot" : "Save plot") : section === "crops" ? "Save crop on plot" : section === "crop_journey" ? "Record crop stage" : section === "livestock" ? "Save livestock group" : section === "animals" ? "Register animal" : section === "production" ? "Save production record" : section === "veterinary" ? "Save veterinary record" : section === "reproduction" ? "Save reproductive event" : section === "tasks" ? "Create task" : "Save transaction";
   const title = tabs.find(([key]) => key === section)?.[1] || "Farm operations";
 
   return <div className="mx-auto w-full max-w-6xl space-y-5 p-3 sm:p-6">
