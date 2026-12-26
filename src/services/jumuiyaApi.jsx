@@ -1152,6 +1152,28 @@ export function useJumuiyaApi() {
 
 
       // ===================================================
+      // SHAMBA — FARMER OS OPERATIONS
+      // ===================================================
+
+      getShambaOperationsOverview: (farmId) =>
+        getData(`/shamba/operations/farms/${encodeId(farmId, "Farm ID")}/overview`),
+
+      createShambaPlot: (farmId, data) =>
+        postData(`/shamba/operations/farms/${encodeId(farmId, "Farm ID")}/plots`, data),
+
+      createShambaLivestock: (farmId, data) =>
+        postData(`/shamba/operations/farms/${encodeId(farmId, "Farm ID")}/livestock`, data),
+
+      createShambaTask: (farmId, data) =>
+        postData(`/shamba/operations/farms/${encodeId(farmId, "Farm ID")}/tasks`, data),
+
+      updateShambaTask: (farmId, taskId, status) =>
+        patchData(`/shamba/operations/farms/${encodeId(farmId, "Farm ID")}/tasks/${encodeId(taskId, "Task ID")}`, { status }),
+
+      createShambaLedgerEntry: (farmId, data) =>
+        postData(`/shamba/operations/farms/${encodeId(farmId, "Farm ID")}/ledger`, data),
+
+      // ===================================================
       // SHAMBA — FARM ACTIVITIES
       // ===================================================
 
