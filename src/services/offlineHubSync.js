@@ -329,6 +329,9 @@ export function mapOfflineDomainMutation(url, method, body) {
     } else if (rest.length === 6 && resource === "livestock" && rest[5] === "animals" && verb === "POST") {
       event = { module: "shamba", entity: "livestock_animal", operation: "append" };
       record.group_id = decodeURIComponent(rest[4]);
+    } else if (rest.length === 6 && resource === "livestock" && rest[5] === "reproduction" && verb === "POST") {
+      event = { module: "shamba", entity: "livestock_reproduction", operation: "append" };
+      record.group_id = decodeURIComponent(rest[4]);
     } else if (rest.length === 6 && resource === "livestock" && rest[5] === "production" && verb === "POST") {
       event = { module: "shamba", entity: "livestock_production", operation: "append" };
       record.group_id = decodeURIComponent(rest[4]);
