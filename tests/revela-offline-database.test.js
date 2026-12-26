@@ -296,3 +296,18 @@ test("keeps only verified state-setting profile and idempotent history writes in
     { display_name: "William" },
   ), false);
 });
+
+test("maps farm ledger POSTs to append-only offline transaction events", () => {
+  const event = mapOfflineDomainMutation(
+    "https://api.revelacode.co.ke/api/jumuiya/shamba/operations/farms/farm-01/ledger",
+    "POST",
+    { entry_type: "expense", amount: 250, category: "feed", description: "Dairy feed" },
+  );
+  assert.equal(event.module, "shamba");
+  assert.equal(event.entity, "farm_ledger");
+  assert.equal(event.operation, "append");
+  assert.equal(event.record.farm_id, "farm-01");
+  const local = normalizeOfflineEvent({ ...event, scope: "user:123", eventId: "ledger-entry-01" });
+  assert.equal(local.table, "transactions");
+  assert.equal(local.sync_status, "pending");
+});
