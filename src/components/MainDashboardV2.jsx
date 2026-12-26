@@ -1791,17 +1791,17 @@ const BIASHARA_SECTION_KEYS = new Set(
                     <button type="button" onClick={() => handleNavigate("home")} aria-current="page" className="rc-home-nav-item is-active">
                       <Home size={21} /><span>Home</span>
                     </button>
-                    <button type="button" onClick={() => { setMobileCategoryOpen(null); setSidebarOpen(true); }} aria-label="Open all hubs" className="rc-home-nav-item">
-                      <BookOpen size={21} /><span>Hubs</span>
+                    <button type="button" onClick={() => { setMobileCategoryOpen((current) => current === "learn" ? null : "learn"); }} aria-expanded={mobileCategoryOpen === "learn"} aria-label="Open Learn and Faith hubs" className="rc-home-nav-item">
+                      <BookOpen size={21} /><span>Learn</span>
                     </button>
-                    <button type="button" onClick={() => { setMobileCategoryOpen(null); openAIWorkspace(); }} aria-label="Open RevelaAI" className="rc-home-nav-item rc-home-nav-ai">
-                      <span><Sparkles size={21} /></span><span>AI</span>
+                    <button type="button" onClick={() => { setMobileCategoryOpen((current) => current === "grow" ? null : "grow"); }} aria-expanded={mobileCategoryOpen === "grow"} aria-label="Open Work and Grow hubs" className="rc-home-nav-item">
+                      <Leaf size={21} /><span>Work</span>
                     </button>
-                    <button type="button" onClick={() => handleNavigate("payments")} className="rc-home-nav-item">
-                      <WalletCards size={21} /><span>Wallet</span>
+                    <button type="button" onClick={() => handleNavigate("community")} aria-current={activeView === "community" ? "page" : undefined} className="rc-home-nav-item">
+                      <Users size={21} /><span>Community</span>
                     </button>
-                    <button type="button" onClick={() => handleNavigate("profile")} className="rc-home-nav-item">
-                      <UserCircle size={21} /><span>Profile</span>
+                    <button type="button" onClick={() => { setMobileCategoryOpen(null); setSidebarOpen(true); }} aria-label="Open all navigation options" className="rc-home-nav-item">
+                      <Menu size={21} /><span>More</span>
                     </button>
                   </div>
                 ) : (
