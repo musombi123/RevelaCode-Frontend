@@ -60,7 +60,7 @@ export default function ShambaOperationsDashboard({ onNavigate }) {
         try {
           const files = rows(await api.getShambaRecordMedia(farmId, entityType, entityId));
           return await Promise.all(files.map(async (file) => {
-            const previewUrl = file.media_kind === "photo" ? String(file.url || "") : "";
+            const previewUrl = file.media_kind === "image" ? String(file.url || "") : "";
             return { ...file, entityType, entityId, recordName: record.name || record.animal_tag || record.crop_name || record.category || "Farm record", previewUrl };
           }));
         } catch { return []; }
