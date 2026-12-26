@@ -5133,3 +5133,70 @@ nav[data-dashboard="home"] .rc-home-nav-item.is-active svg {
     margin-left: auto !important;
   }
 }
+
+
+/* Final mobile visibility fix: each Home section must show its own heading.
+   Older compact-dashboard rules hid these headings; restore them explicitly. */
+@media (max-width: 1000px) {
+  #revelacode-dashboard-content .rc-home-2027 .rc-home-quick-actions {
+    order: 5 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+  }
+  #revelacode-dashboard-content .rc-home-2027 .rc-home-quick-actions .rc-home-section-heading {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    width: 100% !important;
+    min-height: 20px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  #revelacode-dashboard-content .rc-home-2027 .rc-home-quick-actions .rc-home-section-heading > div {
+    display: flex !important;
+    align-items: center !important;
+    min-width: 0 !important;
+  }
+  #revelacode-dashboard-content .rc-home-2027 .rc-home-quick-actions .rc-home-section-heading > div > span {
+    display: inline !important;
+    color: #8296bd !important;
+    font-size: 10px !important;
+    font-weight: 850 !important;
+    letter-spacing: .16em !important;
+    line-height: 1.4 !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+  #revelacode-dashboard-content .rc-home-2027 .rc-home-overview {
+    order: 6 !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  #revelacode-dashboard-content .rc-home-2027 .rc-home-overview .rc-home-section-heading {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    width: 100% !important;
+    gap: 12px !important;
+    margin: 0 0 12px !important;
+  }
+  #revelacode-dashboard-content .rc-home-2027 .rc-home-overview .rc-home-section-heading > div {
+    display: flex !important;
+    align-items: center !important;
+    min-width: 0 !important;
+  }
+  #revelacode-dashboard-content .rc-home-2027 .rc-home-overview .rc-home-section-heading > div > span {
+    display: inline !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+  #revelacode-dashboard-content .rc-home-2027 .rc-home-overview .rc-home-date-chip {
+    display: inline-flex !important;
+    flex: 0 0 auto !important;
+    align-items: center !important;
+    margin-left: auto !important;
+  }
+}
