@@ -877,6 +877,7 @@ export default function ShambaMobileExperience({ user, location, onOpenAI, onNav
               <SectionHeading title="Quick Actions" action="See all" onAction={() => setMoreOpen(true)}/>
               <div className="grid grid-cols-3 gap-2.5">
                 {[
+                  { label: "Farmer OS", icon: Tractor, action: () => onNavigate?.("shamba/farmer-os"), tone: "text-[#A7DD79] bg-[#24452F]" },
                   { label: "My Farms", icon: Tractor, action: () => go("farms"), tone: "text-[#55D99B] bg-[#104438]" },
                   { label: "Weather", icon: CloudSun, action: () => go("weather"), tone: "text-sky-300 bg-[#123A58]" },
                   { label: "Market Prices", icon: ShoppingCart, action: () => go("market"), tone: "text-[#78D77D] bg-[#143F36]" },
