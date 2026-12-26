@@ -339,7 +339,7 @@ export function mapOfflineDomainMutation(url, method, body) {
       event = { module: "shamba", entity: "farm_task", operation: "create" };
     } else if (rest.length === 5 && resource === "tasks" && ["PUT", "PATCH"].includes(verb)) {
       event = { module: "shamba", entity: "farm_task", operation: "update", recordId: decodeURIComponent(rest[4]) };
-
+    }
   } else if (module === "shamba" && rest.length === 3 && rest[0] === "farms" && verb === "POST") {
     record.farm_id = decodeURIComponent(rest[1]);
     if (rest[2] === "crops") event = { module: "shamba", entity: "crop", operation: "create" };
