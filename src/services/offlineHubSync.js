@@ -315,6 +315,33 @@ export function mapOfflineDomainMutation(url, method, body) {
     } else if (rest.length === 1 && rest[0] === "expenses" && verb === "POST") {
       event = { module: "biashara", entity: "expense", operation: "append" };
     }
+  } else if (module === "shamba" && rest[0] === "operations" && rest[1] === "farms" && rest.length >= 4) {
+    record.farm_id = decodeURIComponent(rest[2]);
+    const resource = rest[3];
+    if (rest.length === 4 && resource === "plots" && verb === "POST") {
+      event = { module: "shamba", entity: "plot", operation: "create" };
+    } else if (rest.length === 5 && resource === "plots" && ["PUT", "PATCH"].includes(verb)) {
+      event = { module: "shamba", entity: "plot", operation: "update", recordId: decodeURIComponent(rest[4]) };
+    } else if (rest.length === 4 && resource === "livestock" && verb === "POST") {
+      event = { module: "shamba", entity: "livestock_group", operation: "create" };
+    } else if (rest.length === 5 && resource === "livestock" && ["PUT", "PATCH"].includes(verb)) {
+      event = { module: "shamba", entity: "livestock_group", operation: "update", recordId: decodeURIComponent(rest[4]) };
+    } else if (rest.length === 6 && resource === "livestock" && rest[5] === "production" && verb === "POST") {
+      event = { module: "shamba", entity: "livestock_production", operation: "append" };
+      record.group_id = decodeURIComponent(rest[4]);
+    } else if (rest.length === 6 && resource === "livestock" && rest[5] === "veterinary" && verb === "POST") {
+      event = { module: "shamba", entity: "veterinary_record", operation: "append" };
+      record.group_id = decodeURIComponent(rest[4]);
+    } else if (rest.length === 6 && resource === "crops" && rest[5] === "lifecycle" && verb === "POST") {
+      event = { module: "shamba", entity: "crop_lifecycle", operation: "append" };
+      record.crop_id = decodeURIComponent(rest[4]);
+    } else if (rest.length === 4 && resource === "tasks" && verb === "POST") {
+      event = { module: "shamba", entity: "farm_task", operation: "create" };
+    } else if (rest.length === 5 && resource === "tasks" && ["PUT", "PATCH"].includes(verb)) {
+      event = { module: "shamba", entity: "farm_task", operation: "update", recordId: decodeURIComponent(rest[4]) };
+    } else if (rest.length === 4 && resource === "ledger" && verb === "POST") {
+      event = { module: "shamba", entity: "farm_ledger", operation: "append" };
+    }
   } else if (module === "shamba" && rest.length === 3 && rest[0] === "farms" && verb === "POST") {
     record.farm_id = decodeURIComponent(rest[1]);
     if (rest[2] === "crops") event = { module: "shamba", entity: "crop", operation: "create" };
