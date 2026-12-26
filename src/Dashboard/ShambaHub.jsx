@@ -158,6 +158,11 @@ const ShambaAgroDoctorDashboard = safeLazy(
   "AgroDoctor",
 );
 
+const ShambaOperationsDashboard = safeLazy(
+  () => import("@/Dashboard/ShambaOperationsDashboard.jsx"),
+  "Farmer Operating System",
+);
+
 function hasFarmerReviewAccess(user) {
   const rawRoles = [
     user?.role,
@@ -271,6 +276,14 @@ const SHAMBA_SECTIONS = {
     primary: false,
   },
 
+  "farmer-os": {
+    label: "Farmer Operating System",
+    shortLabel: "Farmer OS",
+    icon: Tractor,
+    component: ShambaOperationsDashboard,
+    primary: false,
+  },
+
   agrodoctor: {
     label: "AgroDoctor",
     shortLabel: "AgroDoctor",
@@ -372,6 +385,11 @@ function normalizeSection(target) {
     activity: "activities",
     activities: "activities",
     "shamba/activities": "activities",
+
+    "farmer-os": "farmer-os",
+    "farmer operating system": "farmer-os",
+    "shamba/farmer-os": "farmer-os",
+    "shamba/operations": "farmer-os",
 
     agrodoctor: "agrodoctor",
     "agro-doctor": "agrodoctor",
@@ -1068,13 +1086,19 @@ export default function ShambaHub({ onNavigate, onOpenAI }) {
   return (
     <>
       <div className="min-[1200px]:hidden">
-        <ShambaMobileExperience
-          user={user}
-          location={location}
-          onOpenAI={onOpenAI}
-          onNavigate={handleDashboardNavigate}
-          onExit={onNavigate}
-        />
+        {activeSection === "farmer-os" ? (
+          <Suspense fallback={<Loading />}>
+            <ActiveComponent onNavigate={handleDashboardNavigate} />
+          </Suspense>
+        ) : (
+          <ShambaMobileExperience
+            user={user}
+            location={location}
+            onOpenAI={onOpenAI}
+            onNavigate={handleDashboardNavigate}
+            onExit={onNavigate}
+          />
+        )}
       </div>
       <div className="hidden h-full min-h-0 min-[1200px]:block">
     <div data-demo="shamba-overview" className="shamba-workspace isolate h-full min-h-0 min-w-0 w-full overflow-hidden bg-[#F3F6F5] text-[#172B25] font-sans text-sm leading-6">
