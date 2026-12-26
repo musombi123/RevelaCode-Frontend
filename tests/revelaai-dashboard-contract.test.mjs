@@ -273,3 +273,20 @@ test("Home mobile hub cards stay in a two-column grid after legacy cascade overr
   assert.match(home, /className="rc-home-ai-launcher"/);
   assert.match(home, /const displayHubs = \["faith", "education", "biashara", "shamba"\]/);
 });
+
+
+test("Home mobile sections follow the reference hierarchy", () => {
+  const styles = read("../src/index.css");
+  const hierarchy = styles.slice(styles.lastIndexOf("Home mobile hierarchy"));
+  const positions = [
+    /\.rc-home-hero\s*\{\s*order:\s*1 !important/,
+    /\.rc-home-ai-card\s*\{\s*order:\s*2 !important/,
+    /\.rc-home-mobile-hub-heading\s*\{\s*order:\s*3 !important/,
+    /\.rc-home-hubs\s*\{\s*order:\s*4 !important/,
+    /\.rc-home-quick-actions\s*\{\s*order:\s*5 !important/,
+    /\.rc-home-overview\s*\{\s*order:\s*6 !important/,
+  ];
+  for (const rule of positions) assert.match(hierarchy, rule);
+  assert.ok(hierarchy.indexOf("order: 4 !important") < hierarchy.indexOf("order: 5 !important"));
+  assert.ok(hierarchy.indexOf("order: 5 !important") < hierarchy.indexOf("order: 6 !important"));
+});
