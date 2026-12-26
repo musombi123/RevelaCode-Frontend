@@ -5,6 +5,9 @@ import {
   Crown, Droplets, Filter, FlaskConical, Home, ImagePlus, Leaf, MapPin, MessageCircle,
   MoreHorizontal, Package, Plus, RefreshCw, Search, Settings, ShieldCheck,
   ShoppingCart, Sprout, Sun, Tractor, User, Users, Wheat, Wind, X,
+  CalendarDays, Calculator, RotateCw, Stethoscope, ScanLine, Plane,
+  Milk, Egg, Beef, BookOpen, ShoppingBasket, Landmark, ClipboardList,
+  TrendingUp, UserPlus, MessageSquare, SlidersHorizontal,
 } from "lucide-react";
 import { useJumuiyaApi } from "@/services/jumuiyaApi.jsx";
 import { useAuth } from "@/context/AuthContext.jsx";
@@ -21,6 +24,49 @@ const ShambaTrustWorkspace = lazy(() => import("@/Dashboard/ShambaTrustDashboard
 const PANEL = "rounded-2xl border border-[#17384F] bg-[#0A2237]";
 const MUTED = "text-[#8BA6B8]";
 const ACTION = "bg-[#20C987] text-[#05251E]";
+
+const SHAMBA_TOOL_GROUPS = [
+ {title:"PLAN",icon:CalendarDays,tools:[
+  {title:"Crop Planner",icon:CalendarDays,route:"crops",description:"Register crops, assign plots and manage crop records."},
+  {title:"Planting Calendar",icon:CalendarDays,route:"crops",description:"Review planting dates and crop schedules."},
+  {title:"Seed Calculator",icon:Calculator,route:"calculator",description:"Calculate seed requirements from planting area and seed rate."},
+  {title:"Fertilizer Calculator",icon:FlaskConical,route:"calculator",description:"Estimate fertilizer quantities from field area and application rate."},
+  {title:"Crop Rotation",icon:RotateCw,route:"crops",description:"Review crop records and plan the next planting cycle."}
+ ]},
+ {title:"GROW",icon:Sprout,tools:[
+  {title:"Soil Lab",icon:FlaskConical,route:"diagnostics",description:"Record soil tests and pH readings."},
+  {title:"Irrigation",icon:Droplets,route:"records",description:"Record irrigation activities and farm costs."},
+  {title:"Weather",icon:CloudSun,route:"weather",description:"View current conditions and available forecasts."},
+  {title:"Pest Alerts",icon:Bug,route:"alerts",description:"Review farm alerts and notifications."},
+  {title:"AgroDoctor",icon:Stethoscope,route:"agrodoctor",badge:"AI",description:"Open crop and livestock advisory support."},
+  {title:"Crop Scan",icon:ScanLine,route:"diagnostics",badge:"AI",description:"Submit crop images for diagnostic analysis."},
+  {title:"Drone View",icon:Plane,route:"farms",badge:"NEW",description:"Open farm mapping and saved GPS location details."}
+ ]},
+ {title:"LIVESTOCK",icon:Beef,tools:[
+  {title:"Dairy",icon:Milk,route:"farmer-os",description:"Manage livestock groups and production records."},
+  {title:"Poultry",icon:Egg,route:"farmer-os",description:"Manage poultry groups and farm records."},
+  {title:"Goats",icon:Beef,route:"farmer-os",description:"Manage goat groups and livestock records."},
+  {title:"Vet Book",icon:BookOpen,route:"farmer-os",description:"Open livestock records and veterinary activity workspace."},
+  {title:"Feed Calculator",icon:Calculator,route:"calculator",description:"Calculate feed quantities for a livestock group."},
+  {title:"Breeding",icon:Sprout,route:"farmer-os",description:"Open livestock group management."}
+ ]},
+ {title:"MONEY AND MARKET",icon:TrendingUp,tools:[
+  {title:"Market Prices",icon:BarChart3,route:"market",description:"Review available market price observations."},
+  {title:"Sell Harvest",icon:Wheat,route:"records",description:"Record harvests and review farm sales records."},
+  {title:"Buy Inputs",icon:ShoppingBasket,route:"market",description:"Explore available marketplace listings."},
+  {title:"Equipment Hire",icon:Tractor,route:"farms",description:"Review farm details and operational resources."},
+  {title:"Farm Loans",icon:Landmark,route:"plans",description:"Review Shamba plans and available services."},
+  {title:"Insurance",icon:ShieldCheck,route:"trust",description:"Review farmer and farm verification status."},
+  {title:"Records",icon:ClipboardList,route:"records",description:"Review farm activities, expenses and harvests."},
+  {title:"Profit & Loss",icon:TrendingUp,route:"records",description:"Review recorded farm income and expenses."}
+ ]},
+ {title:"PEOPLE",icon:Users,tools:[
+  {title:"Hire Workers",icon:UserPlus,route:"farmer-os",description:"Open farm operations and task management."},
+  {title:"Cooperatives",icon:Users,route:"market",description:"Explore market and farm community opportunities."},
+  {title:"Extension Officer",icon:User,route:"advisor",description:"Open farm advisory support."},
+  {title:"Community",icon:MessageSquare,route:"advisor",description:"Open farm advisory and support workspace."}
+ ]}
+];
 
 function getId(item) { return item?.id || item?._id || item?.farm_id || item?.farmId || null; }
 function unwrap(value, key) {
@@ -228,6 +274,12 @@ export default function ShambaMobileExperience({ user, location, onOpenAI, onNav
 
   const [screen, setScreen] = useState("home");
   const [moreOpen, setMoreOpen] = useState(false);
+  const [toolsSearch, setToolsSearch] = useState("");
+  const toolsSearchRef = useRef(null);
+  const [selectedTool, setSelectedTool] = useState(null);
+  const [calculatorArea, setCalculatorArea] = useState("1");
+  const [calculatorRate, setCalculatorRate] = useState("25");
+  const [calculatorResult, setCalculatorResult] = useState(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [locationSaving, setLocationSaving] = useState(false);
@@ -709,8 +761,9 @@ export default function ShambaMobileExperience({ user, location, onOpenAI, onNav
     }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
   }, [currentFarmId, updateFarmLocation, getFarmWeather, getFarmMarket]);
 
-  const go = useCallback((next, farm) => {
+  const go = useCallback((next, farm, tool = null) => {
     if (farm) setSelectedFarmId(String(getId(farm) || ""));
+    if (tool) setSelectedTool(tool);
     setMoreOpen(false);
     setScreen(next);
     setDetailTab("Overview");
@@ -827,7 +880,7 @@ export default function ShambaMobileExperience({ user, location, onOpenAI, onNav
     farms: "My Farms", detail: "Farm Details", crops: "Crop Specifications", weather: "Weather & Forecast",
     market: "Market Prices", advisor: "Farm Advisory", diagnostics: "Crop & Soil Diagnostics", records: "Farm Records",
     alerts: "Alerts & Notifications", profile: "Profile & Settings", plans: "Shamba Plans & Tools",
-    manage: "Farm Management", agrodoctor: "AgroDoctor",
+    manage: "Farm Management", agrodoctor: "AgroDoctor", tools: "All Tools", tool: selectedTool?.title || "Tool Workspace", calculator: "Farm Calculators",
   };
 
   const records = recordTab === "Expenses" ? activities.filter((item) => num(item?.cost) !== null) :
@@ -837,6 +890,8 @@ export default function ShambaMobileExperience({ user, location, onOpenAI, onNav
 
   const header = screen === "home" ? (
     <MobileHeader title="RevelaCode" subtitle="Shamba Hub" onHome={() => (onExit || onNavigate)?.("home")} onAlerts={() => go("alerts")} alertCount={alertCount} onProfile={() => go("profile")} profileInitial={firstName} />
+  ) : screen === "tools" ? (
+    <MobileHeader title="SHAMBA OS" subtitle="All Tools" onAlerts={() => go("alerts")} alertCount={alertCount} right={<button type="button" onClick={() => toolsSearchRef.current?.focus()} aria-label="Search tools" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#1D4057] bg-[#0A2237] text-[#B9D0DC]"><Search size={18}/></button>} />
   ) : (
     <MobileHeader title={titleMap[screen] || "Shamba"} subtitle={farmLocation(selectedFarm)} onHome={() => (onExit || onNavigate)?.("home")} onBack={() => screen === "detail" ? go("farms") : screen === "crops" ? go("detail") : go("home")} onAlerts={() => go("alerts")} />
   );
@@ -846,6 +901,18 @@ export default function ShambaMobileExperience({ user, location, onOpenAI, onNav
       {header}
       <main className="mx-auto w-full max-w-[560px] px-4 pb-5">
         {error && <div className="mt-3 rounded-xl border border-amber-700/50 bg-amber-950/40 px-3 py-2 text-[12px] text-amber-200">{error}</div>}
+        {screen === "calculator" && <section className="pt-4"><div className="rounded-2xl border border-[#1C4A45] bg-[#0A2237] p-4"><h1 className="text-[22px] font-black text-white">{selectedTool?.title || "Farm Calculator"}</h1><p className="mt-1 text-[11px] text-[#8BA6B8]">Enter your field or livestock quantity and the application rate.</p><label className="mt-4 block text-[11px] font-bold text-[#B5C9D3]">Area / quantity<input type="number" min="0" step="any" value={calculatorArea} onChange={(event)=>{setCalculatorArea(event.target.value);setCalculatorResult(null)}} className="mt-1 w-full rounded-xl border border-[#24465D] bg-[#071B2B] p-3 text-[13px] text-white"/></label><label className="mt-3 block text-[11px] font-bold text-[#B5C9D3]">Rate per unit<input type="number" min="0" step="any" value={calculatorRate} onChange={(event)=>{setCalculatorRate(event.target.value);setCalculatorResult(null)}} className="mt-1 w-full rounded-xl border border-[#24465D] bg-[#071B2B] p-3 text-[13px] text-white"/></label><button type="button" onClick={()=>{const a=Number(calculatorArea),r=Number(calculatorRate);setCalculatorResult(Number.isFinite(a)&&Number.isFinite(r)&&a>0&&r>=0?a*r:null)}} className={"mt-4 w-full rounded-xl py-3 text-[12px] font-black "+ACTION}>Calculate</button>{calculatorResult!==null&&<div className="mt-4 rounded-xl border border-[#1B594B] bg-[#073D37] p-4"><p className="text-[10px] font-bold uppercase tracking-wider text-[#70DFAE]">Estimated requirement</p><p className="mt-1 text-[25px] font-black text-white">{calculatorResult.toLocaleString("en-KE",{maximumFractionDigits:2})}</p><p className="mt-1 text-[10px] text-[#A9C1CD]">Quantity = area / quantity × rate. Confirm the correct agronomic or feed rate before applying.</p></div>}</div><button type="button" onClick={()=>go("tools")} className="mt-3 w-full rounded-xl border border-[#24465D] py-3 text-[11px] font-bold text-[#B5C9D3]">Back to all tools</button></section>}
+        {screen === "tools" && (() => {
+          const query = toolsSearch.trim().toLowerCase();
+          const groups = SHAMBA_TOOL_GROUPS.map((group) => ({...group,tools:group.tools.filter((tool)=>!query||(tool.title+" "+tool.description).toLowerCase().includes(query))})).filter((group)=>group.tools.length);
+          return <section className="pt-4">
+            <div className="mb-4"><h1 className="text-[30px] font-black leading-tight text-white">All Tools</h1><p className="mt-1 text-[13px] text-[#8BA6B8]">Everything you need to run your farm.</p></div>
+            <div className="mb-5 flex items-center gap-2 rounded-2xl border border-[#24445D] bg-[#10263F] p-2.5"><Search size={19} className="shrink-0 text-[#62B99B]"/><input ref={toolsSearchRef} value={toolsSearch} onChange={(event)=>setToolsSearch(event.target.value)} placeholder="Search tools..." aria-label="Search Shamba tools" className="min-w-0 flex-1 bg-transparent text-[13px] text-white outline-none placeholder:text-[#637B91]"/><button type="button" onClick={()=>setToolsSearch("")} aria-label="Clear tool search" className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0D674F] text-[#6CE3B0]"><SlidersHorizontal size={17}/></button></div>
+            {groups.map((group)=>{const GroupIcon=group.icon;return <section key={group.title} className="mb-5"><div className="mb-2.5 flex items-center justify-between"><div className="flex items-center gap-2.5"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0D3D38] text-[#59D99E]"><GroupIcon size={20}/></span><h2 className="text-[19px] font-black tracking-tight text-white">{group.title}</h2></div><span className="flex items-center gap-1 text-[11px] text-[#7890A5]">{group.tools.length} tools <ChevronRight size={15}/></span></div><div className="grid grid-cols-5 gap-2">{group.tools.map((tool)=>{const Icon=tool.icon;return <button key={tool.title} type="button" onClick={()=>tool.route==="farmer-os"?(setSelectedTool(tool),onNavigate?.("shamba/farmer-os")):go(tool.route,null,tool)} className="relative flex min-h-[112px] min-w-0 flex-col items-center justify-center gap-2 rounded-[20px] border border-[#1C3A55] bg-[#0B1E33] px-1.5 py-3 text-center shadow-[inset_0_1px_0_rgba(255,255,255,.025)] transition active:scale-[.98] hover:border-[#2E745D] hover:bg-[#102C3D]">{tool.badge&&<span className="absolute right-1.5 top-1.5 rounded-full bg-[#075D4A] px-1.5 py-0.5 text-[8px] font-black text-[#74E5B7]">{tool.badge}</span>}<span className="flex h-14 w-14 items-center justify-center rounded-[17px] border border-[#174C43] bg-[#0D3936] text-[#5DD99B] shadow-inner"><Icon size={27} strokeWidth={2.5}/></span><span className="max-w-full text-[10px] font-semibold leading-tight text-[#E2ECF0]">{tool.title}</span></button>})}</div></section>})}
+            {!groups.length&&<div className="rounded-2xl border border-[#24445D] bg-[#0A2237] p-6 text-center text-[12px] text-[#8BA6B8]">No tools match “{toolsSearch}”.</div>}
+          </section>;
+        })()}
+        {screen === "tool" && selectedTool && <section className="pt-4"><div className="rounded-2xl border border-[#1C4A45] bg-gradient-to-br from-[#0B3A35] to-[#0A2237] p-5"><div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#0D5A48] text-[#70E3AE]">{React.createElement(selectedTool.icon,{size:25})}</div><h1 className="mt-4 text-[23px] font-black text-white">{selectedTool.title}</h1><p className="mt-2 text-[12px] leading-5 text-[#B7CDD6]">{selectedTool.description}</p><p className="mt-4 rounded-xl border border-white/10 bg-black/10 p-3 text-[10px] leading-4 text-[#A9C1CD]">This opens the connected Shamba workspace. Farm records remain subject to that workspace's permissions and verification rules.</p></div><button type="button" onClick={()=>selectedTool.route==="farmer-os"?(onNavigate?.("shamba/farmer-os"),setScreen("home")):go(selectedTool.route)} className={"mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl px-4 text-[12px] font-black "+ACTION}>{selectedTool.action||"Open workspace"} <ArrowRight size={16}/></button><button type="button" onClick={()=>go("tools")} className="mt-2 min-h-11 w-full rounded-xl border border-[#24445D] bg-[#0A2237] text-[11px] font-bold text-[#B5C9D3]">Back to all tools</button></section>}
         {screen === "home" && (
           <>
             <section className="relative mt-3 min-h-[178px] overflow-hidden rounded-[22px] border border-[#28526B] bg-cover bg-center p-4 shadow-xl" style={{ backgroundImage: "linear-gradient(90deg,rgba(2,18,30,.91) 0%,rgba(2,18,30,.55) 55%,rgba(2,18,30,.1) 100%),url(" + FARM_PHOTO + ")" }}>
@@ -874,7 +941,7 @@ export default function ShambaMobileExperience({ user, location, onOpenAI, onNav
             </section>
 
             <section className="mt-5">
-              <SectionHeading title="Quick Actions" action="See all" onAction={() => setMoreOpen(true)}/>
+              <SectionHeading title="Quick Actions" action="See all" onAction={() => go("tools")}/>
               <div className="grid grid-cols-3 gap-2.5">
                 {[
                   { label: "Farmer OS", icon: Tractor, action: () => onNavigate?.("shamba/farmer-os"), tone: "text-[#A7DD79] bg-[#24452F]" },
@@ -1293,29 +1360,10 @@ export default function ShambaMobileExperience({ user, location, onOpenAI, onNav
             { key: "market", label: "Market", icon: ShoppingCart },
             { key: "alerts", label: "Alerts", icon: Bell },
           ].map((item) => { const Icon = item.icon; const active = screen === item.key || (item.key === "farms" && screen === "detail"); return <button key={item.key} type="button" onClick={() => go(item.key)} data-demo={"shamba-nav-" + item.key} aria-current={active ? "page" : undefined} className={"relative flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl py-1.5 " + (active ? "text-[#42D99A]" : "text-[#6F8D9F]")}><span className="relative"><Icon size={18}/>{item.key === "alerts" && alertCount > 0 && <span className="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[8px] font-black text-white">{alertCount}</span>}</span><span className="text-[9px] font-bold">{item.label}</span></button>; })}
-          <button type="button" onClick={() => setMoreOpen(true)} className={"flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl py-1.5 " + (moreOpen ? "text-[#42D99A]" : "text-[#6F8D9F]")}><MoreHorizontal size={18}/><span className="text-[9px] font-bold">More</span></button>
+          <button type="button" onClick={() => go("tools")} className={"flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl py-1.5 " + (screen === "tools" || screen === "tool" ? "text-[#42D99A]" : "text-[#6F8D9F]")}><MoreHorizontal size={18}/><span className="text-[9px] font-bold">More</span></button>
         </div>
       </nav>
 
-      {moreOpen && <div className="fixed inset-0 z-[80]">
-        <button type="button" onClick={() => setMoreOpen(false)} aria-label="Close more menu" className="absolute inset-0 bg-black/65"/>
-        <div className="absolute bottom-0 left-0 right-0 max-h-[80svh] overflow-y-auto rounded-t-[24px] border border-[#24495D] bg-[#071C2C] p-4 pb-[calc(22px+env(safe-area-inset-bottom))] shadow-2xl">
-          <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-[#456376]"/>
-          <div className="mb-3 flex items-center justify-between"><div><p className="text-[10px] font-black uppercase tracking-widest text-[#4DDD9D]">Shamba</p><h2 className="mt-1 text-[17px] font-black">More tools</h2></div><button type="button" onClick={() => setMoreOpen(false)} className="rounded-lg p-2 text-[#9AB2C1]"><X size={19}/></button></div>
-          <div className="grid grid-cols-2 gap-2">
-            {[
-              { title: "Weather & Forecast", icon: CloudSun, key: "weather" },
-              { title: "Crop & Soil Scan", icon: Camera, key: "diagnostics" },
-              { title: "AgroDoctor", icon: Sprout, key: "agrodoctor" },
-              { title: "Farm Advisory", icon: MessageCircle, key: "advisor" },
-              { title: "Farm Records", icon: ClipboardListIcon, key: "records" },
-              { title: "Profile & Settings", icon: User, key: "profile" },
-              { title: "Plans & Tools", icon: Crown, key: "plans" },
-              { title: "Trust & Verification", icon: ShieldCheck, key: "trust" },
-            ].map((item) => { const Icon = item.icon; return <button key={item.key} type="button" onClick={() => go(item.key)} className="flex items-center gap-2 rounded-xl border border-[#1A3D53] bg-[#0A2237] p-3 text-left text-[10px] font-bold text-[#D6E4EB]"><Icon size={17} className="shrink-0 text-[#4CDD9C]"/>{item.title}</button>; })}
-          </div>
-        </div>
-      </div>}
     </div>
   );
 }
