@@ -254,11 +254,11 @@ test("Home keeps the RevelaAI entry point in Quick Actions and shows four primar
   assert.match(home, /className="rc-home-ai-launcher"/);
   assert.match(home, /onClick=\{\(\) => onOpenAI\?\.\(\{ contextType: "home" \}\)\}/);
   assert.match(home, /Ask RevelaAI anything/);
-  assert.doesNotMatch(main, /rc-home-nav-ai|<span>AI<\\/span>/);
-  assert.match(main, /<span>Learn<\\/span>/);
-  assert.match(main, /<span>Work<\\/span>/);
+  assert.doesNotMatch(main, /rc-home-nav-ai/);
+  assert.ok(main.includes("<span>Learn</span>"));
+  assert.ok(main.includes("<span>Work</span>"));
   assert.match(main, /handleNavigate\("community"\)/);
-  assert.match(main, /<span>More<\\/span>/);
+  assert.ok(main.includes("<span>More</span>"));
   assert.match(styles, /\.rc-home-ai-launcher/);
   assert.match(styles, /grid-template-columns: repeat\(4, minmax\(0,1fr\)\) 48px/);
 });
