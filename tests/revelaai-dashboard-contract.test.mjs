@@ -202,19 +202,18 @@ test("RevelaCode 2027 Home overview reads authenticated service data without sam
   }
   assert.match(component, /Promise\.allSettled/);
   assert.match(component, /overviewConnectionStatus/);
-  assert.match(component, /const displayHubs = \["faith", "education", "biashara", "shamba", "community"\]/);
+  assert.match(component, /const displayHubs = \["faith", "education", "biashara", "shamba"\]/);
   assert.match(component, /rc-home-quick-actions/);
 });
 
 test("Home mobile dock preserves the five reference destinations and real navigation handlers", () => {
   const shell = read("../src/components/MainDashboardV2.jsx");
   const homeDock = shell.slice(shell.indexOf("rc-home-2027-bottom-nav"), shell.indexOf("</nav>", shell.indexOf("rc-home-2027-bottom-nav")));
-  for (const label of ["Home", "Hubs", "AI", "Wallet", "Profile"]) {
+  for (const label of ["Home", "Learn", "Work", "Community", "More"]) {
     assert.ok(homeDock.includes("<span>" + label + "</span>"), "Missing Home dock destination: " + label);
   }
-  assert.match(homeDock, /openAIWorkspace\(\)/);
-  assert.match(homeDock, /handleNavigate\("payments"\)/);
-  assert.match(homeDock, /handleNavigate\("profile"\)/);
+  assert.match(homeDock, /handleNavigate\("community"\)/);
+  assert.match(homeDock, /setSidebarOpen\(true\)/);
 });
 
 test("Home 2027 design includes mobile and desktop responsive surfaces", () => {
@@ -226,9 +225,9 @@ test("Home 2027 design includes mobile and desktop responsive surfaces", () => {
 });
 
 
-test("Home exposes all five connected hubs including Jumuiya Community", () => {
+test("Home exposes four primary hub cards while Community remains in navigation", () => {
   const home = read("../src/components/dashboardConfig.jsx");
-  assert.match(home, /const displayHubs = \["faith", "education", "biashara", "shamba", "community"\]/);
+  assert.match(home, /const displayHubs = \["faith", "education", "biashara", "shamba"\]/);
   assert.match(home, /key: "community"[\s\S]*title: "Community"/);
   assert.match(home, /handleHubOpen\(hub\.key\)/);
 });
@@ -246,22 +245,16 @@ test("Jumuiya Community 2027 uses real member activity and removes sample featur
 });
 
 
-test("RevelaAI launchers are contextual to Jumuiya, Elimu and Faith rather than global Home", () => {
+test("Home keeps the RevelaAI entry point in Quick Actions and shows four primary hub cards", () => {
   const main = read("../src/components/MainDashboardV2.jsx");
-  const community = read("../src/Dashboard/CommunityDashboard.jsx");
-  const elimu = read("../src/Dashboard/ElimuDashboard.jsx");
-  const faith = read("../src/components/FaithDashboard.jsx");
-  const faithLayout = read("../src/components/faith/workspace/FaithWorkspaceLayout.jsx");
+  const home = read("../src/components/dashboardConfig.jsx");
+  const styles = read("../src/index.css");
 
-  assert.match(main, /\["faith", "bible", "prophecy", "prophecy-events", "referential"\]\.includes\(activeView\)/);
-  assert.match(main, /onClick=\{\(\) => openAIWorkspace\(\)\}/);
-  assert.doesNotMatch(main, /onClick=\{openAIWidget\}/);
-  assert.match(community, /Ask RevelaAI in Jumuiya Community/);
-  assert.match(community, /onOpenAI\(\{ contextType: "community"/);
-  assert.match(elimu, /Ask RevelaAI in Elimu/);
-  assert.match(elimu, /contextType: "elimu"/);
-  const faithMobileHeaders = faith.slice(0, faith.indexOf("const FAITH_VERSES"));
-  assert.doesNotMatch(faithMobileHeaders, /aria-label="Open RevelaAI"|aria-label="Ask RevelaAI"/);
-  assert.doesNotMatch(faithLayout, /label: "Ask AI"/);
-  assert.match(faithLayout, /grid-cols-4 border-t/);
+  assert.match(home, /const displayHubs = \["faith", "education", "biashara", "shamba"\]/);
+  assert.match(home, /className="rc-home-ai-launcher"/);
+  assert.match(home, /onClick=\{\(\) => onOpenAI\?\.\(\{ contextType: "home" \}\)\}/);
+  assert.match(home, /Ask RevelaAI anything/);
+  assert.doesNotMatch(main, /\["faith", "bible", "prophecy", "prophecy-events", "referential"\]\.includes\(activeView\)/);
+  assert.match(styles, /\.rc-home-ai-launcher/);
+  assert.match(styles, /grid-template-columns: repeat\(4, minmax\(0,1fr\)\) 48px/);
 });

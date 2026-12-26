@@ -1587,7 +1587,7 @@ function HomeDashboard({
     ""
   ).toString().trim() || "Guest User";
 
-  const displayHubs = ["faith", "education", "biashara", "shamba", "community"]
+  const displayHubs = ["faith", "education", "biashara", "shamba"]
     .map((key) => HOME_HUBS.find((hub) => hub.key === key))
     .filter(Boolean);
   const hubDisplayTitles = {
@@ -1738,6 +1738,16 @@ function HomeDashboard({
           </button>
           <button type="button" onClick={() => handleHubOpen("shamba")}>
             <span className="rc-home-quick-icon quick-farm"><Leaf size={19} /></span><span>{t("Add Farm")}</span>
+          </button>
+          <button
+            type="button"
+            className="rc-home-ai-launcher"
+            onClick={() => onOpenAI?.({ contextType: "home" })}
+            aria-label={t("Open RevelaAI")}
+            title={t("Open RevelaAI")}
+          >
+            <span className="rc-home-ai-launcher-mark" aria-hidden="true">R<Sparkles size={15} /></span>
+            <span className="rc-home-ai-launcher-status" aria-hidden="true" />
           </button>
         </div>
       </section>

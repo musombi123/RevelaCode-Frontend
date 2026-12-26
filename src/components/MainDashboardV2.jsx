@@ -1886,17 +1886,7 @@ const BIASHARA_SECTION_KEYS = new Set(
             )}
           </AnimatePresence>
 
-          {!showStartModal && user && ["faith", "bible", "prophecy", "prophecy-events", "referential"].includes(activeView) && (
-            <button
-              type="button"
-              onClick={() => openAIWorkspace()}
-              className="fixed bottom-[calc(5.75rem+env(safe-area-inset-bottom))] right-4 z-[9996] flex h-14 w-14 items-center justify-center rounded-2xl border border-violet-300/30 bg-gradient-to-br from-violet-600 to-blue-600 text-white shadow-xl shadow-violet-950/30 transition hover:-translate-y-1 hover:shadow-2xl active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-950 sm:bottom-6 sm:right-6"
-              title={"Ask RevelaAI in " + activeHubTitle}
-              aria-label={"Open RevelaAI in " + activeHubTitle}
-            >
-              <RevelaAIIcon size={30} />
-            </button>
-          )}
+
         </main>
       </div>
     </>
