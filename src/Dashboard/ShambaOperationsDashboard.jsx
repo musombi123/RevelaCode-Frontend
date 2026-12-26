@@ -81,6 +81,7 @@ export default function ShambaOperationsDashboard({ onNavigate }) {
   const title = tabs.find(([key]) => key === section)?.[1] || "Farm operations";
 
   return <div className="mx-auto w-full max-w-6xl space-y-5 p-3 sm:p-6">
+    <button type="button" onClick={() => onNavigate?.("shamba")} className="text-xs font-black text-emerald-800 hover:underline dark:text-emerald-300">← Back to Shamba overview</button>
     <header className="rounded-3xl bg-gradient-to-br from-[#123D2F] to-[#1D6545] p-5 text-white sm:p-7">
       <p className="text-xs font-black uppercase tracking-[.18em] text-emerald-200">Shamba · Farmer Operating System</p>
       <h1 className="mt-2 text-2xl font-black sm:text-3xl">Run your farm from one place.</h1>
