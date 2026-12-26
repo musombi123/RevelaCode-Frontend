@@ -5082,3 +5082,54 @@ nav[data-dashboard="home"] .rc-home-nav-item.is-active svg {
   #revelacode-dashboard-content .rc-home-2027 .rc-home-quick-actions { order: 5 !important; }
   #revelacode-dashboard-content .rc-home-2027 .rc-home-overview { order: 6 !important; }
 }
+
+
+/* Final Home mobile composition: hubs -> quick actions -> live overview.
+   Keep the hub collection itself unframed; the individual cards carry their own surfaces. */
+@media (max-width: 1000px) {
+  #revelacode-dashboard-content .rc-home-2027 .rc-home-mobile-hub-heading {
+    order: 3 !important;
+  }
+  #revelacode-dashboard-content .rc-home-2027 .rc-home-hubs {
+    order: 4 !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+  }
+  #revelacode-dashboard-content .rc-home-2027 .rc-home-hub-list {
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  #revelacode-dashboard-content .rc-home-2027 .rc-home-quick-actions {
+    order: 5 !important;
+  }
+  #revelacode-dashboard-content .rc-home-2027 .rc-home-overview {
+    order: 6 !important;
+  }
+  #revelacode-dashboard-content .rc-home-2027 .rc-home-overview .rc-home-section-heading {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    width: 100% !important;
+    margin: 0 0 12px !important;
+  }
+  #revelacode-dashboard-content .rc-home-2027 .rc-home-overview .rc-home-section-heading > div {
+    display: flex !important;
+    align-items: center !important;
+    min-width: 0 !important;
+  }
+  #revelacode-dashboard-content .rc-home-2027 .rc-home-overview .rc-home-date-chip {
+    display: inline-flex !important;
+    flex: 0 0 auto !important;
+    align-items: center !important;
+    margin-left: auto !important;
+  }
+}
