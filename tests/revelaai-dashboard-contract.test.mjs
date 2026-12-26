@@ -256,5 +256,5 @@ test("Home keeps the RevelaAI entry point in Quick Actions and shows four primar
   assert.match(home, /Ask RevelaAI anything/);
   assert.doesNotMatch(main, /\["faith", "bible", "prophecy", "prophecy-events", "referential"\]\.includes\(activeView\)/);
   assert.match(styles, /\.rc-home-ai-launcher/);
-  assert.match(styles, /grid-template-columns: repeat\(4, minmax\(0, 1fr\)\) 48px/);
+  assert.match(styles, /grid-template-columns: repeat\(4, minmax\(0,1fr\)\) 48px/);
 });
