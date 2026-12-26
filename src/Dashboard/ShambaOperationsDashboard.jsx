@@ -61,10 +61,12 @@ export default function ShambaOperationsDashboard({ onNavigate }) {
         const payload = {
           ...form,
           area: Number(form.area),
-          latitude: form.latitude === "" || form.latitude == null ? null : Number(form.latitude),
-          longitude: form.longitude === "" || form.longitude == null ? null : Number(form.longitude),
           boundary: form.boundary ? JSON.parse(form.boundary) : null,
         };
+        if (form.latitude !== "" && form.latitude != null) payload.latitude = Number(form.latitude);
+        else delete payload.latitude;
+        if (form.longitude !== "" && form.longitude != null) payload.longitude = Number(form.longitude);
+        else delete payload.longitude;
         if (editingPlotId) await api.updateShambaPlot(farmId, editingPlotId, payload);
         else await api.createShambaPlot(farmId, payload);
       }
