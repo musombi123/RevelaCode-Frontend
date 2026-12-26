@@ -1216,6 +1216,9 @@ export function useJumuiyaApi() {
       getShambaRejuDownload: (farmId, fileId) =>
         getData(`/shamba/operations/farms/${encodeId(farmId, "Farm ID")}/media/${encodeId(fileId, "Attachment ID")}/reju-download`),
 
+      shareShambaMediaToCommunity: (farmId, fileId, caption) =>
+        postData(`/shamba/operations/farms/${encodeId(farmId, "Farm ID")}/media/${encodeId(fileId, "Attachment ID")}/share-to-community`, { caption }),
+
       getShambaReproduction: (farmId, groupId) =>
         getData(`/shamba/operations/farms/${encodeId(farmId, "Farm ID")}/livestock/${encodeId(groupId, "Livestock group ID")}/reproduction`),
       createShambaReproduction: (farmId, groupId, data) =>
