@@ -16,6 +16,7 @@ export default function ShambaOperationsDashboard({ onNavigate }) {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [form, setForm] = useState({});
+  const [mediaFiles, setMediaFiles] = useState([]);
   const [editingPlotId, setEditingPlotId] = useState("");
   const activeFarm = useMemo(() => farms.find((farm) => String(farm.id || farm._id) === farmId), [farms, farmId]);
 
@@ -72,6 +73,8 @@ export default function ShambaOperationsDashboard({ onNavigate }) {
     if (!farmId) return;
     setSaving(true); setError(""); setNotice("");
     try {
+      let savedMediaTarget = null;
+      let savedMediaType = "";
       if (section === "plots") {
         const payload = {
           ...form,
@@ -85,19 +88,26 @@ export default function ShambaOperationsDashboard({ onNavigate }) {
         if (editingPlotId) await api.updateShambaPlot(farmId, editingPlotId, payload);
         else await api.createShambaPlot(farmId, payload);
       }
-      if (section === "crops") await api.createCrop(farmId, {
-        ...form,
-        area: form.area === "" ? null : Number(form.area),
-        plot_id: form.plot_id || null,
-      });
+      if (section === "crops") {
+        savedMediaTarget = await api.createCrop(farmId, {
+          ...form,
+          area: form.area === "" ? null : Number(form.area),
+          plot_id: form.plot_id || null,
+        });
+        savedMediaType = "crop";
+      }
       if (section === "crop_journey") {
         if (!form.crop_id) throw new Error("Choose a crop first.");
         await api.recordShambaCropLifecycle(farmId, form.crop_id, { stage: form.stage, recorded_at: form.recorded_at || undefined, notes: form.notes || "" });
       }
-      if (section === "livestock") await api.createShambaLivestock(farmId, { ...form, category: form.category || "dairy", count: Number(form.count), daily_production: form.daily_production === "" ? null : Number(form.daily_production) });
+      if (section === "livestock") {
+        savedMediaTarget = await api.createShambaLivestock(farmId, { ...form, category: form.category || "dairy", count: Number(form.count), daily_production: form.daily_production === "" ? null : Number(form.daily_production) });
+        savedMediaType = "livestock";
+      }
       if (section === "animals") {
         if (!form.group_id) throw new Error("Choose the livestock group for this animal.");
-        await api.createShambaAnimal(farmId, form.group_id, { ...form, weight_kg: form.weight_kg === "" ? null : Number(form.weight_kg) });
+        savedMediaTarget = await api.createShambaAnimal(farmId, form.group_id, { ...form, weight_kg: form.weight_kg === "" ? null : Number(form.weight_kg) });
+        savedMediaType = "animal";
       }
       if (section === "production") {
         if (!form.group_id) throw new Error("Choose a livestock group first.");
@@ -120,6 +130,12 @@ export default function ShambaOperationsDashboard({ onNavigate }) {
       }
       if (section === "tasks") await api.createShambaTask(farmId, { ...form, priority: form.priority || "normal" });
       if (section === "ledger") await api.createShambaLedgerEntry(farmId, { ...form, entry_type: form.entry_type || "expense", amount: Number(form.amount) });
+      if (savedMediaTarget && mediaFiles.length) {
+        const mediaTargetId = savedMediaTarget?.id || savedMediaTarget?._id || savedMediaTarget?.data?.id || savedMediaTarget?.data?._id;
+        if (!mediaTargetId) throw new Error("The farm record was saved, but its identifier was not returned. Upload the attachments from the record profile.");
+        for (const file of mediaFiles) await api.uploadShambaRecordMedia(farmId, savedMediaType, mediaTargetId, file);
+      }
+      setMediaFiles([]);
       setForm({});
       setEditingPlotId("");
       setNotice(section === "plots" && editingPlotId ? "Plot updated successfully." : "Record saved successfully.");
@@ -193,6 +209,12 @@ export default function ShambaOperationsDashboard({ onNavigate }) {
               {type === "crop-select" ? <select required value={form[key] || ""} onChange={(e) => setField(key,e.target.value)} className="mt-1 min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-900"><option value="">Choose crop</option>{lists.crops.filter((crop) => !["deleted","harvested"].includes(String(crop.status || "").toLowerCase())).map((crop) => <option key={crop.id || crop._id} value={crop.id || crop._id}>{crop.name || crop.crop_name} · {crop.variety || "No variety"}</option>)}</select> : type === "group-select" ? <select required value={form[key] || ""} onChange={(e) => setField(key,e.target.value)} className="mt-1 min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-900"><option value="">Choose livestock group</option>{lists.livestock.map((group) => <option key={group.id || group._id} value={group.id || group._id}>{group.name} · {group.category}</option>)}</select> : type === "animal-select" ? <select value={form[key] || ""} onChange={(e) => setField(key,e.target.value)} className="mt-1 min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-900"><option value="">Group-level record (no individual)</option>{lists.animals.filter((animal) => !form.group_id || String(animal.group_id) === String(form.group_id)).map((animal) => <option key={animal.id || animal._id} value={animal.id || animal._id}>{animal.animal_tag} · {animal.name || animal.breed || animal.species}</option>)}</select> : type === "plot-select" ? <select required value={form[key] || ""} onChange={(e) => setField(key,e.target.value)} className="mt-1 min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-900"><option value="">Choose a plot</option>{lists.plots.filter((plot) => !["archived","deleted"].includes(plot.status)).map((plot) => <option key={plot.id || plot._id} value={plot.id || plot._id}>{plot.name} · {plot.area} {plot.area_unit}</option>)}</select> : type.startsWith("select:") ? <select required={["area_unit","category","entry_type","priority","record_type","stage"].includes(key)} value={form[key] || (key === "record_type" && section === "production" ? productionTypeOptions[0] : type.split(":")[1].split(",")[0])} onChange={(e) => setField(key,e.target.value)} className="mt-1 min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-900">{(key === "record_type" && section === "production" ? productionTypeOptions : type.split(":")[1].split(",")).map((option) => <option key={option} value={option}>{option.replaceAll("_"," ")}</option>)}</select> : type === "textarea" ? <textarea rows={key === "boundary" ? 4 : 3} value={form[key] || ""} onChange={(e) => setField(key,e.target.value)} placeholder={key === "boundary" ? '{"type":"Polygon","coordinates":[[[longitude,latitude],...]]}' : ""} className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"/> : <input required={["name","area","count","title","entry_type","amount","category","recorded_at","occurred_at"].includes(key)} type={type} step={type === "number" ? "any" : undefined} value={form[key] || ""} onChange={(e) => setField(key,e.target.value)} className="mt-1 min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-900"/>}
             </label>)}
           </div>
+          {["animals", "crops", "livestock"].includes(section) && <label className="mt-4 block rounded-xl border border-dashed border-emerald-400 bg-emerald-50/50 p-3 text-xs font-bold text-slate-700 dark:bg-emerald-950/20 dark:text-slate-200">
+            Photos and supporting documents
+            <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" capture="environment" multiple onChange={(event) => setMediaFiles(Array.from(event.target.files || []).slice(0, 12))} className="mt-2 block w-full text-xs"/>
+            <span className="mt-1 block text-[11px] font-normal text-slate-500">Choose camera or gallery files. Up to 12 files, 10 MB each. Uploads remain private to this farm.</span>
+            {mediaFiles.length > 0 && <span className="mt-1 block text-[11px] text-emerald-800 dark:text-emerald-300">{mediaFiles.length} attachment(s) selected.</span>}
+          </label>}
           {section === "plots" && <button type="button" onClick={() => { if (!navigator.geolocation) { setError("GPS is not available on this device."); return; } navigator.geolocation.getCurrentPosition((position) => { setField("latitude", String(position.coords.latitude)); setField("longitude", String(position.coords.longitude)); setNotice("GPS coordinates captured. Save the plot to keep them."); }, (gpsError) => setError(gpsError.message || "Unable to capture GPS coordinates."), { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }); }} className="mt-3 min-h-10 w-full rounded-xl border border-emerald-700 px-3 text-xs font-black text-emerald-800 dark:text-emerald-300"><MapPin size={14} className="mr-2 inline"/>Capture current GPS location</button>}
           {section === "plots" && editingPlotId && <button type="button" onClick={() => { setEditingPlotId(""); setForm({}); }} className="mt-2 min-h-9 w-full rounded-xl border px-3 text-xs font-bold text-slate-500">Cancel editing</button>}
           <button disabled={saving || !farmId} className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#123D2F] px-4 text-sm font-black text-white disabled:opacity-50">{saving ? <Loader2 size={16} className="animate-spin"/> : <Plus size={16}/>} {submitLabel}</button>
