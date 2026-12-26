@@ -246,22 +246,16 @@ test("Jumuiya Community 2027 uses real member activity and removes sample featur
 });
 
 
-test("RevelaAI launchers are contextual to Jumuiya, Elimu and Faith rather than global Home", () => {
+test("Home keeps the RevelaAI entry point in Quick Actions and shows four primary hub cards", () => {
   const main = read("../src/components/MainDashboardV2.jsx");
-  const community = read("../src/Dashboard/CommunityDashboard.jsx");
-  const elimu = read("../src/Dashboard/ElimuDashboard.jsx");
-  const faith = read("../src/components/FaithDashboard.jsx");
-  const faithLayout = read("../src/components/faith/workspace/FaithWorkspaceLayout.jsx");
+  const home = read("../src/components/dashboardConfig.jsx");
+  const styles = read("../src/index.css");
 
-  assert.match(main, /\["faith", "bible", "prophecy", "prophecy-events", "referential"\]\.includes\(activeView\)/);
-  assert.match(main, /onClick=\{\(\) => openAIWorkspace\(\)\}/);
-  assert.doesNotMatch(main, /onClick=\{openAIWidget\}/);
-  assert.match(community, /Ask RevelaAI in Jumuiya Community/);
-  assert.match(community, /onOpenAI\(\{ contextType: "community"/);
-  assert.match(elimu, /Ask RevelaAI in Elimu/);
-  assert.match(elimu, /contextType: "elimu"/);
-  const faithMobileHeaders = faith.slice(0, faith.indexOf("const FAITH_VERSES"));
-  assert.doesNotMatch(faithMobileHeaders, /aria-label="Open RevelaAI"|aria-label="Ask RevelaAI"/);
-  assert.doesNotMatch(faithLayout, /label: "Ask AI"/);
-  assert.match(faithLayout, /grid-cols-4 border-t/);
+  assert.match(home, /const displayHubs = \["faith", "education", "biashara", "shamba"\]/);
+  assert.match(home, /className="rc-home-ai-launcher"/);
+  assert.match(home, /onClick=\{\(\) => onOpenAI\?\.\(\{ contextType: "home" \}\)\}/);
+  assert.match(home, /Ask RevelaAI anything/);
+  assert.doesNotMatch(main, /\["faith", "bible", "prophecy", "prophecy-events", "referential"\]\.includes\(activeView\)/);
+  assert.match(styles, /\.rc-home-ai-launcher/);
+  assert.match(styles, /grid-template-columns: repeat\(4, minmax\(0, 1fr\)\) 48px/);
 });
