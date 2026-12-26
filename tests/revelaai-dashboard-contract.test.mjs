@@ -254,7 +254,22 @@ test("Home keeps the RevelaAI entry point in Quick Actions and shows four primar
   assert.match(home, /className="rc-home-ai-launcher"/);
   assert.match(home, /onClick=\{\(\) => onOpenAI\?\.\(\{ contextType: "home" \}\)\}/);
   assert.match(home, /Ask RevelaAI anything/);
-  assert.doesNotMatch(main, /\["faith", "bible", "prophecy", "prophecy-events", "referential"\]\.includes\(activeView\)/);
+  assert.doesNotMatch(main, /rc-home-nav-ai|<span>AI<\\/span>/);
+  assert.match(main, /<span>Learn<\\/span>/);
+  assert.match(main, /<span>Work<\\/span>/);
+  assert.match(main, /handleNavigate\("community"\)/);
+  assert.match(main, /<span>More<\\/span>/);
   assert.match(styles, /\.rc-home-ai-launcher/);
   assert.match(styles, /grid-template-columns: repeat\(4, minmax\(0,1fr\)\) 48px/);
+});
+
+
+test("Home mobile hub cards stay in a two-column grid after legacy cascade overrides", () => {
+  const styles = read("../src/index.css");
+  const finalHomeRules = styles.slice(styles.lastIndexOf("Exact Home reference correction"));
+  assert.match(finalHomeRules, /\.rc-home-hub-list[\s\S]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\) !important/);
+  assert.match(finalHomeRules, /\.rc-home-hub-list > button\.rc-home-hub[\s\S]*min-height: 108px !important/);
+  const home = read("../src/components/dashboardConfig.jsx");
+  assert.match(home, /className="rc-home-ai-launcher"/);
+  assert.match(home, /const displayHubs = \["faith", "education", "biashara", "shamba"\]/);
 });
