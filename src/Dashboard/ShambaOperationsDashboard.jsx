@@ -52,6 +52,7 @@ export default function ShambaOperationsDashboard({ onNavigate }) {
     animals: rows(overview, "animals"),
     production: rows(overview, "production"),
     veterinary: rows(overview, "veterinary"),
+    reproduction: rows(overview, "reproduction"),
     veterinary_due: rows(overview, "veterinary_due"),
     livestock_performance: rows(overview, "livestock_performance"),
     tasks: rows(overview, "tasks"),
@@ -124,7 +125,7 @@ export default function ShambaOperationsDashboard({ onNavigate }) {
 
   const tabs = [
     ["plots", "Plots", MapPin], ["crops", "Crops", Sprout], ["crop_journey", "Crop lifecycle", Wheat], ["calendar", "Planting calendar", CalendarDays], ["rotation", "Rotation history", RotateCw], ["livestock", "Livestock", Tractor], ["animals", "Individual animals", Tag],
-    ["production", "Production", Activity], ["livestock_performance", "Dairy & poultry", BarChart3], ["veterinary", "Vet book", BookOpen], ["veterinary_due", "Vet due schedule", CalendarClock],
+    ["production", "Production", Activity], ["livestock_performance", "Dairy & poultry", BarChart3], ["reproduction", "Breeding & reproduction", Activity], ["veterinary", "Vet book", BookOpen], ["veterinary_due", "Vet due schedule", CalendarClock],
     ["tasks", "Daily tasks", ClipboardList], ["ledger", "Farm finances", Wallet],
   ];
   const config = {
@@ -133,6 +134,7 @@ export default function ShambaOperationsDashboard({ onNavigate }) {
     rotation: { title: "Crop rotation history", fields: [] },
     livestock_performance: { title: "Dairy and poultry performance", fields: [] },
     veterinary_due: { title: "Veterinary due schedule", fields: [] },
+    reproduction: { title: "Record breeding and reproductive health", fields: [["group_id","Livestock group","group-select"],["animal_id","Female / breeding animal","animal-select"],["event_type","Reproductive event","select:heat_detected,mating,pregnancy_check,pregnancy_confirmed,pregnancy_negative,expected_delivery,birth,miscarriage,stillbirth,reproductive_treatment,postpartum_check"],["partner_animal_id","Mate / sire (optional)","animal-select"],["occurred_at","Event date","datetime-local"],["expected_delivery_at","Expected delivery date","date"],["confirmation_method","Confirmation method","text"],["result","Result / observation","text"],["provider","Veterinarian / technician","text"],["cost","Cost (KES)","number"],["offspring_tag","Offspring tag (for one birth)","text"],["offspring_name","Offspring name","text"],["offspring_sex","Offspring sex","select:female,male,unknown"],["offspring_weight","Offspring weight (kg)","number"],["notes","Reproductive health notes","textarea"]] },
     crop_journey: { title: "Record crop progress", fields: [["crop_id","Crop","crop-select"],["stage","Lifecycle stage","select:land_clearing,ploughing,harrowing,planting,germination,weeding,fertilising,pest_monitoring,disease_monitoring,flowering,fruiting,maturity,harvesting,post_harvest,completed,failed"],["recorded_at","Recorded at","datetime-local"],["notes","Field observations","textarea"]] },
     crops: { title: "Assign a crop to a plot", fields: [["name","Crop","text"],["variety","Variety","text"],["plot_id","Farm plot","plot-select"],["area","Planted area","number"],["area_unit","Area unit","select:acres,hectares,square_metres"],["planting_date","Planting date","date"],["expected_harvest_date","Expected harvest","date"],["planting_method","Planting method","text"],["seed_quantity","Seed quantity","number"],["seed_unit","Seed unit","select:kg,g,packets"]] },
     animals: { title: "Register an individual animal", fields: [["group_id","Livestock group","group-select"],["animal_tag","Animal tag / ear tag (optional)","text"],["name","Animal name (optional)","text"],["sex","Sex","select:female,male,unknown"],["breed","Breed","text"],["birth_date","Date of birth","date"],["acquired_on","Date acquired","date"],["weight_kg","Current weight (kg)","number"],["source","Source / supplier","text"],["identification_method","Identification method","select:ear_tag,brand,microchip,visual,none"],["mother_tag","Mother tag","text"],["father_tag","Father tag","text"],["notes","Animal notes","textarea"]] },
