@@ -50,7 +50,6 @@ export default function ShambaOperationsDashboard({ onNavigate }) {
       return undefined;
     }
     let active = true;
-    const objectUrls = [];
     const records = section === "animals" ? rows(overview, "animals")
       : section === "crops" ? rows(overview, "crops") : rows(overview, "livestock");
     const entityType = section === "animals" ? "animal" : section === "crops" ? "crop" : "livestock";
@@ -61,14 +60,7 @@ export default function ShambaOperationsDashboard({ onNavigate }) {
         try {
           const files = rows(await api.getShambaRecordMedia(farmId, entityType, entityId));
           return await Promise.all(files.map(async (file) => {
-            let previewUrl = "";
-            if (file.media_kind === "photo") {
-              try {
-                const blob = await api.getShambaRecordMediaFile(farmId, file.file_id);
-                previewUrl = URL.createObjectURL(blob);
-                objectUrls.push(previewUrl);
-              } catch { /* retain the private attachment entry without a preview */ }
-            }
+            const previewUrl = file.media_kind === "photo" ? String(file.url || "") : "";
             return { ...file, entityType, entityId, recordName: record.name || record.animal_tag || record.crop_name || record.category || "Farm record", previewUrl };
           }));
         } catch { return []; }
@@ -78,7 +70,6 @@ export default function ShambaOperationsDashboard({ onNavigate }) {
     loadGallery();
     return () => {
       active = false;
-      objectUrls.forEach((url) => URL.revokeObjectURL(url));
     };
   }, [farmId, overview, section, api.getShambaRecordMedia, api.getShambaRecordMediaFile]);
 
