@@ -318,3 +318,14 @@ test("Home markup keeps each section title with its own collection in the intend
   assert.match(home.slice(quickStart, overviewStart), /aria-label=\{t\("Quick actions"\)\}/);
   assert.match(home.slice(overviewStart, overviewStart + 700), /aria-label=\{t\("Today at a glance"\)\}/);
 });
+
+
+test("Home mobile visibly renders Quick Actions and Today headings with their own collections", () => {
+  const styles = read("../src/index.css");
+  const visibilityFix = styles.slice(styles.lastIndexOf("Final mobile visibility fix"));
+  assert.match(visibilityFix, /\.rc-home-quick-actions \.rc-home-section-heading\s*\{[\s\S]*display:\s*flex !important/);
+  assert.match(visibilityFix, /\.rc-home-quick-actions \.rc-home-section-heading > div > span\s*\{[\s\S]*display:\s*inline !important[\s\S]*visibility:\s*visible !important/);
+  assert.match(visibilityFix, /\.rc-home-overview \.rc-home-section-heading\s*\{[\s\S]*display:\s*flex !important/);
+  assert.match(visibilityFix, /\.rc-home-overview \.rc-home-section-heading > div > span\s*\{[\s\S]*display:\s*inline !important[\s\S]*visibility:\s*visible !important/);
+  assert.match(visibilityFix, /\.rc-home-overview \.rc-home-date-chip\s*\{[\s\S]*margin-left:\s*auto !important/);
+});
