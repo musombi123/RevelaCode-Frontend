@@ -878,13 +878,14 @@ export default function ShambaMobileExperience({ user, location, onOpenAI, onNav
 
   const titleMap = {
     farms: "My Farms", detail: "Farm Details", crops: "Crop Specifications", weather: "Weather & Forecast",
-    market: "Market Prices", advisor: "Farm Advisory", diagnostics: "Crop & Soil Diagnostics", records: "Farm Records",
+    market: "Market Prices", advisor: "Farm Advisory", diagnostics: "Crop & Soil Diagnostics", records: selectedTool?.title === "Irrigation" ? "Irrigation" : "Farm Records",
     alerts: "Alerts & Notifications", profile: "Profile & Settings", plans: "Shamba Plans & Tools",
     manage: "Farm Management", agrodoctor: "AgroDoctor", tools: "All Tools", tool: selectedTool?.title || "Tool Workspace", calculator: "Farm Calculators",
   };
 
-  const records = recordTab === "Expenses" ? activities.filter((item) => num(item?.cost) !== null) :
-    recordTab === "Sales" ? harvests : activities;
+  const visibleActivities = selectedTool?.title === "Irrigation" ? activities.filter((item) => String(item?.type || item?.activity_type || "").toLowerCase() === "irrigation") : activities;
+  const records = recordTab === "Expenses" ? visibleActivities.filter((item) => num(item?.cost) !== null) :
+    recordTab === "Sales" ? harvests : visibleActivities;
   const expensesTotal = activities.reduce((sum, item) => sum + (num(item?.cost) || 0), 0);
   const salesTotal = harvests.reduce((sum, item) => sum + (num(first(item?.revenue, item?.sale_amount, item?.total_value, item?.amount)) || 0), 0);
 
@@ -1239,8 +1240,8 @@ export default function ShambaMobileExperience({ user, location, onOpenAI, onNav
 
         {screen === "records" && (
           <section className="pt-4">
-            <h1 className="text-[21px] font-black">Farm Records</h1>
-            <p className={"mt-1 text-[11px] " + MUTED}>Recorded spending, harvests and activities</p>
+            <h1 className="text-[21px] font-black">{selectedTool?.title === "Irrigation" ? "Irrigation" : "Farm Records"}</h1>
+            <p className={"mt-1 text-[11px] " + MUTED}>{selectedTool?.title === "Irrigation" ? "Record and review irrigation events for your selected farm." : "Recorded spending, harvests and activities"}</p>
             <div className="mt-4 flex gap-1 rounded-xl border border-[#1B3D53] bg-[#0A2237] p-1">
               {["Expenses", "Sales", "Activities"].map((tab) => <button key={tab} type="button" onClick={() => setRecordTab(tab)} className={"flex-1 rounded-lg py-2 text-[10px] font-bold " + (recordTab === tab ? ACTION : "text-[#91AABB]")}>{tab}</button>)}
             </div>
@@ -1256,7 +1257,7 @@ export default function ShambaMobileExperience({ user, location, onOpenAI, onNav
                 const subtitle = first(item?.description, item?.notes, item?.crop_name, dateLabel(recordDate(item)), "Record details unavailable");
                 return <div key={getId(item) || index} className="flex items-center gap-3 py-3"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#143E37] text-[#50D99C]">{recordTab === "Sales" ? <Wheat size={16}/> : recordTab === "Expenses" ? <Package size={16}/> : <Activity size={16}/>}</span><span className="min-w-0 flex-1"><span className="block truncate text-[11px] font-bold text-white">{label}</span><span className={"mt-0.5 block truncate text-[9px] " + MUTED}>{subtitle}</span></span><span className="text-[11px] font-bold text-white">{amount === undefined ? "—" : kes(amount)}</span></div>;
               })}
-              {!records.length && <div className="py-6 text-center"><ClipboardListIcon size={24} className="mx-auto text-[#4BD99B]"/><p className="mt-2 text-[12px] font-bold text-white">No {recordTab.toLowerCase()} returned</p><p className={"mt-1 text-[10px] " + MUTED}>Entries appear here after they are saved to the farm records service.</p></div>}
+              {!records.length && <div className="py-6 text-center"><ClipboardListIcon size={24} className="mx-auto text-[#4BD99B]"/><p className="mt-2 text-[12px] font-bold text-white">No {selectedTool?.title === "Irrigation" ? "irrigation activities" : recordTab.toLowerCase()} returned</p><p className={"mt-1 text-[10px] " + MUTED}>Entries appear here after they are saved to the farm records service.</p></div>}
             </div>
             {recordTab === "Sales" && harvestFormOpen && <form onSubmit={saveHarvestRecord} className={PANEL + " mt-3 space-y-3 p-3"}>
               <p className="text-[12px] font-extrabold text-white">Record a harvest</p>
@@ -1266,7 +1267,7 @@ export default function ShambaMobileExperience({ user, location, onOpenAI, onNav
               <div className="flex gap-2"><button type="button" onClick={() => setHarvestFormOpen(false)} className="flex-1 rounded-lg border border-[#31536A] py-2.5 text-[11px] font-bold text-[#B8CBD6]">Cancel</button><button type="submit" disabled={harvestSaving} className={"flex-1 rounded-lg py-2.5 text-[11px] font-extrabold disabled:opacity-50 " + ACTION}>{harvestSaving ? "Saving…" : "Save harvest"}</button></div>
             </form>}
             {recordTab !== "Sales" && recordFormOpen && <form onSubmit={saveFarmRecord} className={PANEL + " mt-3 space-y-3 p-3"}>
-              <p className="text-[12px] font-extrabold text-white">New farm activity / expense</p>
+              <p className="text-[12px] font-extrabold text-white">{selectedTool?.title === "Irrigation" ? "Record irrigation activity" : "New farm activity / expense"}</p>
               <label className="block text-[10px] text-[#9CB4C2]">Record type<select value={recordType} onChange={(event) => setRecordType(event.target.value)} className="mt-1 w-full rounded-lg border border-[#24465D] bg-[#071B2B] p-2.5 text-[11px] text-white"><option value="farm_expense">Farm expense</option><option value="planting">Planting</option><option value="fertilizer_application">Fertilizer application</option><option value="irrigation">Irrigation</option><option value="pest_control">Pest control</option><option value="weeding">Weeding</option><option value="other">Other activity</option></select></label>
               <label className="block text-[10px] text-[#9CB4C2]">Description<input value={recordDescription} onChange={(event) => setRecordDescription(event.target.value)} required maxLength={1000} placeholder="What happened on the farm?" className="mt-1 w-full rounded-lg border border-[#24465D] bg-[#071B2B] p-2.5 text-[11px] text-white placeholder:text-[#6F8A9C]"/></label>
               <div className="grid grid-cols-2 gap-2"><label className="block text-[10px] text-[#9CB4C2]">Cost (KES, optional)<input type="number" min="0" step="0.01" value={recordCost} onChange={(event) => setRecordCost(event.target.value)} placeholder="0" className="mt-1 w-full rounded-lg border border-[#24465D] bg-[#071B2B] p-2.5 text-[11px] text-white"/></label><label className="block text-[10px] text-[#9CB4C2]">Activity date<input type="date" value={recordDate} onChange={(event) => setRecordDate(event.target.value)} className="mt-1 w-full rounded-lg border border-[#24465D] bg-[#071B2B] p-2.5 text-[11px] text-white"/></label></div>
