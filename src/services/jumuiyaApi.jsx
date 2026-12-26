@@ -1161,8 +1161,41 @@ export function useJumuiyaApi() {
       createShambaPlot: (farmId, data) =>
         postData(`/shamba/operations/farms/${encodeId(farmId, "Farm ID")}/plots`, data),
 
+      getShambaPlots: (farmId) =>
+        getData(`/shamba/operations/farms/${encodeId(farmId, "Farm ID")}/plots`),
+
+      getShambaPlot: (farmId, plotId) =>
+        getData(`/shamba/operations/farms/${encodeId(farmId, "Farm ID")}/plots/${encodeId(plotId, "Plot ID")}`),
+
+      updateShambaPlot: (farmId, plotId, data) =>
+        patchData(`/shamba/operations/farms/${encodeId(farmId, "Farm ID")}/plots/${encodeId(plotId, "Plot ID")}`, data),
+
+      archiveShambaPlot: (farmId, plotId) =>
+        deleteData(`/shamba/operations/farms/${encodeId(farmId, "Farm ID")}/plots/${encodeId(plotId, "Plot ID")}`),
+
       createShambaLivestock: (farmId, data) =>
         postData(`/shamba/operations/farms/${encodeId(farmId, "Farm ID")}/livestock`, data),
+
+      listShambaLivestock: (farmId) =>
+        getData(`/shamba/operations/farms/${encodeId(farmId, "Farm ID")}/livestock`),
+
+      updateShambaLivestock: (farmId, groupId, data) =>
+        patchData(`/shamba/operations/farms/${encodeId(farmId, "Farm ID")}/livestock/${encodeId(groupId, "Livestock group ID")}`, data),
+
+      getShambaLivestockProduction: (farmId, groupId) =>
+        getData(`/shamba/operations/farms/${encodeId(farmId, "Farm ID")}/livestock/${encodeId(groupId, "Livestock group ID")}/production`),
+
+      createShambaLivestockProduction: (farmId, groupId, data) =>
+        postData(`/shamba/operations/farms/${encodeId(farmId, "Farm ID")}/livestock/${encodeId(groupId, "Livestock group ID")}/production`, data),
+
+      getShambaVeterinaryRecords: (farmId, groupId) =>
+        getData(`/shamba/operations/farms/${encodeId(farmId, "Farm ID")}/livestock/${encodeId(groupId, "Livestock group ID")}/veterinary`),
+
+      createShambaVeterinaryRecord: (farmId, groupId, data) =>
+        postData(`/shamba/operations/farms/${encodeId(farmId, "Farm ID")}/livestock/${encodeId(groupId, "Livestock group ID")}/veterinary`, data),
+
+      recordShambaCropLifecycle: (farmId, cropId, data) =>
+        postData(`/shamba/operations/farms/${encodeId(farmId, "Farm ID")}/crops/${encodeId(cropId, "Crop ID")}/lifecycle`, data),
 
       createShambaTask: (farmId, data) =>
         postData(`/shamba/operations/farms/${encodeId(farmId, "Farm ID")}/tasks`, data),
