@@ -1,0 +1,127 @@
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { Activity, CheckCircle2, ClipboardList, Coins, Leaf, Loader2, MapPin, Plus, Sprout, Tractor, Wallet, Wheat } from "lucide-react";
+import { useJumuiyaApi } from "@/services/jumuiyaApi.jsx";
+
+const money = (value) => new Intl.NumberFormat("en-KE", { style: "currency", currency: "KES", maximumFractionDigits: 0 }).format(Number(value || 0));
+const rows = (value, key) => Array.isArray(value) ? value : Array.isArray(value?.[key]) ? value[key] : [];
+
+export default function ShambaOperationsDashboard({ onNavigate }) {
+  const api = useJumuiyaApi();
+  const [farms, setFarms] = useState([]);
+  const [farmId, setFarmId] = useState("");
+  const [overview, setOverview] = useState(null);
+  const [section, setSection] = useState("plots");
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [form, setForm] = useState({});
+  const activeFarm = useMemo(() => farms.find((farm) => String(farm.id || farm._id) === farmId), [farms, farmId]);
+
+  const load = useCallback(async (selectedId) => {
+    if (!selectedId) return;
+    setLoading(true); setError("");
+    try { setOverview(await api.getShambaOperationsOverview(selectedId)); }
+    catch (err) { setError(err?.message || "Unable to load farm operations."); }
+    finally { setLoading(false); }
+  }, [api]);
+
+  useEffect(() => {
+    let mounted = true;
+    api.getFarms().then((result) => {
+      if (!mounted) return;
+      const list = rows(result, "farms").filter((farm) => farm?.status !== "deleted");
+      setFarms(list);
+      const first = list[0] && String(list[0].id || list[0]._id);
+      if (first) setFarmId(first);
+      else setLoading(false);
+    }).catch((err) => { if (mounted) { setError(err?.message || "Unable to load farms."); setLoading(false); } });
+    return () => { mounted = false; };
+  }, [api.getFarms]);
+
+  useEffect(() => { if (farmId) load(farmId); }, [farmId, load]);
+
+  const lists = {
+    plots: rows(overview, "plots"),
+    livestock: rows(overview, "livestock"),
+    tasks: rows(overview, "tasks"),
+    ledger: rows(overview, "ledger"),
+  };
+  const summary = overview?.summary || {};
+  const setField = (key, value) => setForm((current) => ({ ...current, [key]: value }));
+
+  const submit = async (event) => {
+    event.preventDefault();
+    if (!farmId) return;
+    setSaving(true); setError(""); setNotice("");
+    try {
+      if (section === "plots") await api.createShambaPlot(farmId, { ...form, area: Number(form.area) });
+      if (section === "livestock") await api.createShambaLivestock(farmId, { ...form, count: Number(form.count), daily_production: form.daily_production === "" ? null : Number(form.daily_production) });
+      if (section === "tasks") await api.createShambaTask(farmId, form);
+      if (section === "ledger") await api.createShambaLedgerEntry(farmId, { ...form, amount: Number(form.amount) });
+      setForm({});
+      setNotice("Record saved successfully.");
+      await load(farmId);
+    } catch (err) { setError(err?.message || "The record could not be saved."); }
+    finally { setSaving(false); }
+  };
+
+  const tabs = [
+    ["plots", "Plots", MapPin], ["livestock", "Livestock", Tractor],
+    ["tasks", "Daily tasks", ClipboardList], ["ledger", "Farm finances", Wallet],
+  ];
+  const config = {
+    plots: { title: "Create a plot", fields: [["name","Plot name","text"],["code","Plot code","text"],["area","Area","number"],["area_unit","Unit","select:acres,hectares,square_metres"],["soil_type","Soil type","text"],["water_source","Water source","text"]] },
+    livestock: { title: "Register livestock", fields: [["name","Group or herd name","text"],["category","Type","select:dairy,poultry,goats,sheep,pigs,fish,bees,other"],["breed","Breed","text"],["count","Number of animals","number"],["production_unit","Production unit (litres, eggs)","text"],["daily_production","Average daily production","number"]] },
+    tasks: { title: "Schedule farm work", fields: [["title","Task","text"],["category","Category","select:planting,irrigation,weeding,fertilising,pest_control,feeding,vaccination,harvesting,general"],["due_date","Due date","date"],["priority","Priority","select:low,normal,high,urgent"],["description","Notes","text"]] },
+    ledger: { title: "Record farm money", fields: [["entry_type","Entry type","select:expense,income"],["amount","Amount (KES)","number"],["category","Category","text"],["description","Description","text"]] },
+  }[section];
+
+  const submitLabel = section === "plots" ? "Save plot" : section === "livestock" ? "Save livestock" : section === "tasks" ? "Create task" : "Save transaction";
+  const title = tabs.find(([key]) => key === section)?.[1] || "Farm operations";
+
+  return <div className="mx-auto w-full max-w-6xl space-y-5 p-3 sm:p-6">
+    <header className="rounded-3xl bg-gradient-to-br from-[#123D2F] to-[#1D6545] p-5 text-white sm:p-7">
+      <p className="text-xs font-black uppercase tracking-[.18em] text-emerald-200">Shamba · Farmer Operating System</p>
+      <h1 className="mt-2 text-2xl font-black sm:text-3xl">Run your farm from one place.</h1>
+      <p className="mt-2 max-w-2xl text-sm leading-6 text-emerald-50">Manage land, livestock, daily work and farm cashflow. These records belong to your selected farm.</p>
+      <div className="mt-5 flex flex-wrap items-center gap-3">
+        <label className="text-xs font-bold text-emerald-100" htmlFor="shamba-os-farm">Active farm</label>
+        <select id="shamba-os-farm" value={farmId} onChange={(e) => setFarmId(e.target.value)} className="min-h-10 min-w-[220px] rounded-xl border border-white/20 bg-white px-3 text-sm font-bold text-slate-900">
+          {farms.map((farm) => <option key={farm.id || farm._id} value={farm.id || farm._id}>{farm.name || "Unnamed farm"}</option>)}
+        </select>
+      </div>
+    </header>
+
+    {error && <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">{error}</div>}
+    {notice && <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">{notice}</div>}
+
+    {!farms.length && !loading ? <div className="rounded-2xl border border-dashed p-8 text-center"><Tractor className="mx-auto text-emerald-700" size={30}/><h2 className="mt-3 font-black">Create your farm first</h2><p className="mt-1 text-sm text-slate-500">Farm operations need a farm record to attach plots, livestock and transactions.</p><button onClick={() => onNavigate?.("shamba/farms")} className="mt-4 rounded-xl bg-[#123D2F] px-4 py-2 text-sm font-bold text-white">Open My Farms</button></div> : <>
+      <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {[[MapPin,"Plots",summary.plot_count || 0],[Tractor,"Livestock groups",summary.livestock_groups || 0],[ClipboardList,"Open tasks",summary.open_tasks || 0],[Coins,"Net cashflow",money(summary.net_cashflow)]] .map(([Icon,label,value]) => <article key={label} className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-950"><Icon size={18} className="text-emerald-700"/><p className="mt-3 text-xl font-black text-slate-900 dark:text-white">{value}</p><p className="text-xs font-semibold text-slate-500">{label}</p></article>)}
+      </section>
+
+      <div className="grid gap-5 lg:grid-cols-[1.15fr_.85fr]">
+        <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-950">
+          <div className="flex flex-wrap gap-2 border-b border-slate-100 pb-3 dark:border-slate-800">
+            {tabs.map(([key,label,Icon]) => <button key={key} onClick={() => { setSection(key); setForm({}); }} className={"inline-flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-black " + (section === key ? "bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200" : "text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-900")}><Icon size={15}/>{label}</button>)}
+          </div>
+          <div className="mt-4 flex items-center justify-between gap-2"><h2 className="font-black text-slate-900 dark:text-white">{title}</h2><span className="text-xs text-slate-400">{lists[section].length} records</span></div>
+          {loading ? <div className="flex justify-center py-10"><Loader2 className="animate-spin text-emerald-700"/></div> : lists[section].length ? <div className="mt-3 divide-y divide-slate-100 dark:divide-slate-800">
+            {lists[section].map((item) => <article key={item.id || item._id} className="py-3"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="truncate text-sm font-bold text-slate-800 dark:text-slate-100">{item.name || item.title || item.category || item.description}</p><p className="mt-1 text-xs text-slate-500">{section === "plots" ? (item.area + " " + (item.area_unit || "acres") + (item.soil_type ? " · " + item.soil_type : "")) : section === "livestock" ? (item.count + " · " + item.category + (item.daily_production ? " · " + item.daily_production + " " + (item.production_unit || "") + "/day" : "")) : section === "tasks" ? ((item.due_date || "No due date") + " · " + item.priority + " · " + item.status) : (item.entry_type + " · " + item.category + " · " + money(item.amount))}</p></div>{section === "tasks" && item.status === "pending" && <button onClick={async () => { try { await api.updateShambaTask(farmId, item.id || item._id, "completed"); await load(farmId); } catch (err) { setError(err?.message || "Task update failed."); } }} className="shrink-0 rounded-lg border px-2 py-1 text-xs font-bold text-emerald-700"><CheckCircle2 size={14}/></button>}</div></article>)}
+          </div> : <div className="py-10 text-center text-sm text-slate-500">No {title.toLowerCase()} recorded for this farm yet.</div>}
+        </section>
+
+        <form onSubmit={submit} className="h-fit rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-950">
+          <div className="flex items-center gap-2"><span className="rounded-xl bg-emerald-100 p-2 text-emerald-800"><Plus size={17}/></span><div><h2 className="font-black text-slate-900 dark:text-white">{config.title}</h2><p className="text-xs text-slate-500">Saved against {activeFarm?.name || "your farm"}</p></div></div>
+          <div className="mt-4 space-y-3">
+            {config.fields.map(([key,label,type]) => <label key={key} className="block text-xs font-bold text-slate-600 dark:text-slate-300">{label}
+              {type.startsWith("select:") ? <select required={["area_unit","category","entry_type","priority"].includes(key)} value={form[key] || type.split(":")[1].split(",")[0]} onChange={(e) => setField(key,e.target.value)} className="mt-1 min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-900">{type.split(":")[1].split(",").map((option) => <option key={option} value={option}>{option.replaceAll("_"," ")}</option>)}</select> : <input required={["name","area","count","title","entry_type","amount","category"].includes(key)} type={type} step={type === "number" ? "any" : undefined} value={form[key] || ""} onChange={(e) => setField(key,e.target.value)} className="mt-1 min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-900"/>}
+            </label>)}
+          </div>
+          <button disabled={saving || !farmId} className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#123D2F] px-4 text-sm font-black text-white disabled:opacity-50">{saving ? <Loader2 size={16} className="animate-spin"/> : <Plus size={16}/>} {submitLabel}</button>
+        </form>
+      </div>
+    </>}
+  </div>;
+}
