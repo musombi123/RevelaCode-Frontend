@@ -5070,3 +5070,15 @@ nav[data-dashboard="home"] .rc-home-nav-item.is-active svg {
     font-size: 10px !important;
   }
 }
+
+
+/* Home mobile hierarchy: welcome -> assistant -> hub heading/cards ->
+   quick actions -> live overview. Explicit order beats legacy dashboard rules. */
+@media (max-width: 1000px) {
+  #revelacode-dashboard-content .rc-home-2027 .rc-home-hero { order: 1 !important; }
+  #revelacode-dashboard-content .rc-home-2027 .rc-home-ai-card { order: 2 !important; }
+  #revelacode-dashboard-content .rc-home-2027 .rc-home-mobile-hub-heading { order: 3 !important; }
+  #revelacode-dashboard-content .rc-home-2027 .rc-home-hubs { order: 4 !important; }
+  #revelacode-dashboard-content .rc-home-2027 .rc-home-quick-actions { order: 5 !important; }
+  #revelacode-dashboard-content .rc-home-2027 .rc-home-overview { order: 6 !important; }
+}
