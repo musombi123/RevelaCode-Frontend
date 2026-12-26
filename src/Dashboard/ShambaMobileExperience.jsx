@@ -276,6 +276,9 @@ export default function ShambaMobileExperience({ user, location, onOpenAI, onNav
   const [moreOpen, setMoreOpen] = useState(false);
   const [toolsSearch, setToolsSearch] = useState("");
   const [selectedTool, setSelectedTool] = useState(null);
+  const [calculatorArea, setCalculatorArea] = useState("1");
+  const [calculatorRate, setCalculatorRate] = useState("25");
+  const [calculatorResult, setCalculatorResult] = useState(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [locationSaving, setLocationSaving] = useState(false);
@@ -895,6 +898,7 @@ export default function ShambaMobileExperience({ user, location, onOpenAI, onNav
       {header}
       <main className="mx-auto w-full max-w-[560px] px-4 pb-5">
         {error && <div className="mt-3 rounded-xl border border-amber-700/50 bg-amber-950/40 px-3 py-2 text-[12px] text-amber-200">{error}</div>}
+        {screen === "calculator" && <section className="pt-4"><div className="rounded-2xl border border-[#1C4A45] bg-[#0A2237] p-4"><h1 className="text-[22px] font-black text-white">{selectedTool?.title || "Farm Calculator"}</h1><p className="mt-1 text-[11px] text-[#8BA6B8]">Enter your field or livestock quantity and the application rate.</p><label className="mt-4 block text-[11px] font-bold text-[#B5C9D3]">Area / quantity<input type="number" min="0" step="any" value={calculatorArea} onChange={(event)=>{setCalculatorArea(event.target.value);setCalculatorResult(null)}} className="mt-1 w-full rounded-xl border border-[#24465D] bg-[#071B2B] p-3 text-[13px] text-white"/></label><label className="mt-3 block text-[11px] font-bold text-[#B5C9D3]">Rate per unit<input type="number" min="0" step="any" value={calculatorRate} onChange={(event)=>{setCalculatorRate(event.target.value);setCalculatorResult(null)}} className="mt-1 w-full rounded-xl border border-[#24465D] bg-[#071B2B] p-3 text-[13px] text-white"/></label><button type="button" onClick={()=>{const a=Number(calculatorArea),r=Number(calculatorRate);setCalculatorResult(Number.isFinite(a)&&Number.isFinite(r)&&a>0&&r>=0?a*r:null)}} className={"mt-4 w-full rounded-xl py-3 text-[12px] font-black "+ACTION}>Calculate</button>{calculatorResult!==null&&<div className="mt-4 rounded-xl border border-[#1B594B] bg-[#073D37] p-4"><p className="text-[10px] font-bold uppercase tracking-wider text-[#70DFAE]">Estimated requirement</p><p className="mt-1 text-[25px] font-black text-white">{calculatorResult.toLocaleString("en-KE",{maximumFractionDigits:2})}</p><p className="mt-1 text-[10px] text-[#A9C1CD]">Quantity = area / quantity × rate. Confirm the correct agronomic or feed rate before applying.</p></div>}</div><button type="button" onClick={()=>go("tools")} className="mt-3 w-full rounded-xl border border-[#24465D] py-3 text-[11px] font-bold text-[#B5C9D3]">Back to all tools</button></section>}
         {screen === "tools" && (() => {
           const query = toolsSearch.trim().toLowerCase();
           const groups = SHAMBA_TOOL_GROUPS.map((group) => ({...group,tools:group.tools.filter((tool)=>!query||(tool.title+" "+tool.description).toLowerCase().includes(query))})).filter((group)=>group.tools.length);
@@ -934,7 +938,7 @@ export default function ShambaMobileExperience({ user, location, onOpenAI, onNav
             </section>
 
             <section className="mt-5">
-              <SectionHeading title="Quick Actions" action="See all" onAction={() => setMoreOpen(true)}/>
+              <SectionHeading title="Quick Actions" action="See all" onAction={() => go("tools")}/>
               <div className="grid grid-cols-3 gap-2.5">
                 {[
                   { label: "Farmer OS", icon: Tractor, action: () => onNavigate?.("shamba/farmer-os"), tone: "text-[#A7DD79] bg-[#24452F]" },
