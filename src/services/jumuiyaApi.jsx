@@ -1188,6 +1188,10 @@ export function useJumuiyaApi() {
       updateShambaAnimal: (farmId, animalId, data) =>
         patchData(`/shamba/operations/farms/${encodeId(farmId, "Farm ID")}/animals/${encodeId(animalId, "Animal ID")}`, data),
 
+      getShambaReproduction: (farmId, groupId) =>
+        getData(`/shamba/operations/farms/${encodeId(farmId, "Farm ID")}/livestock/${encodeId(groupId, "Livestock group ID")}/reproduction`),
+      createShambaReproduction: (farmId, groupId, data) =>
+        postData(`/shamba/operations/farms/${encodeId(farmId, "Farm ID")}/livestock/${encodeId(groupId, "Livestock group ID")}/reproduction`, data),
       getShambaLivestockProduction: (farmId, groupId) =>
         getData(`/shamba/operations/farms/${encodeId(farmId, "Farm ID")}/livestock/${encodeId(groupId, "Livestock group ID")}/production`),
 
