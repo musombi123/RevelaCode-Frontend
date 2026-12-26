@@ -7,7 +7,7 @@ import {
   ShoppingCart, Sprout, Sun, Tractor, User, Users, Wheat, Wind, X,
   CalendarDays, Calculator, RotateCw, Stethoscope, ScanLine, Plane,
   Milk, Egg, Beef, BookOpen, ShoppingBasket, Landmark, ClipboardList,
-  TrendingUp, UserPlus, Headset, MessageSquare, SlidersHorizontal,
+  TrendingUp, UserPlus, MessageSquare, SlidersHorizontal,
 } from "lucide-react";
 import { useJumuiyaApi } from "@/services/jumuiyaApi.jsx";
 import { useAuth } from "@/context/AuthContext.jsx";
@@ -63,7 +63,7 @@ const SHAMBA_TOOL_GROUPS = [
  {title:"PEOPLE",icon:Users,tools:[
   {title:"Hire Workers",icon:UserPlus,route:"farmer-os",description:"Open farm operations and task management."},
   {title:"Cooperatives",icon:Users,route:"market",description:"Explore market and farm community opportunities."},
-  {title:"Extension Officer",icon:Headset,route:"advisor",description:"Open farm advisory support."},
+  {title:"Extension Officer",icon:User,route:"advisor",description:"Open farm advisory support."},
   {title:"Community",icon:MessageSquare,route:"advisor",description:"Open farm advisory and support workspace."}
  ]}
 ];
