@@ -1697,33 +1697,6 @@ function HomeDashboard({
         </div>
       </section>
 
-      <section className="rc-home-overview" aria-label={t("Today at a glance")}>
-        <div className="rc-home-section-heading">
-          <div><span>{t("TODAY AT A GLANCE")}</span></div>
-          <span className="rc-home-date-chip"><CalendarDays size={13} />{new Intl.DateTimeFormat(language || "en-KE", { weekday: "short", day: "2-digit", month: "short" }).format(new Date())}</span>
-        </div>
-        <div className="rc-home-stats">
-          {primaryOverview.map((item) => {
-            const Icon = item.icon || WalletCards;
-            const loading = !isGuest && ecosystemLoading && item.key !== "wallet";
-            return (
-              <button
-                key={item.key}
-                type="button"
-                disabled={!item.route}
-                onClick={() => item.route && onNavigate?.(item.route)}
-                className={"rc-home-stat " + (statTone[item.key] || "")}
-                aria-label={t(statLabelByKey[item.key] || item.title) + ": " + item.value}
-              >
-                <span className="rc-home-stat-icon"><Icon size={17} /></span>
-                <span className="rc-home-stat-label">{t(({ wallet: "Wallet", "biashara-orders": "Orders", "shamba-farms": "Farms", "community-activity": "Activity" })[item.key] || item.title)}</span>
-                <strong>{loading ? "…" : item.value || "—"}</strong>
-              </button>
-            );
-          })}
-        </div>
-      </section>
-
       <section className="rc-home-quick-actions" aria-label={t("Quick actions")}>
         <div className="rc-home-section-heading"><div><span>{t("QUICK ACTIONS")}</span></div></div>
         <div className="rc-home-quick-grid">
@@ -1749,6 +1722,33 @@ function HomeDashboard({
             <span className="rc-home-ai-launcher-mark" aria-hidden="true">R<Sparkles size={15} /></span>
             <span className="rc-home-ai-launcher-status" aria-hidden="true" />
           </button>
+        </div>
+      </section>
+
+      <section className="rc-home-overview" aria-label={t("Today at a glance")}>
+        <div className="rc-home-section-heading">
+          <div><span>{t("TODAY AT A GLANCE")}</span></div>
+          <span className="rc-home-date-chip"><CalendarDays size={13} />{new Intl.DateTimeFormat(language || "en-KE", { weekday: "short", day: "2-digit", month: "short" }).format(new Date())}</span>
+        </div>
+        <div className="rc-home-stats">
+          {primaryOverview.map((item) => {
+            const Icon = item.icon || WalletCards;
+            const loading = !isGuest && ecosystemLoading && item.key !== "wallet";
+            return (
+              <button
+                key={item.key}
+                type="button"
+                disabled={!item.route}
+                onClick={() => item.route && onNavigate?.(item.route)}
+                className={"rc-home-stat " + (statTone[item.key] || "")}
+                aria-label={t(statLabelByKey[item.key] || item.title) + ": " + item.value}
+              >
+                <span className="rc-home-stat-icon"><Icon size={17} /></span>
+                <span className="rc-home-stat-label">{t(({ wallet: "Wallet", "biashara-orders": "Orders", "shamba-farms": "Farms", "community-activity": "Activity" })[item.key] || item.title)}</span>
+                <strong>{loading ? "…" : item.value || "—"}</strong>
+              </button>
+            );
+          })}
         </div>
       </section>
 

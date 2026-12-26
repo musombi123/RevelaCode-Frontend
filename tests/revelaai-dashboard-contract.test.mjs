@@ -301,3 +301,20 @@ test("Home mobile places Quick Actions before the unframed Today overview", () =
   assert.match(finalComposition, /\.rc-home-overview \.rc-home-section-heading\s*\{[\s\S]*flex-direction:\s*row !important[\s\S]*justify-content:\s*space-between !important/);
   assert.match(finalComposition, /\.rc-home-overview \.rc-home-date-chip\s*\{[\s\S]*margin-left:\s*auto !important/);
 });
+
+
+test("Home markup keeps each section title with its own collection in the intended order", () => {
+  const home = read("../src/components/dashboardConfig.jsx");
+  const quickStart = home.indexOf('<section className="rc-home-quick-actions"');
+  const quickTitle = home.indexOf('t("QUICK ACTIONS")', quickStart);
+  const quickCollection = home.indexOf('<div className="rc-home-quick-grid">', quickStart);
+  const overviewStart = home.indexOf('<section className="rc-home-overview"');
+  const overviewTitle = home.indexOf('t("TODAY AT A GLANCE")', overviewStart);
+  const overviewDate = home.indexOf('className="rc-home-date-chip"', overviewStart);
+  const overviewCollection = home.indexOf('<div className="rc-home-stats">', overviewStart);
+  assert.ok(quickStart >= 0 && quickTitle > quickStart && quickCollection > quickTitle);
+  assert.ok(overviewStart > quickCollection);
+  assert.ok(overviewTitle > overviewStart && overviewDate > overviewTitle && overviewCollection > overviewDate);
+  assert.match(home.slice(quickStart, overviewStart), /aria-label=\{t\("Quick actions"\)\}/);
+  assert.match(home.slice(overviewStart, overviewStart + 700), /aria-label=\{t\("Today at a glance"\)\}/);
+});
