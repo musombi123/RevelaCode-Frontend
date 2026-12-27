@@ -243,6 +243,13 @@ const NAVIGATION = [
         roles: ["owner", "principal", "registrar"],
       },
       {
+        id: "subscription-billing",
+        label: "Subscription & billing",
+        icon: Wallet,
+        path: "elimu/billing",
+        roles: ["owner", "principal"],
+      },
+      {
         id: "settings",
         label: "School settings",
         icon: Settings2,
@@ -402,7 +409,7 @@ export default function ElimuDashboardSidebar({
 
   const dutyNavigation = {
     registrar: ["students", "classes", "lessons", "assignments", "assessments", "exam-centre", "attendance", "timetable", "cbc", "reports", "intelligence", "calendar"],
-    director_of_studies: ["students", "classes", "lessons", "assignments", "assessments", "exam-centre", "attendance", "timetable", "cbc", "reports", "calendar"],
+    director_of_studies: ["students", "classes", "lessons", "assignments", "assessments", "exam-centre", "attendance", "timetable", "cbc", "reports", "calendar", "subscription-billing"],
     deputy_principal: ["students", "classes", "lessons", "assignments", "assessments", "exam-centre", "attendance", "timetable", "cbc", "reports", "documents", "calendar"],
     deputy_head_teacher: ["students", "classes", "lessons", "assignments", "assessments", "exam-centre", "attendance", "timetable", "cbc", "reports", "calendar"],
     exam_coordinator: ["students", "classes", "lessons", "assessments", "exam-centre", "timetable", "cbc", "reports", "calendar"],
