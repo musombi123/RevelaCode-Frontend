@@ -34,6 +34,7 @@ import ElimuRegistrarDashboard from "@/Dashboard/elimu/ElimuRegistrarDashboard.j
 import ElimuTeacherDashboard from "@/Dashboard/elimu/ElimuTeacherDashboard.jsx";
 import ElimuMediaManager from "@/Dashboard/elimu/ElimuMediaManager.jsx";
 import ElimuWebsiteSettings from "@/Dashboard/elimu/ElimuWebsiteSettings.jsx";
+import ElimuSubscriptionBilling from "@/Dashboard/elimu/ElimuSubscriptionBilling.jsx";
 import ElimuPortalRequests from "@/Dashboard/elimu/ElimuPortalRequests.jsx";
 import ElimuModuleWorkspace, { getElimuModuleMeta } from "@/Dashboard/elimu/ElimuModuleWorkspace.jsx";
 import ElimuStaffManagement from "@/Dashboard/elimu/ElimuStaffManagement.jsx";
@@ -320,7 +321,7 @@ function canAccessRoleRoute(role, path, responsibilities = [], isTeachingStaff =
       "elimu/timetable", "elimu/cbc", "elimu/reports", "elimu/calendar",
     ],
     director_of_studies: [
-      "elimu/students", "elimu/classes", "elimu/lessons", "elimu/assignments",
+      "elimu/billing", "elimu/students", "elimu/classes", "elimu/lessons", "elimu/assignments",
       "elimu/assessments", "elimu/exams", "elimu/attendance", "elimu/timetable",
       "elimu/cbc", "elimu/reports", "elimu/calendar",
     ],
@@ -1336,6 +1337,8 @@ export default function ElimuDashboardWorkspace({
     normalizedPath === "media" ||
     normalizedPath.endsWith("/elimu/media");
 
+  const isBillingCenter = normalizedPath === "elimu/billing" || normalizedPath === "billing" || normalizedPath.endsWith("/elimu/billing");
+
   const isWebsiteCenter =
     normalizedPath === "elimu/website" ||
     normalizedPath === "website" ||
@@ -1405,13 +1408,15 @@ export default function ElimuDashboardWorkspace({
   // The workspace supports dedicated pages as well as role dashboards.
   // Never fall through to the same dashboard when a module path is active.
   const isSpecialCenter = !isBursarFinanceWorkspace && (
-    isRoleAccessDenied || isDocumentCenter || isMediaCenter || isWebsiteCenter || isPortalRequestsCenter || isExamCenter || isInventoryCenter || isLibraryCenter || isFinanceReportsCenter || isIntelligenceCenter || isModuleCenter
+    isRoleAccessDenied || isDocumentCenter || isMediaCenter || isWebsiteCenter || isBillingCenter || isPortalRequestsCenter || isExamCenter || isInventoryCenter || isLibraryCenter || isFinanceReportsCenter || isIntelligenceCenter || isModuleCenter
   );
 
   const centerTitle = isRoleAccessDenied
     ? "Workspace access restricted"
-    : isIntelligenceCenter
-      ? "Elimu Intelligence"
+    : isBillingCenter
+      ? "Subscription & billing"
+      : isIntelligenceCenter
+        ? "Elimu Intelligence"
       : isFinanceReportsCenter
       ? "Financial reports"
       : isExamCenter
@@ -1432,8 +1437,10 @@ export default function ElimuDashboardWorkspace({
 
   const centerDescription = isRoleAccessDenied
     ? "This page is outside the permissions assigned to your active school role."
-    : isIntelligenceCenter
-      ? "Explainable fee follow-up signals, votehead summaries and school register exports."
+    : isBillingCenter
+      ? "Manage the school's institutional subscription, M-Pesa payments and billing history."
+      : isIntelligenceCenter
+        ? "Explainable fee follow-up signals, votehead summaries and school register exports."
       : isFinanceReportsCenter
       ? "View school fee totals, recorded payments and outstanding balances only."
       : isExamCenter
@@ -1628,6 +1635,10 @@ export default function ElimuDashboardWorkspace({
                   role={role}
                   onNavigate={handleNavigate}
                 />
+              )}
+
+              {isBillingCenter && canAccessCurrentPath && (
+                <ElimuSubscriptionBilling access={access} school={school} />
               )}
 
               {isPortalRequestsCenter && role === "owner" && canAccessCurrentPath && (
