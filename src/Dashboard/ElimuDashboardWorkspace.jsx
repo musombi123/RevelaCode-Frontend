@@ -27,6 +27,7 @@ import ElimuDashboardHeader from "@/Dashboard/elimu/components/ElimuDashboardHea
 import ElimuDashboardSidebar from "@/Dashboard/elimu/components/ElimuDashboardSidebar.jsx";
 
 import ElimuOwnerDashboard from "@/Dashboard/elimu/ElimuOwnerDashboard.jsx";
+import ElimuSchoolSetupPanel from "@/Dashboard/elimu/ElimuSchoolSetupPanel.jsx";
 import ElimuPrincipalDashboard from "@/Dashboard/elimu/ElimuPrincipalDashboard.jsx";
 import ElimuBursarDashboard from "@/Dashboard/elimu/ElimuBursarDashboard.jsx";
 import ElimuRegistrarDashboard from "@/Dashboard/elimu/ElimuRegistrarDashboard.jsx";
@@ -50,7 +51,7 @@ const ROLE_LABELS = {
   owner: "Owner / School Director",
   principal: "Principal",
   bursar: "Bursar",
-  registrar: "Registrar",
+  registrar: "Registrar / Director of Studies",
   teacher: "Teacher",
   storekeeper: "Storekeeper",
   librarian: "School Librarian",
@@ -265,7 +266,23 @@ function getRoleDashboard(role) {
   }
 }
 
-function canAccessRoleRoute(role, path) {
+function getStaffResponsibilities(access) {
+  const values = access?.responsibilities
+    || access?.membership?.responsibilities
+    || access?.access?.responsibilities
+    || [];
+  return Array.isArray(values) ? values.map((value) => String(value || "").trim().toLowerCase()).filter(Boolean) : [];
+}
+
+function hasTeachingAppointment(access) {
+  const value = access?.is_teaching_staff
+    ?? access?.membership?.is_teaching_staff
+    ?? access?.access?.is_teaching_staff;
+  if (typeof value === "boolean") return value;
+  return normalizeRole(access) === "teacher";
+}
+
+function canAccessRoleRoute(role, path, responsibilities = [], isTeachingStaff = false) {
   let normalized = normalizePath(path);
   const marker = normalized.lastIndexOf("elimu");
   if (marker > 0) normalized = normalized.slice(marker);
@@ -295,6 +312,41 @@ function canAccessRoleRoute(role, path) {
       "elimu/calendar",
     ],
   };
+
+  const dutyAllowed = {
+    registrar: [
+      "elimu/intelligence", "elimu/students", "elimu/classes", "elimu/lessons",
+      "elimu/assignments", "elimu/assessments", "elimu/exams", "elimu/attendance",
+      "elimu/timetable", "elimu/cbc", "elimu/reports", "elimu/calendar",
+    ],
+    director_of_studies: [
+      "elimu/students", "elimu/classes", "elimu/lessons", "elimu/assignments",
+      "elimu/assessments", "elimu/exams", "elimu/attendance", "elimu/timetable",
+      "elimu/cbc", "elimu/reports", "elimu/calendar",
+    ],
+    deputy_principal: [
+      "elimu/students", "elimu/classes", "elimu/lessons", "elimu/assignments",
+      "elimu/assessments", "elimu/exams", "elimu/attendance", "elimu/timetable",
+      "elimu/cbc", "elimu/reports", "elimu/documents", "elimu/calendar",
+    ],
+    deputy_head_teacher: [
+      "elimu/students", "elimu/classes", "elimu/lessons", "elimu/assignments",
+      "elimu/assessments", "elimu/exams", "elimu/attendance", "elimu/timetable",
+      "elimu/cbc", "elimu/reports", "elimu/calendar",
+    ],
+    exam_coordinator: [
+      "elimu/students", "elimu/classes", "elimu/lessons", "elimu/assessments",
+      "elimu/exams", "elimu/timetable", "elimu/cbc",
+      "elimu/reports", "elimu/calendar",
+    ],
+  };
+  const additionalAllowed = [
+    ...responsibilities.flatMap((duty) => dutyAllowed[duty] || (duty === "registrar" ? [] : allowed[duty]) || []),
+    ...(isTeachingStaff ? allowed.teacher : []),
+  ];
+  if (additionalAllowed.some((root) => normalized === root || normalized.startsWith(root + "/"))) {
+    return true;
+  }
 
   const denied = {
     registrar: ["elimu/fees", "elimu/reports/fees", "elimu/inventory", "elimu/library", "elimu/staff", "elimu/settings", "elimu/website", "elimu/media", "elimu/portal-requests"],
@@ -1269,7 +1321,9 @@ export default function ElimuDashboardWorkspace({
 
   const normalizedPath = normalizePath(currentPath);
   const isOverviewDashboard = ["elimu", "elimu/overview"].includes(normalizedPath);
-  const canAccessCurrentPath = canAccessRoleRoute(role, normalizedPath);
+  const responsibilities = useMemo(() => getStaffResponsibilities(access), [access]);
+  const isTeachingStaff = hasTeachingAppointment(access);
+  const canAccessCurrentPath = canAccessRoleRoute(role, normalizedPath, responsibilities, isTeachingStaff);
   const isRoleAccessDenied = Boolean(role && !canAccessCurrentPath);
 
   const isDocumentCenter =
@@ -1312,7 +1366,7 @@ export default function ElimuDashboardWorkspace({
 
   const handleNavigate = useCallback(
     (path) => {
-      if (!canAccessRoleRoute(role, path)) {
+      if (!canAccessRoleRoute(role, path, responsibilities, isTeachingStaff)) {
         setRouteAccessError("Your Elimu role cannot open that workspace. The active school role only exposes its assigned modules.");
         setMobileSidebarOpen(false);
         return;
@@ -1323,7 +1377,7 @@ export default function ElimuDashboardWorkspace({
       }
       setMobileSidebarOpen(false);
     },
-    [onNavigate, role]
+    [onNavigate, role, responsibilities, isTeachingStaff]
   );
 
   // A Bursar must never remain on an academic or general-administration route.
@@ -1653,7 +1707,12 @@ export default function ElimuDashboardWorkspace({
               )}
 
               {isExamCenter && role && canAccessCurrentPath && (
-                <ElimuExamCentre role={role} school={school} onNavigate={handleNavigate} />
+                <ElimuExamCentre
+                  role={role}
+                  school={school}
+                  onNavigate={handleNavigate}
+                  canAuthorizeExams={role === "owner" || role === "principal" || role === "registrar" || responsibilities.includes("registrar")}
+                />
               )}
 
               {isInventoryCenter && role && canAccessCurrentPath && (
@@ -1681,6 +1740,10 @@ export default function ElimuDashboardWorkspace({
                     onNavigate={handleNavigate}
                   />
                 )
+              )}
+
+              {isOverviewDashboard && (role === "owner" || role === "principal") && (
+                <ElimuSchoolSetupPanel onNavigate={handleNavigate} />
               )}
 
               {!isSpecialCenter && RoleDashboard && (

@@ -1152,6 +1152,105 @@ export function useJumuiyaApi() {
 
 
       // ===================================================
+      // SHAMBA — FARMER OS OPERATIONS
+      // ===================================================
+
+      getShambaOperationsOverview: (farmId) =>
+        getData(`/shamba/operations/farms/${encodeId(farmId, "Farm ID")}/overview`),
+
+      createShambaPlot: (farmId, data) =>
+        postData(`/shamba/operations/farms/${encodeId(farmId, "Farm ID")}/plots`, data),
+
+      getShambaPlots: (farmId) =>
+        getData(`/shamba/operations/farms/${encodeId(farmId, "Farm ID")}/plots`),
+
+      getShambaPlot: (farmId, plotId) =>
+        getData(`/shamba/operations/farms/${encodeId(farmId, "Farm ID")}/plots/${encodeId(plotId, "Plot ID")}`),
+
+      updateShambaPlot: (farmId, plotId, data) =>
+        patchData(`/shamba/operations/farms/${encodeId(farmId, "Farm ID")}/plots/${encodeId(plotId, "Plot ID")}`, data),
+
+      archiveShambaPlot: (farmId, plotId) =>
+        deleteData(`/shamba/operations/farms/${encodeId(farmId, "Farm ID")}/plots/${encodeId(plotId, "Plot ID")}`),
+
+      createShambaLivestock: (farmId, data) =>
+        postData(`/shamba/operations/farms/${encodeId(farmId, "Farm ID")}/livestock`, data),
+
+      listShambaLivestock: (farmId) =>
+        getData(`/shamba/operations/farms/${encodeId(farmId, "Farm ID")}/livestock`),
+
+      updateShambaLivestock: (farmId, groupId, data) =>
+        patchData(`/shamba/operations/farms/${encodeId(farmId, "Farm ID")}/livestock/${encodeId(groupId, "Livestock group ID")}`, data),
+
+      createShambaAnimal: (farmId, groupId, data) =>
+        postData(`/shamba/operations/farms/${encodeId(farmId, "Farm ID")}/livestock/${encodeId(groupId, "Livestock group ID")}/animals`, data),
+
+      updateShambaAnimal: (farmId, animalId, data) =>
+        patchData(`/shamba/operations/farms/${encodeId(farmId, "Farm ID")}/animals/${encodeId(animalId, "Animal ID")}`, data),
+
+      uploadShambaRecordMedia: (farmId, entityType, entityId, file) => {
+        const formData = new FormData();
+        formData.append("file", file);
+        return postData(
+          `/shamba/operations/farms/${encodeId(farmId, "Farm ID")}/media/${encodeURIComponent(entityType)}/${encodeId(entityId, "Farm record ID")}`,
+          formData,
+        );
+      },
+
+      getShambaRecordMedia: (farmId, entityType, entityId) =>
+        getData(`/shamba/operations/farms/${encodeId(farmId, "Farm ID")}/media/${encodeURIComponent(entityType)}/${encodeId(entityId, "Farm record ID")}`),
+
+      getShambaRecordMediaFile: async (farmId, fileId) => {
+        const response = await authFetch(
+          `${API_ROOT}/shamba/operations/farms/${encodeId(farmId, "Farm ID")}/media/${encodeId(fileId, "Attachment ID")}`,
+          { method: "GET", headers: { Accept: "image/*,application/pdf" } },
+        );
+        if (!response.ok) {
+          let message = "Unable to open farm attachment.";
+          try { const payload = await response.json(); message = payload?.error?.message || payload?.message || message; } catch { /* safe fallback */ }
+          throw new JumuiyaAPIError(message, response.status, "shamba_media_download_failed");
+        }
+        return response.blob();
+      },
+
+      getShambaRejuDownload: (farmId, fileId) =>
+        getData(`/shamba/operations/farms/${encodeId(farmId, "Farm ID")}/media/${encodeId(fileId, "Attachment ID")}/reju-download`),
+
+      shareShambaMediaToCommunity: (farmId, fileId, caption) =>
+        postData(`/shamba/operations/farms/${encodeId(farmId, "Farm ID")}/media/${encodeId(fileId, "Attachment ID")}/share-to-community`, { caption }),
+
+      getShambaReproduction: (farmId, groupId) =>
+        getData(`/shamba/operations/farms/${encodeId(farmId, "Farm ID")}/livestock/${encodeId(groupId, "Livestock group ID")}/reproduction`),
+      createShambaReproduction: (farmId, groupId, data) =>
+        postData(`/shamba/operations/farms/${encodeId(farmId, "Farm ID")}/livestock/${encodeId(groupId, "Livestock group ID")}/reproduction`, data),
+      getShambaLivestockProduction: (farmId, groupId) =>
+        getData(`/shamba/operations/farms/${encodeId(farmId, "Farm ID")}/livestock/${encodeId(groupId, "Livestock group ID")}/production`),
+
+      createShambaLivestockProduction: (farmId, groupId, data) =>
+        postData(`/shamba/operations/farms/${encodeId(farmId, "Farm ID")}/livestock/${encodeId(groupId, "Livestock group ID")}/production`, data),
+
+      getShambaVeterinaryRecords: (farmId, groupId) =>
+        getData(`/shamba/operations/farms/${encodeId(farmId, "Farm ID")}/livestock/${encodeId(groupId, "Livestock group ID")}/veterinary`),
+
+      createShambaVeterinaryRecord: (farmId, groupId, data) =>
+        postData(`/shamba/operations/farms/${encodeId(farmId, "Farm ID")}/livestock/${encodeId(groupId, "Livestock group ID")}/veterinary`, data),
+
+      getShambaCropLifecycle: (farmId, cropId) =>
+        getData(`/shamba/operations/farms/${encodeId(farmId, "Farm ID")}/crops/${encodeId(cropId, "Crop ID")}/lifecycle`),
+
+      recordShambaCropLifecycle: (farmId, cropId, data) =>
+        postData(`/shamba/operations/farms/${encodeId(farmId, "Farm ID")}/crops/${encodeId(cropId, "Crop ID")}/lifecycle`, data),
+
+      createShambaTask: (farmId, data) =>
+        postData(`/shamba/operations/farms/${encodeId(farmId, "Farm ID")}/tasks`, data),
+
+      updateShambaTask: (farmId, taskId, status) =>
+        patchData(`/shamba/operations/farms/${encodeId(farmId, "Farm ID")}/tasks/${encodeId(taskId, "Task ID")}`, { status }),
+
+      createShambaLedgerEntry: (farmId, data) =>
+        postData(`/shamba/operations/farms/${encodeId(farmId, "Farm ID")}/ledger`, data),
+
+      // ===================================================
       // SHAMBA — FARM ACTIVITIES
       // ===================================================
 
@@ -1363,6 +1462,9 @@ export function useJumuiyaApi() {
         { category = "", hub = "", type = "", search = "", mode = "relevant", limit = 30 } = {},
       ) =>
         getData(withQuery("/community/pulse", { category, hub, type, search, mode, limit })),
+
+      getCommunityMembers: ({ page = 1, limit = 12, search = "" } = {}) =>
+        getData(withQuery("/community/members", { page, limit, search })),
 
       getCommunityDiscovery: (
         { query = "", intent = "", hub = "", hubs = [], category = "", type = [], limit = 20 } = {},

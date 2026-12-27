@@ -167,7 +167,9 @@ test("Home mobile hero renders one AI composer and one suggestion row", () => {
   assert.equal((home.match(/className="rc-home-ai-compose"/g) || []).length, 1);
   assert.equal((home.match(/className="rc-home-ai-suggestions"/g) || []).length, 1);
   assert.match(home, /className="rc-home-ai-input"/);
-  assert.match(home, /setHomeAiDraft\(label\)/);
+  assert.match(home, /setHomeAiDraft\(t\("Plan my week"\)\)/);
+  assert.match(home, /setHomeAiDraft\(t\("Daily lesson"\)\)/);
+  assert.match(home, /setHomeAiDraft\(t\("Write"\)\)/);
   assert.doesNotMatch(home, /<DemoLauncher/);
   assert.doesNotMatch(home, /formatNumber\(uses\).*opens/);
 });
@@ -187,4 +189,143 @@ test("Adaptive document attachments are uploaded intact to the authenticated ser
   assert.match(dashboard, /Switch to Adaptive mode to use RevelaAI's secure server-side document reader/);
   assert.match(dashboard, /hostedVisionCompleted = true; \/\/ The server has already interpreted the extracted document/);
   assert.doesNotMatch(dashboard, /export it as TXT, MD, CSV or JSON for local analysis/);
+});
+
+
+test("RevelaCode 2027 Home overview reads authenticated service data without sample metrics", () => {
+  const home = read("../src/components/dashboardConfig.jsx");
+  const start = home.indexOf("function HomeDashboard");
+  const end = home.indexOf("GLOBAL DASHBOARD REGISTRY", start);
+  const component = home.slice(start, end);
+  for (const api of ["api.getWalletLedger()", "api.getBiasharaDashboard()", "api.getShambaDashboard()"]) {
+    assert.ok(component.includes(api), "Missing live Home data source: " + api);
+  }
+  assert.match(component, /Promise\.allSettled/);
+  assert.match(component, /overviewConnectionStatus/);
+  assert.match(component, /const displayHubs = \["faith", "education", "biashara", "shamba"\]/);
+  assert.match(component, /rc-home-quick-actions/);
+});
+
+test("Home mobile dock preserves the five reference destinations and real navigation handlers", () => {
+  const shell = read("../src/components/MainDashboardV2.jsx");
+  const homeDock = shell.slice(shell.indexOf("rc-home-2027-bottom-nav"), shell.indexOf("</nav>", shell.indexOf("rc-home-2027-bottom-nav")));
+  for (const label of ["Home", "Learn", "Work", "Community", "More"]) {
+    assert.ok(homeDock.includes("<span>" + label + "</span>"), "Missing Home dock destination: " + label);
+  }
+  assert.match(homeDock, /handleNavigate\("community"\)/);
+  assert.match(homeDock, /setSidebarOpen\(true\)/);
+});
+
+test("Home 2027 design includes mobile and desktop responsive surfaces", () => {
+  const styles = read("../src/index.css");
+  assert.match(styles, /\.rc-home-2027[\s\S]*grid-template-columns: repeat\(12, minmax\(0, 1fr\)\)/);
+  assert.match(styles, /\.rc-home-2027-bottom-nav/);
+  assert.match(styles, /@media \(min-width: 900px\)/);
+  assert.match(styles, /@media \(max-width: 560px\)/);
+});
+
+
+test("Home exposes four primary hub cards while Community remains in navigation", () => {
+  const home = read("../src/components/dashboardConfig.jsx");
+  assert.match(home, /const displayHubs = \["faith", "education", "biashara", "shamba"\]/);
+  assert.match(home, /key: "community"[\s\S]*title: "Community"/);
+  assert.match(home, /handleHubOpen\(hub\.key\)/);
+});
+
+test("Jumuiya Community 2027 uses real member activity and removes sample featured content", () => {
+  const hub = read("../src/Dashboard/Community/CommunityHubDashboard.jsx");
+  assert.match(hub, /memberHighlights/);
+  assert.match(hub, /posts\.length/);
+  assert.match(hub, /aroundYouItems\.length/);
+  assert.match(hub, /posts\[1\] \|\| posts\[0\]/);
+  assert.doesNotMatch(hub, /482 members online|Amina|Brian|Africa's Digital Future: Opportunities for Our Youth/);
+  const styles = read("../src/Dashboard/Community/CommunityHubDashboard.css");
+  assert.match(styles, /#06132d/);
+  assert.match(styles, /#57d7e7/);
+});
+
+
+test("Home keeps the RevelaAI entry point in Quick Actions and shows four primary hub cards", () => {
+  const main = read("../src/components/MainDashboardV2.jsx");
+  const home = read("../src/components/dashboardConfig.jsx");
+  const styles = read("../src/index.css");
+
+  assert.match(home, /const displayHubs = \["faith", "education", "biashara", "shamba"\]/);
+  assert.match(home, /className="rc-home-ai-launcher"/);
+  assert.match(home, /onClick=\{\(\) => onOpenAI\?\.\(\{ contextType: "home" \}\)\}/);
+  assert.match(home, /Ask RevelaAI anything/);
+  assert.doesNotMatch(main, /rc-home-nav-ai/);
+  assert.ok(main.includes("<span>Learn</span>"));
+  assert.ok(main.includes("<span>Work</span>"));
+  assert.match(main, /handleNavigate\("community"\)/);
+  assert.ok(main.includes("<span>More</span>"));
+  assert.match(styles, /\.rc-home-ai-launcher/);
+  assert.match(styles, /grid-template-columns: repeat\(4, minmax\(0,1fr\)\) 48px/);
+});
+
+
+test("Home mobile hub cards stay in a two-column grid after legacy cascade overrides", () => {
+  const styles = read("../src/index.css");
+  const finalHomeRules = styles.slice(styles.lastIndexOf("Exact Home reference correction"));
+  assert.match(finalHomeRules, /\.rc-home-hub-list[\s\S]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\) !important/);
+  assert.match(finalHomeRules, /\.rc-home-hub-list > button\.rc-home-hub[\s\S]*min-height: 108px !important/);
+  const home = read("../src/components/dashboardConfig.jsx");
+  assert.match(home, /className="rc-home-ai-launcher"/);
+  assert.match(home, /const displayHubs = \["faith", "education", "biashara", "shamba"\]/);
+});
+
+
+test("Home mobile sections follow the reference hierarchy", () => {
+  const styles = read("../src/index.css");
+  const hierarchy = styles.slice(styles.lastIndexOf("Home mobile hierarchy"));
+  const positions = [
+    /\.rc-home-hero\s*\{\s*order:\s*1 !important/,
+    /\.rc-home-ai-card\s*\{\s*order:\s*2 !important/,
+    /\.rc-home-mobile-hub-heading\s*\{\s*order:\s*3 !important/,
+    /\.rc-home-hubs\s*\{\s*order:\s*4 !important/,
+    /\.rc-home-quick-actions\s*\{\s*order:\s*5 !important/,
+    /\.rc-home-overview\s*\{\s*order:\s*6 !important/,
+  ];
+  for (const rule of positions) assert.match(hierarchy, rule);
+  assert.ok(hierarchy.indexOf("order: 4 !important") < hierarchy.indexOf("order: 5 !important"));
+  assert.ok(hierarchy.indexOf("order: 5 !important") < hierarchy.indexOf("order: 6 !important"));
+});
+
+
+test("Home mobile places Quick Actions before the unframed Today overview", () => {
+  const styles = read("../src/index.css");
+  const finalComposition = styles.slice(styles.lastIndexOf("Final Home mobile composition"));
+  assert.match(finalComposition, /\.rc-home-quick-actions\s*\{\s*order:\s*5 !important/);
+  assert.match(finalComposition, /\.rc-home-overview\s*\{\s*order:\s*6 !important/);
+  assert.match(finalComposition, /\.rc-home-hubs\s*\{[\s\S]*border:\s*0 !important[\s\S]*background:\s*transparent !important[\s\S]*box-shadow:\s*none !important/);
+  assert.match(finalComposition, /\.rc-home-overview \.rc-home-section-heading\s*\{[\s\S]*flex-direction:\s*row !important[\s\S]*justify-content:\s*space-between !important/);
+  assert.match(finalComposition, /\.rc-home-overview \.rc-home-date-chip\s*\{[\s\S]*margin-left:\s*auto !important/);
+});
+
+
+test("Home markup keeps each section title with its own collection in the intended order", () => {
+  const home = read("../src/components/dashboardConfig.jsx");
+  const quickStart = home.indexOf('<section className="rc-home-quick-actions"');
+  const quickTitle = home.indexOf('t("QUICK ACTIONS")', quickStart);
+  const quickCollection = home.indexOf('<div className="rc-home-quick-grid">', quickStart);
+  const overviewStart = home.indexOf('<section className="rc-home-overview"');
+  const overviewTitle = home.indexOf('t("TODAY AT A GLANCE")', overviewStart);
+  const overviewDate = home.indexOf('className="rc-home-date-chip"', overviewStart);
+  const overviewCollection = home.indexOf('<div className="rc-home-stats">', overviewStart);
+  assert.ok(quickStart >= 0 && quickTitle > quickStart && quickCollection > quickTitle);
+  assert.ok(overviewStart > quickCollection);
+  assert.ok(overviewTitle > overviewStart && overviewDate > overviewTitle && overviewCollection > overviewDate);
+  assert.match(home.slice(quickStart, overviewStart), /aria-label=\{t\("Quick actions"\)\}/);
+  assert.match(home.slice(overviewStart, overviewStart + 700), /aria-label=\{t\("Today at a glance"\)\}/);
+});
+
+
+test("Home mobile visibly renders Quick Actions and Today headings with their own collections", () => {
+  const styles = read("../src/index.css");
+  const visibilityFix = styles.slice(styles.lastIndexOf("Final mobile visibility fix"));
+  assert.match(visibilityFix, /\.rc-home-quick-actions \.rc-home-section-heading\s*\{[\s\S]*display:\s*flex !important/);
+  assert.match(visibilityFix, /\.rc-home-quick-actions \.rc-home-section-heading > div > span\s*\{[\s\S]*display:\s*inline !important[\s\S]*visibility:\s*visible !important/);
+  assert.match(visibilityFix, /\.rc-home-overview \.rc-home-section-heading\s*\{[\s\S]*display:\s*flex !important/);
+  assert.match(visibilityFix, /\.rc-home-overview \.rc-home-section-heading > div > span\s*\{[\s\S]*display:\s*inline !important[\s\S]*visibility:\s*visible !important/);
+  assert.match(visibilityFix, /\.rc-home-overview \.rc-home-date-chip\s*\{[\s\S]*margin-left:\s*auto !important/);
 });

@@ -30,6 +30,8 @@ import {
   ShoppingCart,
   Users,
   ShieldCheck,
+  WalletCards,
+  UserCircle,
 } from "lucide-react";
 
 import { DASHBOARDS } from "./dashboardConfig.jsx";
@@ -1546,7 +1548,7 @@ const BIASHARA_SECTION_KEYS = new Set(
                 </div>
               </div>
 
-              {activeView === "home" ? <span className="rc-home-wordmark" aria-label="RevelaCode">REVELACODE</span> : null}
+              {activeView === "home" ? <span className="rc-home-wordmark" aria-label="RevelaCode"><img src="/Logo.png" alt="" />REVELACODE</span> : null}
 
               {/* RIGHT */}
 
@@ -1784,31 +1786,43 @@ const BIASHARA_SECTION_KEYS = new Set(
                 aria-label="Main workspace navigation"
                 className="fixed inset-x-0 bottom-0 z-[80] border-t border-slate-200/90 bg-white/95 px-2 pt-1.5 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_rgba(15,23,42,0.08)] backdrop-blur-xl dark:border-slate-800 dark:bg-slate-950/95 lg:hidden"
               >
-                <div className="mx-auto grid max-w-xl grid-cols-5 gap-1">
-                  <button type="button" onClick={() => handleNavigate("home")} aria-current={activeView === "home" ? "page" : undefined} className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-[10px] font-bold transition active:scale-95 ${
-                    activeView === "home" ? "bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300" : "text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-900"
-                  }`}>
-                    <Home size={18} /><span>Home</span>
-                  </button>
-                  <button type="button" onClick={() => setMobileCategoryOpen((current) => current === "learn" ? null : "learn")} aria-expanded={mobileCategoryOpen === "learn"} aria-label="Open Learn and Faith hubs" className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-[10px] font-bold transition active:scale-95 ${
-                    ["faith", "education"].includes(activeView) || mobileCategoryOpen === "learn" ? "bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300" : "text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-900"
-                  }`}>
-                    <BookOpen size={18} /><span>Learn</span>
-                  </button>
-                  <button type="button" onClick={() => setMobileCategoryOpen((current) => current === "grow" ? null : "grow")} aria-expanded={mobileCategoryOpen === "grow"} aria-label="Open Work and Grow hubs" className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-[10px] font-bold transition active:scale-95 ${
-                    ["biashara", "shamba"].includes(activeView) || mobileCategoryOpen === "grow" ? "bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300" : "text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-900"
-                  }`}>
-                    <Leaf size={18} /><span>Work</span>
-                  </button>
-                  <button type="button" onClick={() => handleNavigate("community")} aria-current={activeView === "community" ? "page" : undefined} className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-[10px] font-bold transition active:scale-95 ${
-                    activeView === "community" ? "bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300" : "text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-900"
-                  }`}>
-                    <Users size={18} /><span>Community</span>
-                  </button>
-                  <button type="button" onClick={() => { setMobileCategoryOpen(null); setSidebarOpen(true); }} aria-label="Open all navigation options" className="flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-[10px] font-bold text-slate-500 transition active:scale-95 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-900">
-                    <Menu size={18} /><span>More</span>
-                  </button>
-                </div>
+                {activeView === "home" ? (
+                  <div className="rc-home-2027-bottom-nav mx-auto grid max-w-xl grid-cols-5 gap-1">
+                    <button type="button" onClick={() => handleNavigate("home")} aria-current="page" className="rc-home-nav-item is-active">
+                      <Home size={21} /><span>Home</span>
+                    </button>
+                    <button type="button" onClick={() => { setMobileCategoryOpen((current) => current === "learn" ? null : "learn"); }} aria-expanded={mobileCategoryOpen === "learn"} aria-label="Open Learn and Faith hubs" className="rc-home-nav-item">
+                      <BookOpen size={21} /><span>Learn</span>
+                    </button>
+                    <button type="button" onClick={() => { setMobileCategoryOpen((current) => current === "grow" ? null : "grow"); }} aria-expanded={mobileCategoryOpen === "grow"} aria-label="Open Work and Grow hubs" className="rc-home-nav-item">
+                      <Leaf size={21} /><span>Work</span>
+                    </button>
+                    <button type="button" onClick={() => handleNavigate("community")} aria-current={activeView === "community" ? "page" : undefined} className="rc-home-nav-item">
+                      <Users size={21} /><span>Community</span>
+                    </button>
+                    <button type="button" onClick={() => { setMobileCategoryOpen(null); setSidebarOpen(true); }} aria-label="Open all navigation options" className="rc-home-nav-item">
+                      <Menu size={21} /><span>More</span>
+                    </button>
+                  </div>
+                ) : (
+                  <div className="mx-auto grid max-w-xl grid-cols-5 gap-1">
+                    <button type="button" onClick={() => handleNavigate("home")} aria-current={activeView === "home" ? "page" : undefined} className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-[10px] font-bold transition active:scale-95 ${activeView === "home" ? "bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300" : "text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-900"}`}>
+                      <Home size={18} /><span>Home</span>
+                    </button>
+                    <button type="button" onClick={() => setMobileCategoryOpen((current) => current === "learn" ? null : "learn")} aria-expanded={mobileCategoryOpen === "learn"} aria-label="Open Learn and Faith hubs" className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-[10px] font-bold transition active:scale-95 ${["faith", "education"].includes(activeView) || mobileCategoryOpen === "learn" ? "bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300" : "text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-900"}`}>
+                      <BookOpen size={18} /><span>Learn</span>
+                    </button>
+                    <button type="button" onClick={() => setMobileCategoryOpen((current) => current === "grow" ? null : "grow")} aria-expanded={mobileCategoryOpen === "grow"} aria-label="Open Work and Grow hubs" className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-[10px] font-bold transition active:scale-95 ${["biashara", "shamba"].includes(activeView) || mobileCategoryOpen === "grow" ? "bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300" : "text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-900"}`}>
+                      <Leaf size={18} /><span>Work</span>
+                    </button>
+                    <button type="button" onClick={() => handleNavigate("community")} aria-current={activeView === "community" ? "page" : undefined} className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-[10px] font-bold transition active:scale-95 ${activeView === "community" ? "bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300" : "text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-900"}`}>
+                      <Users size={18} /><span>Community</span>
+                    </button>
+                    <button type="button" onClick={() => { setMobileCategoryOpen(null); setSidebarOpen(true); }} aria-label="Open all navigation options" className="flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-[10px] font-bold text-slate-500 transition active:scale-95 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-900">
+                      <Menu size={18} /><span>More</span>
+                    </button>
+                  </div>
+                )}
               </nav>
             </>
           )}
@@ -1872,18 +1886,7 @@ const BIASHARA_SECTION_KEYS = new Set(
             )}
           </AnimatePresence>
 
-          {!showStartModal && user && activeView !== "community" && activeView !== "shamba" && (
-          <button
-            type="button"
-            onClick={openAIWidget}
-            className="fixed bottom-20 right-3 z-[9996] flex h-14 w-14 items-center justify-center rounded-2xl border border-gray-200 bg-white shadow-xl shadow-slate-950/15 transition hover:-translate-y-1 hover:shadow-2xl active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:border-gray-700 dark:bg-gray-900 dark:focus-visible:ring-offset-gray-950 sm:bottom-20 sm:right-6 lg:bottom-6"
-            title={"RevelaAI Assistant — " + activeHubTitle + " (Ctrl + K)"}
-            aria-label={"Open RevelaAI Assistant for " + activeHubTitle}
-          >
-            <RevelaAIIcon size={34} />
-            <span className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full border-2 border-white bg-emerald-500 dark:border-gray-900" />
-          </button>
-          )}
+
         </main>
       </div>
     </>

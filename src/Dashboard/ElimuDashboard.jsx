@@ -618,6 +618,7 @@ function SchoolRegistrationForm({
 
 export default function ElimuDashboard({
   onNavigate,
+  onOpenAI,
   currentPath = "elimu",
 }) {
   const api = useElimuApi();
@@ -1134,6 +1135,17 @@ export default function ElimuDashboard({
         onRefresh={handleRefresh}
         refreshing={refreshing}
       />
+      {typeof onOpenAI === "function" && (
+        <button
+          type="button"
+          onClick={() => onOpenAI({ contextType: "elimu", contextData: { school: dashboard?.school?.name || access?.school?.name || "Current school workspace", role: access?.role || access?.membership?.role || "school member", section: internalPath } })}
+          aria-label="Ask RevelaAI in Elimu"
+          title="Ask RevelaAI about this school"
+          className="fixed bottom-[calc(5.75rem+env(safe-area-inset-bottom))] right-4 z-[95] flex h-14 w-14 items-center justify-center rounded-2xl border border-violet-300/30 bg-gradient-to-br from-violet-600 to-blue-600 text-white shadow-xl shadow-violet-950/30 transition hover:-translate-y-1 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 sm:bottom-6 sm:right-6"
+        >
+          <Sparkles size={23} />
+        </button>
+      )}
     </div>
   );
 }

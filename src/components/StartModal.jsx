@@ -8,7 +8,6 @@ import React, {
 import { createPortal } from "react-dom";
 import "./StartModal.css";
 import { useLocation, useNavigate } from "react-router-dom";
-import DemoLauncher from "@/demo/DemoLauncher.jsx";
 
 import {
   ArrowRight,
@@ -23,7 +22,6 @@ import {
   Sun,
   ShieldCheck,
   Smartphone,
-  Sparkles,
   UserPlus,
   Users,
   X,
@@ -31,7 +29,7 @@ import {
 
 import { useAuth } from "@/context/AuthContext.jsx";
 import { resolveBackendBaseUrl } from "@/auth/backendUrl.mjs";
-import { readTrustedDeviceToken, persistTrustedDeviceToken } from "@/auth/tokenStorage.mjs";
+import { loadTrustedDeviceToken, persistTrustedDeviceToken } from "@/auth/tokenStorage.mjs";
 import { registerPlugin } from "@capacitor/core";
 
 const NativeBrowser = registerPlugin("Browser");
@@ -214,6 +212,7 @@ export default function StartModal({ onComplete }) {
   const [mfaSetupData, setMfaSetupData] = useState(null);
   const [mfaRecoveryCodes, setMfaRecoveryCodes] = useState([]);
   const [pendingTrustRole, setPendingTrustRole] = useState("user");
+  const [pendingTrustDays, setPendingTrustDays] = useState(90);
 
   const [
     resetNewPassword,
@@ -261,6 +260,7 @@ export default function StartModal({ onComplete }) {
     setMfaSetupData(null);
     setMfaRecoveryCodes([]);
     setPendingTrustRole("user");
+    setPendingTrustDays(90);
 
     setResetNewPassword("");
     setResetConfirmPassword("");
@@ -408,7 +408,7 @@ export default function StartModal({ onComplete }) {
     currentPassword
   ) => {
     const isNative = Boolean(window.Capacitor?.isNativePlatform?.());
-    const trustedDeviceToken = isNative ? await readTrustedDeviceToken() : "";
+    const trustedDeviceToken = isNative ? await loadTrustedDeviceToken() : "";
     return apiPost("/api/login", {
       contact: currentContact,
       password: currentPassword,
@@ -938,6 +938,7 @@ const completeLogin = async (data = {}) => {
       setMfaChallengeToken(data.challenge_token);
       setMfaCode("");
       setMfaEmailAvailable(Boolean(data.email_available));
+      setPendingTrustDays(Number(data.trusted_device_days) || 90);
       setMfaMethod(data.email_available ? "email" : "totp");
       setMfaSetupData(null);
       setStep("mfa");
@@ -1071,6 +1072,7 @@ const completeLogin = async (data = {}) => {
         const result = await apiPost("/api/auth/trust-device", {
           client: isNative ? "android" : "web",
         });
+        setPendingTrustDays(Number(result.trust_days) || pendingTrustDays);
         if (isNative) {
           if (!result.trusted_device_token) {
             throw new Error("The server did not return a device credential. This device was not remembered.");
@@ -1680,50 +1682,14 @@ const completeLogin = async (data = {}) => {
       <div className="rc-gateway-backdrop">
         <div className="rc-gateway-backdrop-glow rc-gateway-backdrop-glow-one" aria-hidden="true" />
         <div className="rc-gateway-backdrop-glow rc-gateway-backdrop-glow-two" aria-hidden="true" />
-        <div className="rc-gateway-dialog" role="dialog" aria-modal="true" aria-labelledby="rc-identity-heading" data-demo="welcome-entry" aria-label="RevelaCode account access">
-          <aside className="rc-gateway-brand" aria-label="RevelaCode ecosystem">
-            <div className="rc-gateway-brand-grid" aria-hidden="true" />
-            <div className="rc-gateway-brand-inner">
-              <div className="rc-gateway-brand-top">
-                <div className="rc-gateway-brand-mark"><img src="/Logo.png" alt="RevelaCode logo" /><span>RevelaCode</span></div>
-                <div className="rc-gateway-brand-actions">
-                  <button type="button" onClick={toggleModalTheme} aria-label={modalDark ? "Switch to light theme" : "Switch to dark theme"} title={modalDark ? "Light theme" : "Dark theme"} className="rc-gateway-icon-button">{modalDark ? <Sun size={17} /> : <Moon size={17} />}</button>
-                  <button type="button" onClick={handleClose} className="rc-gateway-icon-button" aria-label="Close account access" title="Close"><X size={18} /></button>
-                </div>
-              </div>
-              <div className="rc-gateway-brand-copy">
-                <div className="rc-gateway-eyebrow"><span className="rc-gateway-eyebrow-dot" />ONE IDENTITY. MANY POSSIBILITIES.</div>
-                <h1 id="rc-identity-heading">Your account.<span>Your ecosystem.</span></h1>
-                <p>One secure identity for learning, faith, business, farming and community. Move across the RevelaCode ecosystem without starting over.</p>
-              </div>
-              <div className="rc-gateway-services" aria-label="Connected RevelaCode services">
-                <div className="rc-gateway-service"><span>BI</span><strong>Biashara</strong></div>
-                <div className="rc-gateway-service"><span>SH</span><strong>Shamba</strong></div>
-                <div className="rc-gateway-service"><span>EL</span><strong>Elimu</strong></div>
-                <div className="rc-gateway-service"><span>JU</span><strong>Jumuiya</strong></div>
-                <div className="rc-gateway-service"><span>FA</span><strong>Faith</strong></div>
-                <div className="rc-gateway-service"><span>ST</span><strong>Study</strong></div>
-              </div>
-              <div className="rc-gateway-orbit" aria-hidden="true">
-                <svg viewBox="0 0 420 174" role="presentation">
-                  <ellipse cx="210" cy="87" rx="174" ry="58" /><ellipse cx="210" cy="87" rx="118" ry="76" transform="rotate(-24 210 87)" />
-                  <path d="M42 88 C104 18 313 18 378 88" /><path d="M42 88 C104 156 313 156 378 88" /><path d="M94 42 L326 132 M92 132 L328 42" />
-                  <circle cx="210" cy="87" r="36" className="rc-gateway-orbit-core" /><circle cx="40" cy="88" r="5" /><circle cx="378" cy="88" r="5" /><circle cx="112" cy="25" r="4" /><circle cx="308" cy="149" r="4" /><circle cx="326" cy="42" r="4" /><circle cx="94" cy="132" r="4" />
-                </svg>
-                <div className="rc-gateway-orbit-center"><Sparkles size={20} /></div>
-                <span className="rc-gateway-orbit-label rc-gateway-orbit-label-one">LEARN</span><span className="rc-gateway-orbit-label rc-gateway-orbit-label-two">BUILD</span><span className="rc-gateway-orbit-label rc-gateway-orbit-label-three">CONNECT</span>
-              </div>
-              <div className="rc-gateway-demo">
-                <div className="rc-gateway-demo-copy"><strong>New to RevelaCode?</strong><span>Take a guided tour of the ecosystem.</span></div>
-                <div className="rc-gateway-demo-action"><DemoLauncher compact /></div>
-              </div>
-              <div className="rc-gateway-brand-footer"><ShieldCheck size={15} /><span>One trusted identity across your connected services</span></div>
-            </div>
-          </aside>
+        <div className="rc-gateway-dialog" role="dialog" aria-modal="true" aria-label="RevelaCode account access" data-demo="welcome-entry" aria-label="RevelaCode account access">
           <section className="rc-gateway-auth-panel" aria-label="Account access workspace">
             <div className="rc-gateway-auth-topbar">
-              <div><span className="rc-gateway-auth-kicker">REVELACODE IDENTITY</span><p>Secure access to your connected workspace</p></div>
-              <div className="rc-gateway-secure-chip"><ShieldCheck size={15} /><span>Secure access</span></div>
+              <div className="rc-gateway-brand-mark"><img src="/Logo.png" alt="" /><span>REVELACODE</span></div>
+              <div className="rc-gateway-brand-actions">
+                <button type="button" onClick={toggleModalTheme} aria-label={modalDark ? "Switch to light theme" : "Switch to dark theme"} title={modalDark ? "Light theme" : "Dark theme"} className="rc-gateway-icon-button">{modalDark ? <Sun size={17} /> : <Moon size={17} />}</button>
+                <button type="button" onClick={handleClose} className="rc-gateway-icon-button" aria-label="Close account access" title="Close"><X size={18} /></button>
+              </div>
             </div>
             <div className="rc-gateway-auth-scroll"><div className="rc-gateway-auth-content">
           {/* =================================================
@@ -1738,13 +1704,29 @@ const completeLogin = async (data = {}) => {
 
             {!mode && (
               <div className="rc-gateway-entry">
-                <div className="rc-gateway-entry-heading"><span className="rc-gateway-section-label">GET STARTED</span><h2>Welcome to RevelaCode</h2><p>Choose how you would like to continue.</p></div>
-                <div className="rc-gateway-entry-actions" role="group" aria-label="Choose an account action">
-                  <button type="button" onClick={() => setMode("login")} className="rc-gateway-entry-action"><span className="rc-gateway-entry-icon"><LockKeyhole size={18} /></span><span className="rc-gateway-entry-copy"><strong>Sign in</strong><small>Access your existing account</small></span><ArrowRight size={17} /></button>
-                  <button type="button" onClick={() => setMode("register")} className="rc-gateway-entry-action"><span className="rc-gateway-entry-icon"><UserPlus size={18} /></span><span className="rc-gateway-entry-copy"><strong>Create account</strong><small>Join the RevelaCode ecosystem</small></span><ArrowRight size={17} /></button>
-                  <button type="button" onClick={() => setMode("forgot")} className="rc-gateway-entry-action"><span className="rc-gateway-entry-icon"><KeyRound size={18} /></span><span className="rc-gateway-entry-copy"><strong>Recover access</strong><small>Reset your password securely</small></span><ArrowRight size={17} /></button>
+                <div className="rc-gateway-entry-heading">
+                  <span className="rc-gateway-section-label">WELCOME</span>
+                  <h2 id="rc-identity-heading">Your world. One account.</h2>
+                  <p>Sign in or create an account to continue.</p>
                 </div>
-                <button type="button" onClick={handleGuestLogin} data-demo="welcome-guest" className="rc-gateway-guest-action"><span className="rc-gateway-guest-copy"><Users size={18} /><span><strong>Continue as guest</strong><small>Explore available services without an account</small></span></span><ArrowRight size={17} /></button>
+                <div className="rc-gateway-entry-actions" role="group" aria-label="Choose an account action">
+                  <button type="button" onClick={() => setMode("login")} className="rc-gateway-entry-action rc-gateway-primary-action">
+                    <span className="rc-gateway-entry-icon"><LockKeyhole size={18} /></span>
+                    <span className="rc-gateway-entry-copy"><strong>Sign in</strong><small>Continue to your workspace</small></span>
+                    <ArrowRight size={17} />
+                  </button>
+                  <button type="button" onClick={() => setMode("register")} className="rc-gateway-entry-action">
+                    <span className="rc-gateway-entry-icon"><UserPlus size={18} /></span>
+                    <span className="rc-gateway-entry-copy"><strong>Create account</strong><small>Join the RevelaCode ecosystem</small></span>
+                    <ArrowRight size={17} />
+                  </button>
+                </div>
+                <div className="rc-gateway-entry-footer">
+                  <button type="button" onClick={() => setMode("forgot")}>Forgot password?</button>
+                  <span aria-hidden="true">·</span>
+                  <button type="button" onClick={handleGuestLogin} data-demo="welcome-guest">Continue as guest</button>
+                </div>
+                <p className="rc-gateway-entry-security"><ShieldCheck size={14} /> One secure identity across RevelaCode.</p>
               </div>
             )}
 
@@ -2417,7 +2399,7 @@ const completeLogin = async (data = {}) => {
                       </div>
                       <div className="text-center">
                         <h3 className="text-lg font-semibold">Do you trust this device?</h3>
-                        <p className="mt-2 text-sm leading-6 text-slate-300">Trust this device? You won't need a verification code here next time. Only do this on your own phone.</p>
+                        <p className="mt-2 text-sm leading-6 text-slate-300">Remember this device for up to {pendingTrustDays} days. Future sign-ins here will still require your password, but not another verification code. Only trust a device you control.</p>
                       </div>
                       <button type="button" onClick={() => finishTrustedDeviceChoice(true)} disabled={loading} className="w-full rounded-xl bg-violet-600 px-4 py-3.5 text-sm font-semibold text-white transition hover:bg-violet-500 disabled:opacity-60">
                         {loading ? "Saving device..." : "Trust this device"}

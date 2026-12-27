@@ -261,7 +261,7 @@ const ROLE_LABELS = {
   owner: "Owner / School Director",
   principal: "Principal",
   bursar: "Bursar",
-  registrar: "Registrar",
+  registrar: "Registrar / Director of Studies",
   teacher: "Teacher",
   storekeeper: "Storekeeper",
   librarian: "School Librarian",
@@ -283,10 +283,17 @@ function normalizeRole(access) {
   const normalized = String(role).trim().toLowerCase();
 
   if (
-    normalized.includes("owner") ||
-    normalized.includes("director")
+    normalized === "owner" ||
+    normalized === "school owner" ||
+    normalized === "owner / school director" ||
+    normalized === "school director"
   ) {
     return "owner";
+  }
+
+  // Director of Studies is an academic-office title, not a school-owner role.
+  if (normalized.includes("director of studies") || normalized.includes("director_of_studies")) {
+    return "registrar";
   }
 
   if (normalized.includes("principal")) {
@@ -381,6 +388,25 @@ export default function ElimuDashboardSidebar({
   // ----------------------------------------------------------
 
   const role = normalizeRole(access);
+  const responsibilities = access?.responsibilities
+    || access?.membership?.responsibilities
+    || access?.access?.responsibilities
+    || [];
+  const dutyValues = Array.isArray(responsibilities)
+    ? responsibilities.map((value) => String(value || "").trim().toLowerCase()).filter(Boolean)
+    : [];
+  const teachingValue = access?.is_teaching_staff
+    ?? access?.membership?.is_teaching_staff
+    ?? access?.access?.is_teaching_staff;
+  const isTeachingStaff = typeof teachingValue === "boolean" ? teachingValue : role === "teacher";
+
+  const dutyNavigation = {
+    registrar: ["students", "classes", "lessons", "assignments", "assessments", "exam-centre", "attendance", "timetable", "cbc", "reports", "intelligence", "calendar"],
+    director_of_studies: ["students", "classes", "lessons", "assignments", "assessments", "exam-centre", "attendance", "timetable", "cbc", "reports", "calendar"],
+    deputy_principal: ["students", "classes", "lessons", "assignments", "assessments", "exam-centre", "attendance", "timetable", "cbc", "reports", "documents", "calendar"],
+    deputy_head_teacher: ["students", "classes", "lessons", "assignments", "assessments", "exam-centre", "attendance", "timetable", "cbc", "reports", "calendar"],
+    exam_coordinator: ["students", "classes", "lessons", "assessments", "exam-centre", "timetable", "cbc", "reports", "calendar"],
+  };
 
   const roleLabel =
     ROLE_LABELS[role] ||
@@ -427,7 +453,11 @@ export default function ElimuDashboardSidebar({
 
     items: group.items.filter((item) => {
       // Only display items available to the current role.
-      if (!item.roles.includes(role)) {
+      const visibleByDuty = dutyValues.some((duty) => {
+        return (dutyNavigation[duty] || []).includes(item.id);
+      });
+      const visibleByTeaching = isTeachingStaff && item.roles.includes("teacher");
+      if (!item.roles.includes(role) && !visibleByDuty && !visibleByTeaching) {
         return false;
       }
 
