@@ -272,7 +272,7 @@ function getStaffResponsibilities(access) {
     || access?.membership?.responsibilities
     || access?.access?.responsibilities
     || [];
-  return Array.isArray(values) ? values.map((value) => String(value || "").trim().toLowerCase()).filter(Boolean) : [];
+  return Array.isArray(values) ? values.map((value) => String(value || "").trim().toLowerCase().replace(/[\\s-]+/g, "_")).filter(Boolean) : [];
 }
 
 function hasTeachingAppointment(access) {
