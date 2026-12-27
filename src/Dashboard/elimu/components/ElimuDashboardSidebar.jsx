@@ -400,7 +400,7 @@ export default function ElimuDashboardSidebar({
     || access?.access?.responsibilities
     || [];
   const dutyValues = Array.isArray(responsibilities)
-    ? responsibilities.map((value) => String(value || "").trim().toLowerCase()).filter(Boolean)
+    ? responsibilities.map((value) => String(value || "").trim().toLowerCase().replace(/[\\s-]+/g, "_")).filter(Boolean)
     : [];
   const teachingValue = access?.is_teaching_staff
     ?? access?.membership?.is_teaching_staff
