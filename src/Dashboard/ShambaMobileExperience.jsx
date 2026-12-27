@@ -8,7 +8,7 @@ import {
   CalendarDays, Calculator, RotateCw, Stethoscope, ScanLine, Plane,
   Milk, Egg, Beef, BookOpen, ShoppingBasket, Landmark, ClipboardList,
   TrendingUp, UserPlus, MessageSquare, SlidersHorizontal, Layers, Gauge,
-  Package, Wallet, ScanLine, ChevronRight, Clock, Droplet, CloudRain,
+  Wallet, Droplet,
 } from "lucide-react";
 import { useJumuiyaApi } from "@/services/jumuiyaApi.jsx";
 import { useAuth } from "@/context/AuthContext.jsx";
