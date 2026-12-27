@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  AlertCircle, ArrowUpRight, CheckCircle2, Clock3, CreditCard,
+  AlertCircle, CheckCircle2, Clock3, CreditCard,
   Loader2, RefreshCw, ShieldCheck, Wallet,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext.jsx";
@@ -32,7 +32,7 @@ function statusLabel(value) {
   return String(value || "unknown").replace(/_/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
-export default function ElimuSubscriptionBilling({ access, school }) {
+export default function ElimuSubscriptionBilling({ school }) {
   const auth = useAuth();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
