@@ -1682,7 +1682,7 @@ const completeLogin = async (data = {}) => {
       <div className="rc-gateway-backdrop">
         <div className="rc-gateway-backdrop-glow rc-gateway-backdrop-glow-one" aria-hidden="true" />
         <div className="rc-gateway-backdrop-glow rc-gateway-backdrop-glow-two" aria-hidden="true" />
-        <div className="rc-gateway-dialog" role="dialog" aria-modal="true" aria-label="RevelaCode account access" data-demo="welcome-entry" aria-label="RevelaCode account access">
+        <div className="rc-gateway-dialog" role="dialog" aria-modal="true" aria-label="RevelaCode account access" data-demo="welcome-entry">
           <section className="rc-gateway-auth-panel" aria-label="Account access workspace">
             <div className="rc-gateway-auth-topbar">
               <div className="rc-gateway-brand-mark"><img src="/Logo.png" alt="" /><span>REVELACODE</span></div>
