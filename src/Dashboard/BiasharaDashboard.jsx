@@ -15,6 +15,7 @@ import {
   Briefcase,
   CheckCircle2,
   ChevronRight,
+  Crown,
   Clock3,
   DollarSign,
   FileCheck2,
@@ -25,6 +26,9 @@ import {
   ShoppingCart,
   Sparkles,
   Store,
+  UserPlus,
+  ReceiptText,
+  Smartphone,
   TrendingUp,
   Users,
   WalletCards,
@@ -995,6 +999,61 @@ function BiasharaAndroidOverview({
   onRefresh,
   onNavigate,
 }) {
+  const api = useJumuiyaApi();
+  const businessId = String(business?.id || business?._id || "");
+  const [setupData, setSetupData] = useState({ products: null, staff: null, customers: null, integrations: null });
+  const [setupLoading, setSetupLoading] = useState(true);
+  useEffect(() => {
+    let active = true;
+    if (!businessId) return undefined;
+    setSetupLoading(true);
+    Promise.allSettled([
+      api.getBiasharaProducts({ limit: 1 }),
+      api.getBiasharaTeam(businessId),
+      api.getBiasharaCustomers({ limit: 1 }),
+      api.getBiasharaIntegrationsStatus(businessId),
+    ]).then((results) => {
+      if (!active) return;
+      const unwrap = (result, keys) => {
+        if (result.status !== "fulfilled") return null;
+        const value = result.value?.data?.data ?? result.value?.data ?? result.value?.result ?? result.value;
+        if (Array.isArray(value)) return { total: value.length };
+        for (const key of keys) if (Array.isArray(value?.[key])) return { total: Number(value.total ?? value.count ?? value[key].length) };
+        return value && typeof value === "object" ? { ...value, total: Number(value.total ?? value.count ?? value.total_count ?? 0) } : { total: 0 };
+      };
+      setSetupData({
+        products: unwrap(results[0], ["products", "items", "rows"]),
+        staff: unwrap(results[1], ["members", "team", "employees", "items"]),
+        customers: unwrap(results[2], ["customers", "items", "rows"]),
+        integrations: results[3].status === "fulfilled" ? (results[3].value?.data?.data ?? results[3].value?.data ?? results[3].value?.result ?? results[3].value) : null,
+      });
+      setSetupLoading(false);
+    });
+    return () => { active = false; };
+  }, [api, businessId]);
+
+  const productCount = setupData.products?.total ?? null;
+  const staffCount = setupData.staff?.total ?? null;
+  const customerCount = setupData.customers?.total ?? null;
+  const salesCount = Number(dashboard?.metrics?.sales_count ?? dashboard?.metrics?.total_sales_count ?? dashboard?.sales_count ?? dashboard?.total_sales_count ?? (Array.isArray(dashboard?.recent_sales) ? dashboard.recent_sales.length : 0));
+  const tillIntegration = (() => {
+    const root = setupData.integrations;
+    if (!root) return null;
+    const candidates = [root.mpesa, root.m_pesa, root.till, root.payments?.mpesa, ...(Array.isArray(root.integrations) ? root.integrations : []), ...(Array.isArray(root.items) ? root.items : [])].filter(Boolean);
+    return candidates.find((item) => /mpesa|m-pesa|daraja|till/i.test(String(item.name || item.provider || item.key || item.type || ""))) || null;
+  })();
+  const tillActive = Boolean(tillIntegration && (tillIntegration.active === true || tillIntegration.enabled === true || ["active", "connected", "verified", "configured"].includes(String(tillIntegration.status || "").toLowerCase())));
+  const setupItems = [
+    { key: "products", label: "Add Products", detail: setupLoading ? "Checking product catalogue…" : productCount === null ? "Product records unavailable" : productCount + " product" + (productCount === 1 ? "" : "s") + " added", done: productCount > 0, action: "products", button: productCount > 0 ? "Edit" : "Add", icon: Package, tone: "from-[#0754a8] to-[#062a64]" },
+    { key: "staff", label: "Add Staff", detail: setupLoading ? "Checking team records…" : staffCount === null ? "Team records unavailable" : staffCount + " team member" + (staffCount === 1 ? "" : "s") + " added", done: staffCount > 0, optional: simpleMode, action: "team", button: staffCount > 0 ? "Edit" : "Add", icon: Users, tone: "from-[#6136d8] to-[#302079]" },
+    { key: "till", label: "Set M-Pesa Till", detail: setupLoading ? "Checking payment connection…" : tillActive ? "M-Pesa payment connection active" : tillIntegration ? "Payment connection needs attention" : "No connected M-Pesa till found", done: tillActive, action: "integrations", button: tillActive ? "Edit" : "Connect", icon: Smartphone, tone: "from-[#087d4a] to-[#07512f]" },
+    { key: "customer", label: "Add First Customer", detail: setupLoading ? "Checking customer records…" : customerCount === null ? "Customer records unavailable" : customerCount > 0 ? customerCount + " customer" + (customerCount === 1 ? "" : "s") + " recorded" : "Add or invite a customer", done: customerCount > 0, action: "customers", button: customerCount > 0 ? "Edit" : "Add", icon: UserPlus, tone: "from-[#a35a16] to-[#71370c]" },
+    { key: "sale", label: "Record First Sale", detail: loadingDashboard ? "Checking sales records…" : salesCount > 0 ? salesCount + " recorded sale" + (salesCount === 1 ? "" : "s") : "Record your first real sale", done: salesCount > 0, action: "sales", button: salesCount > 0 ? "View" : "Start", icon: ReceiptText, tone: "from-[#5130bf] to-[#2c1a78]" },
+  ];
+  const requiredSetupItems = setupItems.filter((item) => !item.optional);
+  const completedSetup = requiredSetupItems.filter((item) => item.done).length;
+  const setupPercent = Math.round((completedSetup / requiredSetupItems.length) * 100);
+
   const simpleMode = business?.workspace_mode === "simple" ||
     (!business?.workspace_mode && ["micro", "small"].includes(String(business?.business_scale || "").toLowerCase()));
   const businessName = business?.name || business?.business_name || "Your business";
@@ -1015,8 +1074,8 @@ function BiasharaAndroidOverview({
   ].filter((item) => !simpleMode || !["automations", "sync"].includes(item.key));
 
   return (
-    <div data-demo="biashara-overview" className="min-h-full bg-[#F3F6FB] pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-slate-900">
-      <div className="mx-auto w-full max-w-3xl space-y-3.5 px-3 pb-5 pt-3">
+    <div data-demo="biashara-overview" className="min-h-full bg-[#030b2b] pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-white">
+      <div className="mx-auto w-full max-w-3xl space-y-4 px-3 pb-5 pt-3">
         <section className="relative isolate overflow-hidden rounded-[24px] bg-gradient-to-br from-[#062A58] via-[#064B91] to-[#0877C9] px-4 py-5 text-white shadow-[0_14px_35px_rgba(5,52,105,.22)]">
           <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-16 h-48 w-48 rounded-full border-[24px] border-white/5" />
           <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 right-16 h-52 w-52 rounded-full bg-cyan-300/15 blur-3xl" />
@@ -1040,6 +1099,27 @@ function BiasharaAndroidOverview({
               Business profile <ChevronRight size={13} />
             </button>
           </div>
+        </section>
+
+        <section className="relative isolate overflow-hidden rounded-[22px] border border-[#173d82] bg-gradient-to-br from-[#061b4b] via-[#10135d] to-[#3b0c8d] px-4 py-5 text-white shadow-[0_12px_34px_rgba(15,54,190,.22)]">
+          <div aria-hidden="true" className="pointer-events-none absolute -right-14 -top-20 h-56 w-56 rounded-full border-[22px] border-cyan-300/10" />
+          <div className="relative flex items-center justify-between gap-3">
+            <div className="min-w-0"><h1 className="text-[25px] font-black tracking-[-.04em] sm:text-[31px]">Setup Your <span className="text-[#19c8f3]">Business</span></h1><p className="mt-2 max-w-[390px] text-[12px] leading-5 text-[#aabbe8]">Karibu! Complete the remaining steps using your real business records.</p></div>
+            <div className="flex h-[92px] w-[92px] shrink-0 items-center justify-center rounded-full border-[8px] border-[#17c6ed] border-r-[#7144f5] border-b-[#7144f5] bg-[#11134d]/70"><span className="text-center"><strong className="block text-[24px] font-black">{setupPercent}%</strong><small className="text-[9px] text-[#a9b9e9]">Complete</small></span></div>
+          </div>
+          <div className="relative mt-4 h-2 overflow-hidden rounded-full bg-[#25366f]"><div className="h-full rounded-full bg-gradient-to-r from-[#13d5e9] to-[#8146ff] transition-all" style={{ width: setupPercent + "%" }} /></div>
+          <div className="relative mt-2 flex items-center justify-between gap-2 text-[10px] text-[#b6c5ee]"><span>{setupLoading ? "Checking your business setup…" : completedSetup === requiredSetupItems.length ? "Your setup checklist is complete" : (requiredSetupItems.length - completedSetup) + " steps remaining"}</span><span>{completedSetup} of {requiredSetupItems.length} done</span></div>
+        </section>
+
+        <section className="overflow-hidden rounded-[19px] border border-[#17366c] bg-[#061438]/90 shadow-[0_8px_24px_rgba(0,0,0,.18)]">
+          <div className="flex items-center justify-between px-4 pb-3 pt-4"><h2 className="text-[16px] font-extrabold tracking-tight">Setup Checklist</h2><span className="rounded-lg border border-[#4b3aa2] bg-[#21165b] px-3 py-1.5 text-[11px] font-extrabold text-[#b99aff]">{setupPercent}% <CheckCircle2 className="ml-1 inline" size={12}/></span></div>
+          <div className="divide-y divide-[#172d5b]">{setupItems.map((item, index) => { const Icon = item.icon; return <div key={item.key} className="flex min-h-[76px] items-center gap-3 px-3.5 py-3"><span className={"flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 " + (item.done ? "border-[#20d6c8] bg-[#073d59] text-[#29e4d0]" : "border-dashed border-[#3a5d9d] text-[#79a4ed]")}>{item.done ? <CheckCircle2 size={22}/> : <span className="text-[13px] font-bold">{index + 1}</span>}</span><span className={"flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-white " + item.tone}><Icon size={21}/></span><span className="min-w-0 flex-1"><strong className="block text-[12px] font-bold text-[#f1f5ff]">{item.label}</strong><small className="mt-1 block truncate text-[10px] text-[#91a7d4]">{item.detail}{item.optional ? " · Optional for this business size" : ""}</small></span><button type="button" onClick={() => onNavigate(item.action)} className={"min-w-[70px] rounded-xl px-3 py-2 text-[11px] font-bold " + (item.done ? "text-[#36cce7]" : "border border-[#35528c] text-[#edf3ff]")}>{item.button} <ChevronRight className="ml-0.5 inline" size={13}/></button></div>; })}</div>
+        </section>
+
+        <section className="rounded-[19px] border border-[#17366c] bg-[#061438]/85 p-4 text-white">
+          <div className="flex items-center justify-between gap-3"><div><h2 className="text-[15px] font-extrabold">Your Business Plan</h2><p className="mt-1 text-[10px] text-[#829bd0]">Plan and billing information from your account.</p></div><Crown size={21} className="text-[#b49aff]"/></div>
+          <div className="mt-3 flex items-center justify-between rounded-xl border border-[#263d77] bg-[#0a1d49] p-3"><div className="min-w-0"><strong className="block text-[12px] text-white">{business?.subscription?.plan_name || business?.plan_name || business?.subscription_plan || "Free access"}</strong><small className="mt-1 block text-[10px] text-[#8da6d7]">{business?.subscription?.status || business?.subscription_status || "Current business access"}</small></div><button type="button" onClick={() => onNavigate("business-profile")} className="shrink-0 text-[10px] font-bold text-[#39c9ef]">Manage <ChevronRight className="inline" size={13}/></button></div>
+          <p className="mt-2 text-[9px] leading-4 text-[#718bb8]">Only published Biashara plans and confirmed account prices should be displayed. No sample prices or inactive offers are shown.</p>
         </section>
 
         <section className="flex items-center gap-3 rounded-[20px] border border-slate-200/90 bg-white p-3.5 shadow-[0_5px_18px_rgba(15,23,42,.04)]">
