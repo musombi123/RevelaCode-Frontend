@@ -206,6 +206,9 @@ export default function AdminBiasharaVerification() {
       item?.email,
       item?.county,
       item?.location,
+      item?.registration_status,
+      item?.registration_document_type,
+      item?.registration_number,
       item?.owner_user_id,
       item?.id,
       item?.slug,
@@ -432,6 +435,21 @@ export default function AdminBiasharaVerification() {
 
               <div className="grid gap-5 p-5 sm:grid-cols-2">
                 <FieldSummary icon={Building2} label="Business category" value={selected.category} />
+                <FieldSummary
+                  icon={Building2}
+                  label="Registration pathway"
+                  value={selected.registration_status === "registered" ? "Registered business" : "Establishing a new business"}
+                />
+                {selected.registration_status === "registered" ? (
+                  <>
+                    <FieldSummary
+                      icon={Building2}
+                      label="Registration document"
+                      value={selected.registration_document_type === "certificate_of_incorporation" ? "Certificate of Incorporation" : "Business Registration Number (BRN)"}
+                    />
+                    <FieldSummary icon={Building2} label="Registration reference" value={selected.registration_number} />
+                  </>
+                ) : null}
                 <FieldSummary icon={Store} label="Business type" value={selected.business_type} />
                 <FieldSummary icon={Phone} label="Phone" value={selected.phone} />
                 <FieldSummary icon={Mail} label="Email" value={selected.email} />
