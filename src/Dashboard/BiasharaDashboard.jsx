@@ -956,78 +956,8 @@ function BusinessVerificationState({
    NO BUSINESS STATE
 ========================================================= */
 
-function CreateBusinessState({
-  onCreated,
-}) {
-  return (
-    <div className="min-h-full bg-slate-50">
-      <div className="mx-auto w-full max-w-5xl p-4 sm:p-6 lg:p-8">
-        <div className="mb-4 overflow-hidden rounded-2xl bg-gradient-to-br from-blue-700 via-blue-700 to-indigo-800 p-4 text-white shadow-sm sm:mb-6 sm:rounded-3xl sm:p-7">
-          <div className="flex flex-col gap-6 md:flex-row md:items-center">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white/15">
-              <Store size={27} />
-            </div>
-
-            <div className="min-w-0">
-              <p className="text-xs font-bold uppercase tracking-[0.16em] text-blue-100">
-                Biashara Hub
-              </p>
-
-              <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
-                Submit your business for verification
-              </h1>
-
-              <p className="mt-2 max-w-2xl text-sm leading-6 text-blue-100">
-                Start by submitting your business details. This creates a verification application, not an active business profile. The full Biashara workspace unlocks after a platform administrator approves it.
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-6 grid gap-3 sm:grid-cols-3">
-            <div className="rounded-2xl bg-white/10 p-4">
-              <Briefcase size={18} />
-
-              <p className="mt-3 text-sm font-semibold">
-                Business identity
-              </p>
-
-              <p className="mt-1 text-xs leading-5 text-blue-100">
-                Name, type, category and location.
-              </p>
-            </div>
-
-            <div className="rounded-2xl bg-white/10 p-4">
-              <FileCheck2 size={18} />
-
-              <p className="mt-3 text-sm font-semibold">
-                Business records
-              </p>
-
-              <p className="mt-1 text-xs leading-5 text-blue-100">
-                Keep your business information consistent.
-              </p>
-            </div>
-
-            <div className="rounded-2xl bg-white/10 p-4">
-              <ShieldCheck size={18} />
-
-              <p className="mt-3 text-sm font-semibold">
-                Verification ready
-              </p>
-
-              <p className="mt-1 text-xs leading-5 text-blue-100">
-                Your application will be reviewed by a platform administrator. The workspace unlocks after approval.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <BiasharaBusinessOnboarding
-          onCreated={onCreated}
-        />
-      </div>
-    </div>
-  );
+function CreateBusinessState({ onCreated }) {
+  return <BiasharaBusinessOnboarding onCreated={onCreated} />;
 }
 
 function BiasharaAndroidModule({ icon: Icon, label, detail, iconClass, targetId, onClick }) {
