@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Bookmark, Briefcase, Bell, Check, CheckCircle2, ChevronDown, CircleHelp, Compass, Globe, Heart, Home, ImagePlus, Leaf, LifeBuoy, Link2, MapPin, Megaphone, Menu, MessageCircle, MoreHorizontal, Play, Plus, Send, Share2, Sparkles, Users, User, Video, X } from "lucide-react";
+import { Bookmark, Briefcase, Bell, Check, CheckCircle2, ChevronDown, HelpCircle, Compass, Globe, Heart, Home, ImagePlus, Leaf, LifeBuoy, Link2, MapPin, Megaphone, Menu, MessageCircle, MoreHorizontal, Play, Plus, Send, Share2, Sparkles, Users, User, Video, X } from "lucide-react";
 import { useAuth } from "@/context/AuthContext.jsx";
 import { useJumuiyaApi } from "@/services/jumuiyaApi.jsx";
 import "./CommunityHubDashboard.css";
@@ -502,7 +502,7 @@ export default function CommunityComposer({
   const previewTitle = postTitle.trim() || postBody.trim().split(/\r?\n/)[0]?.slice(0, 90) || "Your post title will appear here";
   const visibleCategories = [
     { value: "general", label: "General Discussion", icon: MessageCircle, tone: "cyan" },
-    { value: "question", label: "Question", icon: CircleHelp, tone: "violet" },
+    { value: "question", label: "Question", icon: HelpCircle, tone: "violet" },
     { value: "announcement", label: "Announcement", icon: Megaphone, tone: "amber" },
     { value: "opportunity", label: "Opportunity", icon: Briefcase, tone: "green" },
     { value: "help", label: "Help", icon: LifeBuoy, tone: "pink" },
@@ -545,7 +545,7 @@ export default function CommunityComposer({
             {shareDraft ? <div className="mt-5 rounded-xl border border-cyan-400/20 bg-cyan-400/5 px-3 py-2.5 text-xs text-cyan-100">Shared from {shareDraft.sourceHubLabel || "another RevelaCode hub"}. Review before publishing.</div>:null}
 
             <label htmlFor="jumuiya-post-body" className="sr-only">What's happening in your community?</label>
-            <textarea id="jumuiya-post-body" value={postBody} onChange={e=>setPostBody(e.target.value)} maxLength={500} placeholder="What's happening in your community?" className="rc-composer-textarea mt-7 min-h-[245px] w-full resize-y bg-transparent text-[27px] font-medium leading-[1.28] tracking-[-0.035em] text-white outline-none placeholder:text-slate-400"/>
+            <textarea data-demo="community-composer-title" id="jumuiya-post-body" value={postBody} onChange={e=>setPostBody(e.target.value)} maxLength={500} placeholder="What's happening in your community?" className="rc-composer-textarea mt-7 min-h-[245px] w-full resize-y bg-transparent text-[27px] font-medium leading-[1.28] tracking-[-0.035em] text-white outline-none placeholder:text-slate-400"/>
             <div className="mt-3 flex items-center justify-end gap-3 text-xs text-slate-400"><span>{postBody.length} / 500</span><Sparkles size={17}/></div>
 
             {attachmentPreviews.length ? <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">{attachmentPreviews.map((p,i)=><div key={p.file.name+p.file.lastModified} className="rc-composer-attachment relative overflow-hidden rounded-xl">{p.isVideo?<video src={p.url} className="h-28 w-full object-cover" muted/>:<img src={p.url} alt={p.file.name} className="h-28 w-full object-cover"/>}<button type="button" onClick={()=>removeAttachment(i)} aria-label={"Remove "+p.file.name} className="absolute right-2 top-2 rounded-full bg-slate-950/80 p-1.5 text-white"><X size={14}/></button></div>)}</div>:null}
