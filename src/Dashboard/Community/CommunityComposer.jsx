@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Bookmark, Briefcase, Bell, Check, CheckCircle2, ChevronDown, CircleHelp, Compass, Globe, Heart, Home, ImagePlus, Leaf, LifeBuoy, Link2, MapPin, Megaphone, Menu, MessageCircle, MoreHorizontal, Play, Plus, Send, Share2, Sparkles, Users, User, Video, X } from "lucide-react";
 import { useAuth } from "@/context/AuthContext.jsx";
 import { useJumuiyaApi } from "@/services/jumuiyaApi.jsx";
+import "./CommunityHubDashboard.css";
 
 // ============================================================
 // CONFIG
@@ -556,7 +557,7 @@ export default function CommunityComposer({
 
           <section className="rc-composer-options border-t px-5 py-5">
             <div className="mb-4 flex items-center gap-2 text-sm font-extrabold text-white">Post type <span className="font-medium text-slate-400">Optional</span></div>
-            <div className="rc-composer-category-grid grid grid-cols-5 gap-2">{visibleCategories.map(category=>{const Icon=category.icon;const active=postCategory===category.value||(category.value==="general"&&postCategory==="discussion");return <button key={category.value} type="button" onClick={()=>setPostCategory(category.value)} aria-pressed={active} className={active?"rc-composer-category is-active flex min-h-[94px] min-w-0 flex-col items-center justify-center gap-2 rounded-2xl border px-1.5 py-3 text-center":"rc-composer-category flex min-h-[94px] min-w-0 flex-col items-center justify-center gap-2 rounded-2xl border px-1.5 py-3 text-center"}><Icon size={25}/><span className="text-[11px] font-semibold leading-tight">{category.label}</span></button>;})}</div>
+            <div className="rc-composer-category-grid grid grid-cols-5 gap-2">{visibleCategories.map(category=>{const Icon=category.icon;const active=postCategory===category.value||(category.value==="general"&&postCategory==="discussion");return <button key={category.value} type="button" onClick={()=>setPostCategory(category.value)} aria-pressed={active} className={"rc-composer-category rc-composer-category-" + category.tone + (active ? " is-active" : "") + " flex min-h-[94px] min-w-0 flex-col items-center justify-center gap-2 rounded-2xl border px-1.5 py-3 text-center"}><Icon size={25}/><span className="text-[11px] font-semibold leading-tight">{category.label}</span></button>;})}</div>
           </section>
 
           <section className="rc-composer-media-actions flex flex-wrap gap-2 border-t px-5 py-5">
