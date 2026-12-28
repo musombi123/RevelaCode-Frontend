@@ -666,6 +666,8 @@ export default function BiasharaBusinessOnboarding({
                   <ReviewRow label="Registration reference" value={form.registration_number} />
                 </>
               ) : null}
+              <ReviewRow label="KRA PIN" value={form.kra_pin || "Not supplied — optional where applicable"} />
+              <ReviewRow label="Business permit" value={form.business_permit_reference || "Not supplied — only where applicable"} />
               <ReviewRow label="Business name" value={form.name} />
               <ReviewRow label="Category" value={form.category} />
               <ReviewRow label="Business type" value={form.business_type} />
