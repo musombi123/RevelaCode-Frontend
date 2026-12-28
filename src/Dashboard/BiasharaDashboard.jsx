@@ -27,7 +27,6 @@ import {
   Sparkles,
   Store,
   UserPlus,
-  ReceiptText,
   Smartphone,
   TrendingUp,
   Users,
@@ -1048,7 +1047,7 @@ function BiasharaAndroidOverview({
     { key: "staff", label: "Add Staff", detail: setupLoading ? "Checking team records…" : staffCount === null ? "Team records unavailable" : staffCount + " team member" + (staffCount === 1 ? "" : "s") + " added", done: staffCount > 0, optional: business?.workspace_mode === "simple" || ["micro", "small"].includes(String(business?.business_scale || "").toLowerCase()), action: "team", button: staffCount > 0 ? "Edit" : "Add", icon: Users, tone: "from-[#6136d8] to-[#302079]" },
     { key: "till", label: "Set M-Pesa Till", detail: setupLoading ? "Checking payment connection…" : tillActive ? "M-Pesa integration configuration ready" : tillIntegration ? "M-Pesa integration needs attention" : "M-Pesa integration not configured", done: tillActive, action: "integrations", button: tillActive ? "Edit" : "Connect", icon: Smartphone, tone: "from-[#087d4a] to-[#07512f]" },
     { key: "customer", label: "Add First Customer", detail: setupLoading ? "Checking customer records…" : customerCount === null ? "Customer records unavailable" : customerCount > 0 ? customerCount + " customer" + (customerCount === 1 ? "" : "s") + " recorded" : "Add or invite a customer", done: customerCount > 0, action: "customers", button: customerCount > 0 ? "Edit" : "Add", icon: UserPlus, tone: "from-[#a35a16] to-[#71370c]" },
-    { key: "sale", label: "Record First Sale", detail: loadingDashboard ? "Checking sales records…" : salesCount > 0 ? salesCount + " recorded sale" + (salesCount === 1 ? "" : "s") : "Record your first real sale", done: salesCount > 0, action: "sales", button: salesCount > 0 ? "View" : "Start", icon: ReceiptText, tone: "from-[#5130bf] to-[#2c1a78]" },
+    { key: "sale", label: "Record First Sale", detail: loadingDashboard ? "Checking sales records…" : salesCount > 0 ? salesCount + " recorded sale" + (salesCount === 1 ? "" : "s") : "Record your first real sale", done: salesCount > 0, action: "sales", button: salesCount > 0 ? "View" : "Start", icon: FileCheck2, tone: "from-[#5130bf] to-[#2c1a78]" },
   ];
   const requiredSetupItems = setupItems.filter((item) => !item.optional);
   const completedSetup = requiredSetupItems.filter((item) => item.done).length;
