@@ -7,7 +7,7 @@ import {
   Check,
   CheckCircle2,
   ChevronDown,
-  CircleHelp,
+  HelpCircle,
   FileCheck2,
   FileText,
   Flag,
@@ -373,7 +373,7 @@ export default function BiasharaBusinessOnboarding({
               aria-label="Biashara onboarding help"
               className="flex h-[43px] w-[43px] items-center justify-center rounded-full border border-[#526b9a] bg-[#071536]/75 text-[#dce7ff] transition hover:border-[#8bbfff] hover:bg-[#102653]"
             >
-              <CircleHelp size={22} />
+              <HelpCircle size={22} />
             </button>
             <div className="relative">
               <button
@@ -673,7 +673,7 @@ export default function BiasharaBusinessOnboarding({
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#000716]/80 p-4 backdrop-blur-sm" role="presentation" onClick={() => setHelpOpen(false)}>
           <section role="dialog" aria-modal="true" aria-labelledby="biashara-help-title" className="w-full max-w-[420px] rounded-[22px] border border-[#385888] bg-[#081938] p-5 shadow-2xl" onClick={(event) => event.stopPropagation()}>
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-[#e8c46e]"><CircleHelp size={19} /><span className="text-[11px] font-bold uppercase tracking-[.16em]">Biashara help</span></div>
+              <div className="flex items-center gap-2 text-[#e8c46e]"><HelpCircle size={19} /><span className="text-[11px] font-bold uppercase tracking-[.16em]">Biashara help</span></div>
               <button type="button" onClick={() => setHelpOpen(false)} aria-label="Close help" className="rounded-full p-2 text-[#9db0d5] hover:bg-white/10 hover:text-white"><X size={18} /></button>
             </div>
             <h2 id="biashara-help-title" className="mt-4 text-[22px] font-black text-white">Let’s get your business set up.</h2>
