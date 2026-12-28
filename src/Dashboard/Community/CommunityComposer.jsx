@@ -513,7 +513,7 @@ export default function CommunityComposer({
       <div className="rc-composer-shell mx-auto flex min-h-screen w-full max-w-3xl flex-col">
         <header className="rc-composer-topbar sticky top-0 z-30 flex items-center justify-between px-5 py-4">
           <div className="flex min-w-0 items-center gap-3">
-            <div className="rc-composer-brand-mark flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl"><Users size={22}/></div>
+            <div data-demo="community-back-feed" className="rc-composer-brand-mark flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl"><Users size={22}/></div>
             <div><div className="text-[11px] font-black tracking-[0.24em] text-cyan-300">JUMUIYA</div><div className="mt-1 text-base font-extrabold text-white">{initialPost ? "Edit a post" : "Create a post"}</div></div>
           </div>
           <div className="flex items-center gap-2">
@@ -585,13 +585,13 @@ export default function CommunityComposer({
           </section>
 
           <section className="px-5 pb-7 pt-1">
-            <button type="submit" disabled={posting||!postBody.trim()} className="rc-composer-publish-button flex w-full items-center justify-center gap-3 rounded-[22px] px-6 py-5 text-lg font-extrabold text-white disabled:cursor-not-allowed disabled:opacity-55"><Send size={25} fill="currentColor"/>{posting?"Publishing...":initialPost?"Save Changes":"Publish Post"}</button>
+            <button data-demo="community-create-post" type="submit" disabled={posting||!postBody.trim()} className="rc-composer-publish-button flex w-full items-center justify-center gap-3 rounded-[22px] px-6 py-5 text-lg font-extrabold text-white disabled:cursor-not-allowed disabled:opacity-55"><Send size={25} fill="currentColor"/>{posting?"Publishing...":initialPost?"Save Changes":"Publish Post"}</button>
             <p className="mt-3 text-center text-xs text-slate-400">Be respectful. Your post will be visible to {visibility==="community"?"Jumuiya members":"the public"}.</p>
           </section>
         </form>
 
         <nav className="rc-composer-bottom-nav sticky bottom-0 z-30 mx-3 mb-3 grid grid-cols-5 items-center rounded-[22px] px-2 py-2">
-          {[{label:"Home",icon:Home,page:"community-home"},{label:"Discover",icon:Compass,page:"community-discover"},{label:"Create",icon:Plus,page:"community-create",active:true},{label:"Chats",icon:MessageCircle,page:"community-chats"},{label:"My space",icon:User,page:"community-me"}].map(item=>{const Icon=item.icon;return <button key={item.label} type="button" onClick={()=>{if(!item.active)onNavigate?.(item.page);}} aria-current={item.active?"page":undefined} className={item.active?"flex min-w-0 flex-col items-center justify-center gap-1 py-1 text-[11px] font-medium rc-composer-bottom-active":"flex min-w-0 flex-col items-center justify-center gap-1 py-1 text-[11px] font-medium text-slate-400"}><span className={item.active?"rc-composer-create-orb":""}><Icon size={item.active?25:22}/></span><span>{item.label}</span></button>;})}
+          {[{label:"Home",icon:Home,page:"community-home"},{label:"Discover",icon:Compass,page:"community-discover"},{label:"Create",icon:Plus,page:"community-create",active:true},{label:"Chats",icon:MessageCircle,page:"community-chats"},{label:"My space",icon:User,page:"community-me"}].map(item=>{const Icon=item.icon;return <button key={item.label} data-demo={item.page === "community-chats" ? "community-chat-nav" : undefined} type="button" onClick={()=>{if(!item.active)onNavigate?.(item.page);}} aria-current={item.active?"page":undefined} className={item.active?"flex min-w-0 flex-col items-center justify-center gap-1 py-1 text-[11px] font-medium rc-composer-bottom-active":"flex min-w-0 flex-col items-center justify-center gap-1 py-1 text-[11px] font-medium text-slate-400"}><span className={item.active?"rc-composer-create-orb":""}><Icon size={item.active?25:22}/></span><span>{item.label}</span></button>;})}
         </nav>
       </div>
     </main>
