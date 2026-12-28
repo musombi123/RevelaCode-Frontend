@@ -246,6 +246,8 @@ export default function BiasharaBusinessOnboarding({
     business_type: initialBusiness?.business_type || "",
     registration_document_type: initialBusiness?.registration_document_type || "brn",
     registration_number: initialBusiness?.registration_number || "",
+    kra_pin: initialBusiness?.kra_pin || "",
+    business_permit_reference: initialBusiness?.business_permit_reference || "",
     phone: initialBusiness?.phone || "",
     email: initialBusiness?.email || "",
     county: initialBusiness?.county || "",
@@ -317,6 +319,8 @@ export default function BiasharaBusinessOnboarding({
         registration_status: pathway,
         registration_document_type: pathway === "registered" ? form.registration_document_type : "",
         registration_number: pathway === "registered" ? form.registration_number.trim() : "",
+        kra_pin: form.kra_pin.trim(),
+        business_permit_reference: form.business_permit_reference.trim(),
         phone: form.phone.trim(),
         email: form.email.trim(),
         county: form.county.trim(),
@@ -496,108 +500,143 @@ export default function BiasharaBusinessOnboarding({
         ) : null}
 
         {step === 2 ? (
-          <section className="mt-8">
-            <div className="mb-5 flex items-start justify-between gap-4">
-              <div>
-                <button
-                  type="button"
-                  onClick={() => setStep(1)}
-                  disabled={resubmitting}
-                  className="mb-5 inline-flex items-center gap-2 text-[12px] font-semibold text-[#92b3ee] transition hover:text-white disabled:opacity-40"
-                >
+          <section className="mt-6">
+            <div className="mb-5 flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <button type="button" onClick={() => setStep(1)} disabled={resubmitting} className="mb-4 inline-flex items-center gap-2 text-[12px] font-semibold text-[#92b3ee] hover:text-white disabled:opacity-40">
                   <ArrowLeft size={15} /> Back
                 </button>
-                <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[#8198cb]">
-                  {pathway === "registered" ? "Existing business" : "New business"}
-                </p>
-                <h1 className="mt-2 text-[31px] font-black leading-tight tracking-[-.04em] text-white sm:text-[38px]">
-                  {pathway === "registered" ? "Business registration" : "Let’s build your biashara"}
+                <div className="inline-flex max-w-full items-center gap-2 rounded-xl border border-[#24518b] bg-[#081b42]/90 px-3 py-2 text-[11px] font-semibold text-[#c4d8ff]">
+                  <Store size={15} className="text-[#31c9ef]" />
+                  <span>Jumuiya Biashara</span><span className="text-[#5e83ba]">›</span>
+                  <span className="truncate">{pathway === "registered" ? "Registered Business" : "New Business"}</span>
+                </div>
+                <h1 className="mt-4 text-[30px] font-black leading-tight tracking-[-.04em] text-white sm:text-[38px]">
+                  {pathway === "registered" ? "Verify your company" : "Set up your business"}
                 </h1>
-                <p className="mt-2 max-w-xl text-[14px] leading-6 text-[#aebdde]">
+                <p className="mt-2 max-w-xl text-[13px] leading-5 text-[#9db3dc] sm:text-[15px]">
                   {pathway === "registered"
-                    ? "Enter your registered business details and the reference from your official registration document."
-                    : "Start with the essentials. We’ll create a workspace suited to the size and type of business you are building."}
+                    ? "Confirm your business details and registration reference to continue."
+                    : "Build your business profile. Requirements adapt to your business type and size — from a market stall to a large company."}
                 </p>
               </div>
-              <span className="mt-1 hidden h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[#3d629b] bg-[#10295a] text-[#a8c9ff] sm:flex">
-                {pathway === "registered" ? <BadgeCheck size={25} /> : <Rocket size={25} />}
-              </span>
+              <div className="mt-12 hidden h-[78px] w-[78px] shrink-0 items-center justify-center rounded-full border-[5px] border-[#168fe0] border-l-[#1b3c70] text-center sm:flex">
+                <span><strong className="block text-[20px] text-white">60%</strong><small className="text-[9px] text-[#9bb5df]">Complete</small></span>
+              </div>
             </div>
 
-            <div className="rounded-[22px] border border-[#233f70] bg-[#071633]/80 p-4 shadow-[0_15px_40px_rgba(0,0,0,.18)] sm:p-6">
-              {pathway === "registered" ? (
-                <div className="mb-6 rounded-[16px] border border-[#2b5e9b] bg-[#0c2450]/80 p-4">
-                  <p className="text-[12px] font-bold text-[#e2edff]">Registration document</p>
-                  <p className="mt-1 text-[11px] leading-5 text-[#8fa8d5]">Choose the document reference you will provide for the administrator’s verification.</p>
-                  <div className="mt-3 grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      onClick={() => updateField("registration_document_type", "brn")}
-                      className={"flex min-h-[43px] items-center justify-center gap-2 rounded-xl border px-3 text-[12px] font-bold transition " + (form.registration_document_type === "brn" ? "border-[#6aaaff] bg-[#174782] text-white shadow-[0_0_16px_rgba(69,151,255,.15)]" : "border-[#294777] bg-[#081a3a] text-[#a3b6da]")}
-                    >
-                      <FileText size={15} /> BRN
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => updateField("registration_document_type", "certificate_of_incorporation")}
-                      className={"flex min-h-[43px] items-center justify-center gap-2 rounded-xl border px-3 text-[12px] font-bold transition " + (form.registration_document_type === "certificate_of_incorporation" ? "border-[#6aaaff] bg-[#174782] text-white shadow-[0_0_16px_rgba(69,151,255,.15)]" : "border-[#294777] bg-[#081a3a] text-[#a3b6da]")}
-                    >
-                      <Building2 size={15} /> Certificate
-                    </button>
+            <div className="mb-5 grid grid-cols-4 gap-1.5" aria-label="Business setup progress">
+              {[
+                { label: "Account", done: true },
+                { label: "Business Path", done: true },
+                { label: pathway === "registered" ? "Verify Company" : "Business Profile", active: true },
+                { label: "Done" },
+              ].map((item) => (
+                <div key={item.label} className="min-w-0 text-center">
+                  <div className={"mx-auto flex h-9 w-9 items-center justify-center rounded-full border " + (item.done ? "border-[#23c6e9] bg-[#082c51] text-[#42d7ed]" : item.active ? "border-[#29a9f2] bg-[#0d3264] text-white shadow-[0_0_18px_rgba(28,157,255,.4)]" : "border-[#29416e] bg-[#071633] text-[#536b9a]")}>
+                    {item.done ? <Check size={17} /> : item.active ? <Building2 size={16} /> : <Check size={16} />}
                   </div>
-                  <div className="mt-4">
-                    <FormField
-                      label={registrationLabel + " reference"}
-                      value={form.registration_number}
-                      onChange={(value) => updateField("registration_number", value)}
-                      placeholder={form.registration_document_type === "brn" ? "Enter your business registration number" : "Enter your certificate number"}
-                      required
-                      icon={FileCheck2}
-                    />
-                  </div>
-                  <p className="mt-2 text-[10px] leading-4 text-[#829bc6]">Have the original document available for the verification process. Do not enter your personal ID number here.</p>
+                  <p className={"mt-2 truncate text-[9px] font-semibold sm:text-[11px] " + (item.active || item.done ? "text-[#d9e8ff]" : "text-[#7186b4]")}>{item.label}</p>
                 </div>
-              ) : (
-                <div className="mb-6 flex items-start gap-3 rounded-[16px] border border-[#6745a0] bg-[#24154a]/55 p-4">
-                  <Sparkles size={19} className="mt-0.5 shrink-0 text-[#d7a6ff]" />
-                  <p className="text-[12px] leading-5 text-[#d1c4ed]">No registration certificate yet? That’s okay. Choose the business type and operating setup that best describes what you are starting.</p>
-                </div>
-              )}
+              ))}
+            </div>
 
-              <div className="grid gap-4 sm:grid-cols-2">
-                <FormField label="Business name" value={form.name} onChange={(value) => updateField("name", value)} placeholder="e.g. Amina Fresh Market" required />
-                <SelectField label="Business category" value={form.category} onChange={(value) => updateField("category", value)} options={BUSINESS_CATEGORIES} placeholder="Select a category" required />
-                <SelectField label="Business type" value={form.business_type} onChange={(value) => updateField("business_type", value)} options={BUSINESS_TYPES} placeholder="Select business type" />
-                <SelectField label="Industry template" value={form.industry_template} onChange={(value) => updateField("industry_template", value)} options={INDUSTRY_TEMPLATES} placeholder="Choose your industry" required />
-                <SelectField label="Business size" value={form.business_scale} onChange={(value) => updateField("business_scale", value)} options={BUSINESS_SCALES} placeholder="Choose business size" required />
-                <FormField label="Business phone" value={form.phone} onChange={(value) => updateField("phone", value)} placeholder="07XX XXX XXX" type="tel" required icon={Phone} />
-                <FormField label="Business email" value={form.email} onChange={(value) => updateField("email", value)} placeholder="business@example.com" type="email" icon={Mail} />
-                <FormField label="County" value={form.county} onChange={(value) => updateField("county", value)} placeholder="e.g. Mombasa" required icon={MapPin} />
-                <FormField label="Business location" value={form.location} onChange={(value) => updateField("location", value)} placeholder="e.g. Nyali, Mwembe Tayari" required icon={MapPin} />
-                <label className="block sm:col-span-2">
-                  <span className="mb-2 block text-[12px] font-semibold text-[#cbd7f5]">What does your business do? <span className="text-[#8299cc]">(optional)</span></span>
-                  <textarea
-                    value={form.description}
-                    onChange={(event) => updateField("description", event.target.value)}
-                    rows={3}
-                    maxLength={2000}
-                    placeholder="Describe your products, services or business idea..."
-                    className="w-full resize-y rounded-[13px] border border-[#244579] bg-[#07183d]/90 px-4 py-3 text-[14px] leading-6 text-white outline-none transition placeholder:text-[#667da9] focus:border-[#5cafff] focus:ring-2 focus:ring-[#2389ff]/20"
-                  />
-                  <span className="mt-1 block text-right text-[10px] text-[#6f87b4]">{form.description.length}/2000</span>
+            <div className="overflow-hidden rounded-[22px] border border-[#244579] bg-gradient-to-b from-[#061633]/95 to-[#04102b]/95 shadow-[0_18px_45px_rgba(0,0,0,.22)]">
+              <div className="flex items-center justify-between gap-3 border-b border-[#1c3966] px-4 py-4 sm:px-5">
+                <div className="flex min-w-0 items-center gap-3">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#24518b] bg-gradient-to-br from-[#124c9d] to-[#071a45] text-[#a9d8ff]"><Building2 size={22} /></span>
+                  <div className="min-w-0">
+                    <h2 className="truncate text-[15px] font-extrabold text-white">{form.name.trim() || "Your business"}</h2>
+                    <p className="mt-1 text-[10px] text-[#91a9d5]">{pathway === "registered" ? "Registered business" : "New business"} · Kenya</p>
+                  </div>
+                </div>
+                <span className="shrink-0 rounded-lg border border-[#1c775f]/60 bg-[#073a39]/70 px-2.5 py-2 text-[10px] font-bold text-[#45d8a5]">Step 2 of 3</span>
+              </div>
+
+              <div className="space-y-4 p-4 sm:p-5">
+                {pathway === "registered" ? (
+                  <div className="rounded-xl border border-[#285c91] bg-[#0a2450]/70 p-3">
+                    <p className="text-[11px] font-bold text-[#d8e9ff]">Registration document</p>
+                    <p className="mt-1 text-[10px] leading-4 text-[#8faad4]">Provide the official reference used to identify your registered entity.</p>
+                    <div className="mt-3 grid grid-cols-2 gap-2">
+                      <button type="button" onClick={() => updateField("registration_document_type", "brn")} className={"flex min-h-[42px] items-center justify-center gap-2 rounded-lg border px-2 text-[11px] font-bold " + (form.registration_document_type === "brn" ? "border-[#51aaff] bg-[#164b87] text-white" : "border-[#294777] bg-[#081a3a] text-[#a3b6da]")}><FileText size={14} /> BRN</button>
+                      <button type="button" onClick={() => updateField("registration_document_type", "certificate_of_incorporation")} className={"flex min-h-[42px] items-center justify-center gap-2 rounded-lg border px-2 text-[11px] font-bold " + (form.registration_document_type === "certificate_of_incorporation" ? "border-[#51aaff] bg-[#164b87] text-white" : "border-[#294777] bg-[#081a3a] text-[#a3b6da]")}><Building2 size={14} /> Certificate</button>
+                    </div>
+                    <div className="mt-3"><FormField label={registrationLabel + " reference"} value={form.registration_number} onChange={(value) => updateField("registration_number", value)} placeholder="Enter the reference on your document" required icon={FileCheck2} /></div>
+                  </div>
+                ) : null}
+
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <FormField label="Business name" value={form.name} onChange={(value) => updateField("name", value)} placeholder="e.g. Amina Fresh Market" required icon={Building2} />
+                  <SelectField label="Business category" value={form.category} onChange={(value) => updateField("category", value)} options={BUSINESS_CATEGORIES} placeholder="Select a category" required />
+                  <SelectField label="Business type" value={form.business_type} onChange={(value) => updateField("business_type", value)} options={BUSINESS_TYPES} placeholder="Select business type" />
+                  <SelectField label="Industry" value={form.industry_template} onChange={(value) => updateField("industry_template", value)} options={INDUSTRY_TEMPLATES} placeholder="Choose your industry" required />
+                  <SelectField label="Business size" value={form.business_scale} onChange={(value) => updateField("business_scale", value)} options={BUSINESS_SCALES} placeholder="Choose business size" required />
+                  <FormField label="Business phone" value={form.phone} onChange={(value) => updateField("phone", value)} placeholder="07XX XXX XXX" type="tel" required icon={Phone} />
+                  <FormField label="Business email" value={form.email} onChange={(value) => updateField("email", value)} placeholder="business@example.com" type="email" icon={Mail} />
+                  <FormField label="County" value={form.county} onChange={(value) => updateField("county", value)} placeholder="e.g. Bungoma" required icon={MapPin} />
+                  <FormField label="Business location" value={form.location} onChange={(value) => updateField("location", value)} placeholder="Market, estate, town or street" required icon={MapPin} />
+                </div>
+
+                <div className="rounded-xl border border-[#234879] bg-[#081a3c]/80 p-3.5">
+                  <div className="flex items-start gap-2.5">
+                    <ShieldCheck size={19} className="mt-0.5 shrink-0 text-[#43c9e8]" />
+                    <div>
+                      <h3 className="text-[12px] font-bold text-white">Business compliance — based on what applies to you</h3>
+                      <p className="mt-1 text-[10px] leading-4 text-[#9bb0d4]">
+                        RevelaCode supports informal, micro, small, growing and enterprise businesses. KRA PINs and county permits are not universal onboarding requirements. Mama mboga and small businesses can continue without them.
+                      </p>
+                    </div>
+                  </div>
+                  {["growing", "enterprise"].includes(form.business_scale) ? (
+                    <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                      <FormField label="KRA PIN (if applicable)" value={form.kra_pin} onChange={(value) => updateField("kra_pin", value.toUpperCase())} placeholder="Optional — add when applicable" />
+                      <FormField label="Business permit reference (if applicable)" value={form.business_permit_reference} onChange={(value) => updateField("business_permit_reference", value)} placeholder="Optional — add when applicable" />
+                    </div>
+                  ) : (
+                    <div className="mt-3 flex items-center gap-2 rounded-lg border border-[#1d665c]/50 bg-[#07332f]/50 px-3 py-2.5 text-[10px] text-[#68d9b0]">
+                      <CheckCircle2 size={15} className="shrink-0" />
+                      <span>No KRA PIN or business permit details required to continue at this business size.</span>
+                    </div>
+                  )}
+                  <p className="mt-2 text-[9px] leading-4 text-[#718bb8]">You can add or update applicable compliance information later. Any document review is handled separately and is never marked verified just because a value was entered.</p>
+                </div>
+
+                <label className="block">
+                  <span className="mb-2 block text-[11px] font-semibold text-[#cbd7f5]">What does your business do? <span className="text-[#8299cc]">(optional)</span></span>
+                  <textarea value={form.description} onChange={(event) => updateField("description", event.target.value)} rows={3} maxLength={2000} placeholder="Describe your products, services or business idea..." className="w-full resize-y rounded-xl border border-[#244579] bg-[#07183d]/90 px-4 py-3 text-[13px] leading-6 text-white outline-none placeholder:text-[#667da9] focus:border-[#5cafff]" />
+                  <span className="mt-1 block text-right text-[9px] text-[#6f87b4]">{form.description.length}/2000</span>
                 </label>
+
+                <div className="rounded-xl border border-[#203b69] bg-[#06132e]/70 p-3">
+                  <div className="mb-2 flex items-center justify-between gap-2">
+                    <h3 className="text-[11px] font-bold text-[#dce9ff]">Setup checklist</h3>
+                    <span className="text-[9px] text-[#8dcdbb]">Live profile check</span>
+                  </div>
+                  {[
+                    { label: "Business identity", detail: form.name.trim() ? "Business name provided" : "Business name needed", ready: Boolean(form.name.trim()) },
+                    { label: "Business classification", detail: form.category && form.industry_template ? "Category and industry selected" : "Choose category and industry", ready: Boolean(form.category && form.industry_template) },
+                    { label: "Contact and location", detail: form.phone.trim() && form.county.trim() && form.location.trim() ? "Contact and location provided" : "Complete contact and location", ready: Boolean(form.phone.trim() && form.county.trim() && form.location.trim()) },
+                    { label: "Regulatory information", detail: ["micro", "small"].includes(form.business_scale) ? "Not required at this setup stage" : "Provide only where applicable", ready: true },
+                  ].map((item) => (
+                    <div key={item.label} className="flex items-center gap-2 border-t border-white/[.06] py-2 first:border-t-0">
+                      {item.ready ? <CheckCircle2 size={16} className="shrink-0 text-[#28ca91]" /> : <span className="h-4 w-4 shrink-0 rounded-full border border-[#526b91]" />}
+                      <div className="min-w-0 flex-1">
+                        <p className="text-[10px] font-semibold text-[#e2ebff]">{item.label}</p>
+                        <p className="text-[9px] text-[#8499c2]">{item.detail}</p>
+                      </div>
+                      <span className={"rounded-md px-2 py-1 text-[9px] font-semibold " + (item.ready ? "bg-[#073d35] text-[#5dd9ae]" : "bg-[#3b2a12] text-[#edc878]")}>{item.ready ? "Ready" : "Needed"}</span>
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
 
             {error ? <div role="alert" className="mt-4 rounded-xl border border-red-400/40 bg-red-950/40 px-4 py-3 text-[12px] leading-5 text-red-200">{error}</div> : null}
-
-            <button
-              type="button"
-              onClick={continueToReview}
-              className="mt-5 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-[15px] border border-[#3989e8] bg-gradient-to-r from-[#1554a6] to-[#12407f] px-5 text-[14px] font-extrabold text-white shadow-[0_9px_25px_rgba(19,87,172,.22)] transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#70b5ff]"
-            >
-              Review your details <ArrowRight size={18} />
+            <button type="button" onClick={continueToReview} className="mt-5 flex min-h-[54px] w-full items-center justify-center gap-2 rounded-[15px] border border-[#2589ed] bg-gradient-to-r from-[#1554c2] to-[#08a8d9] px-5 text-[14px] font-extrabold text-white shadow-[0_9px_25px_rgba(19,117,220,.25)] transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#70b5ff]">
+              Verify &amp; Continue <ArrowRight size={18} />
             </button>
+            <p className="mt-3 text-center text-[10px] text-[#8095bf]"><LockKeyhole size={12} className="mr-1 inline" /> Your information is encrypted &amp; secure</p>
           </section>
         ) : null}
 
@@ -627,6 +666,8 @@ export default function BiasharaBusinessOnboarding({
                   <ReviewRow label="Registration reference" value={form.registration_number} />
                 </>
               ) : null}
+              <ReviewRow label="KRA PIN" value={form.kra_pin || "Not supplied — optional where applicable"} />
+              <ReviewRow label="Business permit" value={form.business_permit_reference || "Not supplied — only where applicable"} />
               <ReviewRow label="Business name" value={form.name} />
               <ReviewRow label="Category" value={form.category} />
               <ReviewRow label="Business type" value={form.business_type} />
