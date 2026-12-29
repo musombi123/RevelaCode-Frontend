@@ -169,6 +169,20 @@ export default function CommunityMattersWorkspace({ api, currentUserId, onNaviga
 
   useEffect(() => { void loadMatters(); }, [loadMatters]);
 
+  // Keep the list and an open thread fresh without requiring a page reload.
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      if (selectedMatter && adapter.capabilities.messages) {
+        adapter.messages(matterId(selectedMatter)).then((result) => {
+          if (result.supported) setMessages(result.items || []);
+        }).catch(() => {});
+      } else {
+        void loadMatters(true);
+      }
+    }, 15000);
+    return () => window.clearInterval(timer);
+  }, [adapter, loadMatters, selectedMatter]);
+
   useEffect(() => {
     let active = true;
     if (!selectedMatter) { setMessages([]); return () => { active = false; }; }
@@ -356,7 +370,7 @@ export default function CommunityMattersWorkspace({ api, currentUserId, onNaviga
         <Search size={23} className="shrink-0 text-slate-200" />
         <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search conversations…" aria-label="Search conversations"
           className="min-w-0 flex-1 bg-transparent text-[15px] text-white outline-none placeholder:text-slate-500" />
-        <button type="button" onClick={() => void loadMatters(true)} disabled={refreshing} aria-label="Refresh conversations" title="Refresh conversations" className="shrink-0 text-cyan-400 disabled:opacity-50"><SlidersHorizontal size={22} /></button>
+        <button type="button" onClick={() => setStatusFilter("all")} aria-label="Show all conversation statuses" title="Show all statuses" className="shrink-0 text-cyan-400"><SlidersHorizontal size={22} /></button>
       </label>
 
       <div className="mb-7 grid grid-cols-3 rounded-[24px] border border-white/[0.09] bg-[#0d1a30] p-2">
@@ -374,7 +388,7 @@ export default function CommunityMattersWorkspace({ api, currentUserId, onNaviga
           <h2 className="text-[16px] font-bold text-slate-300">Matters in progress</h2>
           <p className="mt-1 text-[11px] text-slate-500">{visibleMatters.length} {statusFilter === "all" ? "conversations" : statusFilter + " conversations"}</p>
         </div>
-        <button type="button" onClick={() => { setStatusFilter("all"); setShowAll(true); }} className="inline-flex items-center gap-1 text-sm font-bold text-cyan-400">View all <ChevronRight size={18} /></button>
+        <div className="flex items-center gap-3"><button type="button" onClick={openNewChat} className="inline-flex items-center gap-1 text-xs font-bold text-cyan-300"><Plus size={15} /> New</button><button type="button" onClick={() => setStatusFilter("all")} className="inline-flex items-center gap-1 text-sm font-bold text-cyan-400">View all <ChevronRight size={18} /></button></div>
       </div>
 
       {error ? <div role="alert" className="mb-4 flex items-center justify-between gap-3 rounded-2xl border border-rose-400/25 bg-rose-950/30 px-4 py-3 text-xs text-rose-200"><span>{error}</span><button type="button" onClick={() => void loadMatters()} className="font-black underline">Retry</button></div> : null}
