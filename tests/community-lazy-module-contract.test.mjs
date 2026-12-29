@@ -12,8 +12,8 @@ const registry = readFileSync(
 );
 
 test("Community dashboard exposes one binding as named and default exports", () => {
-  assert.match(dashboard, /function CommunityDashboard\\s*\\(/);
-  assert.match(dashboard, /export \\{ CommunityDashboard, CommunityDashboard as default \\};/);
+  assert.match(dashboard, /function CommunityDashboard\s*\(/);
+  assert.match(dashboard, /export \{ CommunityDashboard, CommunityDashboard as default \};/);
 });
 
 test("Community lazy loader resolves the named component before validating the module", () => {
