@@ -1,0 +1,10 @@
+[build]
+  base = "."
+  command = "npm run build"
+  publish = "dist"
+
+# Keep client-side React Router routes working on direct navigation.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
