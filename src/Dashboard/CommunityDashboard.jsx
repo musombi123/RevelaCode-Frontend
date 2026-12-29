@@ -1935,5 +1935,4 @@ export function CommunityDashboard({
   );
 }
 
-// Expose both named and default exports for reliable lazy-module interop.
-export default CommunityDashboard;
+export { CommunityDashboard };
