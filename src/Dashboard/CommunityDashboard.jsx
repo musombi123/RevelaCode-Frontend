@@ -1221,7 +1221,7 @@ export default function CommunityDashboard({
                 <X size={13} />
               </button>
             ) : null}
-            <button type="submit" className="hidden h-8 shrink-0 items-center gap-1 rounded-lg bg-slate-950 px-2.5 text-[10px] font-black text-white dark:bg-cyan-400 dark:text-slate-950 sm:inline-flex">
+            <button type="submit" className={"hidden h-8 shrink-0 items-center gap-1 rounded-lg bg-slate-950 px-2.5 text-[10px] font-black text-white dark:bg-cyan-400 dark:text-slate-950 " + (isNetworksPage ? "" : "sm:inline-flex")}>
               <Search size={12} /> Search
             </button>
           </form>
@@ -1862,7 +1862,7 @@ export default function CommunityDashboard({
 
       {/* Floating phone navigation dock */}
       <nav aria-label="Jumuiya Community navigation" className="fixed inset-x-3 bottom-[max(10px,env(safe-area-inset-bottom))] z-[90] mx-auto grid w-auto max-w-[680px] grid-cols-5 items-end gap-1 rounded-[34px] border border-white/[0.09] bg-[#101c2e]/95 px-2 py-3 shadow-2xl shadow-black/40 backdrop-blur-xl lg:hidden">
-        <button type="button" onClick={() => navigate("community-home")} aria-current={workspacePage === "home" && activeSurface !== "discovery" ? "page" : undefined} className={"flex min-w-0 flex-col items-center justify-center gap-1 rounded-2xl py-2 text-xs font-black " + ((workspacePage === "home" && activeSurface !== "discovery") || workspacePage === "groups" ? "text-cyan-300" : "text-slate-400")}>
+        <button type="button" onClick={() => navigate("community-home")} aria-current={(workspacePage === "home" && activeSurface !== "discovery") || workspacePage === "groups" ? "page" : undefined} className={"flex min-w-0 flex-col items-center justify-center gap-1 rounded-2xl py-2 text-xs font-black " + ((workspacePage === "home" && activeSurface !== "discovery") || workspacePage === "groups" ? "text-cyan-300" : "text-slate-400")}>
           <Home size={23} /> Home
         </button>
         <button type="button" onClick={() => navigate("community-discover")} aria-current={activeSurface === "discovery" ? "page" : undefined} className={"flex min-w-0 flex-col items-center justify-center gap-1 rounded-2xl py-2 text-xs font-black " + (activeSurface === "discovery" ? "text-cyan-700 dark:text-cyan-300" : "text-slate-400")}>
