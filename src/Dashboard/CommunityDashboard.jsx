@@ -1190,22 +1190,23 @@ export default function CommunityDashboard({
     })[workspacePage] || "Community";
 
     const isNetworksPage = workspacePage === "groups";
+    const isChatsPage = workspacePage === "chats";
 
     return (
-      <header className={isNetworksPage
+      <header className={isNetworksPage || isChatsPage
         ? "mb-5 border-0 bg-transparent p-0 shadow-none"
         : "mb-3 rounded-[22px] border border-slate-200/90 bg-white p-3 shadow-sm shadow-slate-950/[0.03] dark:border-white/[0.08] dark:bg-[#0d1729]"
       }>
         <div className="flex flex-wrap items-center gap-3">
           <button type="button" onClick={() => navigate("community-home")} className="flex min-w-0 shrink-0 items-center gap-2.5 text-left" aria-label="Return to Community home">
-            <img src="/Logo.png" alt="" className={"rounded-xl border border-slate-200 object-contain p-1 dark:border-white/10 " + (isNetworksPage ? "h-10 w-10" : "h-9 w-9")} />
+            <img src="/Logo.png" alt="" className={"rounded-[24px] border border-cyan-300/30 object-contain p-2 shadow-[0_0_22px_rgba(6,182,212,.15)] " + (isChatsPage ? "h-[88px] w-[88px]" : isNetworksPage ? "h-10 w-10" : "h-9 w-9")} />
             <span className="min-w-0">
               <span className="block text-[10px] font-extrabold uppercase tracking-[0.16em] text-cyan-700 dark:text-cyan-300">JUMUIYA</span>
-              <span className={"block max-w-[150px] truncate font-black text-white " + (isNetworksPage ? "text-[17px]" : "text-sm text-slate-950 dark:text-white")}>{workspaceTitle}</span>
+              <span className={"block max-w-[150px] truncate font-black text-white " + (isChatsPage ? "text-[38px] leading-none tracking-tight" : isNetworksPage ? "text-[17px]" : "text-sm text-slate-950 dark:text-white")}>{workspaceTitle}</span>
             </span>
           </button>
 
-          <form onSubmit={submitDiscovery} className={"order-3 flex min-w-0 w-full items-center gap-2 rounded-full border px-4 dark:border-white/[0.08] dark:bg-[#07111e] " + (isNetworksPage ? "min-h-[66px] border-white/[0.09] bg-[#071326] py-2" : "border-slate-200 bg-slate-50 py-1.5 md:order-none md:ml-2 md:w-auto md:flex-1")}>
+          {!isChatsPage ? <form onSubmit={submitDiscovery} className={"order-3 flex min-w-0 w-full items-center gap-2 rounded-full border px-4 dark:border-white/[0.08] dark:bg-[#07111e] " + (isNetworksPage ? "min-h-[66px] border-white/[0.09] bg-[#071326] py-2" : "border-slate-200 bg-slate-50 py-1.5 md:order-none md:ml-2 md:w-auto md:flex-1")}>
             <Search size={isNetworksPage ? 20 : 15} className="shrink-0 text-slate-400" />
             <input
               type="search"
@@ -1224,12 +1225,13 @@ export default function CommunityDashboard({
             <button type="submit" className={"hidden h-8 shrink-0 items-center gap-1 rounded-lg bg-slate-950 px-2.5 text-[10px] font-black text-white dark:bg-cyan-400 dark:text-slate-950 " + (isNetworksPage ? "" : "sm:inline-flex")}>
               <Search size={12} /> Search
             </button>
-          </form>
+          </form> : null}
 
-          <div className="ml-auto flex shrink-0 items-center gap-2"><button type="button" onClick={() => navigate("community-notifications")} aria-label="Open notifications" title="Notifications" className={"flex items-center justify-center border text-slate-300 transition hover:border-cyan-400 dark:border-white/10 " + (isNetworksPage ? "h-14 w-14 rounded-[20px] bg-[#0c1930]" : "h-9 w-9 rounded-xl border-slate-200 text-slate-600")}>
-              <Bell size={16} />
+          <div className="ml-auto flex shrink-0 items-center gap-2"><button type="button" onClick={() => navigate("community-notifications")} aria-label="Open notifications" title="Notifications" className={"flex items-center justify-center border text-slate-300 transition hover:border-cyan-400 dark:border-white/10 " + (isChatsPage ? "relative h-[70px] w-[70px] rounded-[22px] bg-[#0c1930]" : isNetworksPage ? "h-14 w-14 rounded-[20px] bg-[#0c1930]" : "h-9 w-9 rounded-xl border-slate-200 text-slate-600")}>
+              <Bell size={isChatsPage ? 27 : 16} />
+              {isChatsPage ? <span className="absolute right-3 top-2 h-4 w-4 rounded-full bg-cyan-400 ring-2 ring-[#0c1930]" /> : null}
             </button>
-            <button type="button" onClick={() => navigate("community-me")} aria-label="Open my profile" title="My space" className={"flex items-center justify-center overflow-hidden rounded-full border-2 border-cyan-500/70 bg-slate-100 dark:bg-slate-800 " + (isNetworksPage ? "h-14 w-14" : "h-9 w-9")}>
+            <button type="button" onClick={() => navigate("community-me")} aria-label="Open my profile" title="My space" className={"flex items-center justify-center overflow-hidden rounded-full border-2 border-cyan-500/70 bg-slate-100 dark:bg-slate-800 " + (isChatsPage ? "h-[70px] w-[70px] text-xl" : isNetworksPage ? "h-14 w-14" : "h-9 w-9")}>
               {communityProfile?.avatar_url ? (
                 <img src={communityProfile?.avatar_url} alt="" className="h-full w-full object-cover" />
               ) : (
@@ -1237,8 +1239,8 @@ export default function CommunityDashboard({
               )}
             </button>
             <div className="relative">
-              <button type="button" onClick={() => setBackMenuOpen((open) => !open)} aria-expanded={backMenuOpen} aria-haspopup="menu" aria-label="Open RevelaCode hubs" title="RevelaCode hubs" className={"flex items-center justify-center text-slate-300 transition hover:border-cyan-400 dark:border-white/10 " + (isNetworksPage ? "h-14 w-14 rounded-[20px] border border-white/10 bg-[#0c1930]" : "h-9 w-9 rounded-xl border border-slate-200 text-slate-600")}>
-                <Menu size={16} />
+              <button type="button" onClick={() => setBackMenuOpen((open) => !open)} aria-expanded={backMenuOpen} aria-haspopup="menu" aria-label="Open RevelaCode hubs" title="RevelaCode hubs" className={"flex items-center justify-center text-slate-300 transition hover:border-cyan-400 dark:border-white/10 " + (isChatsPage ? "h-[70px] w-[70px] rounded-[22px] border border-white/10 bg-[#0c1930]" : isNetworksPage ? "h-14 w-14 rounded-[20px] border border-white/10 bg-[#0c1930]" : "h-9 w-9 rounded-xl border border-slate-200 text-slate-600")}>
+                <Menu size={isChatsPage ? 28 : 16} />
               </button>
               {backMenuOpen ? (
                 <>
@@ -1874,8 +1876,9 @@ export default function CommunityDashboard({
           </span>
           Create
         </button>
-        <button type="button" onClick={() => navigate("community-chats")} data-demo="community-chat-nav" aria-current={workspacePage === "chats" ? "page" : undefined} className={"flex min-w-0 flex-col items-center justify-center gap-1 rounded-2xl py-2 text-xs font-black " + (workspacePage === "chats" ? "text-cyan-700 dark:text-cyan-300" : "text-slate-400")}>
+        <button type="button" onClick={() => navigate("community-chats")} data-demo="community-chat-nav" aria-current={workspacePage === "chats" ? "page" : undefined} className={"flex min-w-0 flex-col items-center justify-center gap-1 rounded-2xl py-2 text-xs font-black " + (workspacePage === "chats" ? "text-cyan-300" : "text-slate-400")}>
           <MessageCircle size={23} /> Chats
+          {workspacePage === "chats" ? <span className="h-1.5 w-1.5 rounded-full bg-cyan-400" /> : null}
         </button>
         <button type="button" onClick={() => navigate("community-me")} aria-current={workspacePage === "me" ? "page" : undefined} className={"flex min-w-0 flex-col items-center justify-center gap-1 rounded-2xl py-2 text-xs font-black " + (workspacePage === "me" ? "text-cyan-700 dark:text-cyan-300" : "text-slate-400")}>
           <User size={23} /> My space
