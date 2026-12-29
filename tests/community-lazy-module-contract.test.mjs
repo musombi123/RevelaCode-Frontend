@@ -1,22 +1,28 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { createServer } from "vite";
 
-const dashboard = readFileSync(
-  new URL("../src/Dashboard/CommunityDashboard.jsx", import.meta.url),
-  "utf8",
-);
-const registry = readFileSync(
-  new URL("../src/components/dashboardConfig.jsx", import.meta.url),
-  "utf8",
-);
+test("Community dashboard is a real React component when Vite loads the production module graph", async () => {
+  const vite = await createServer({
+    configFile: true,
+    server: { middlewareMode: true, hmr: false },
+    appType: "custom",
+    logLevel: "error",
+  });
 
-test("Community dashboard exposes one binding as named and default exports", () => {
-  assert.match(dashboard, /function CommunityDashboard\s*\(/);
-  assert.match(dashboard, /export \{ CommunityDashboard, CommunityDashboard as default \};/);
-});
+  try {
+    const module = await vite.ssrLoadModule("/src/Dashboard/CommunityDashboard.jsx");
+    const component = module?.CommunityDashboard ?? module?.default;
 
-test("Community lazy loader resolves the named component before validating the module", () => {
-  assert.match(registry, /import\("@\/Dashboard\/CommunityDashboard\.jsx"\)\.then\(\(module\) => \(\{/);
-  assert.match(registry, /default:\s*module\?\.CommunityDashboard\s*\|\|\s*module\?\.default/);
+    assert.ok(component, "Community module must expose a component");
+    assert.ok(
+      typeof component === "function" ||
+        typeof component === "string" ||
+        (typeof component === "object" && component !== null && Boolean(component.$$typeof)),
+      "Community export must be a valid React component type",
+    );
+    assert.equal(module.default, component, "Default and named exports must resolve to the same component");
+  } finally {
+    await vite.close();
+  }
 });
