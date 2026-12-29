@@ -15,6 +15,8 @@ on:
     paths:
       - "src/components/dashboardConfig.jsx"
       - "src/Dashboard/Community/**"
+      - "src/Dashboard/CommunityDashboard.jsx"
+      - "tests/community-lazy-module-contract.test.mjs"
       - ".github/workflows/dashboard-lazy-validation.yml"
       - "package.json"
       - "package-lock.json"
