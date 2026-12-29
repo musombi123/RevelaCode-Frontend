@@ -126,9 +126,12 @@ function normalizeLazyModule(module, name) {
     return module;
   }
 
-  return lazyModuleFallback(name, new TypeError(
+  // Treat an invalid module shape as a failed chunk load. Returning a fallback
+  // here would mark the lazy import as successful and skip the stale-chunk
+  // retry / one-time fresh-document reload below.
+  throw new TypeError(
     `Expected import("${name}") to resolve to a module whose default export is a React component; received ${module == null ? String(module) : typeof module.default}.`
-  ));
+  );
 }
 
 function safeLazy(importFn, name) {
