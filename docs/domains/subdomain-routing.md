@@ -23,7 +23,7 @@ The API serves public pages from the existing `jumuiya_community_posts`, `jumuiy
 
 ## DNS and hosting activation
 
-Repository code cannot create DNS records, add hostnames to Render/Netlify, issue a TLS certificate, or change the domain owner’s DNS panel. Those are required for real traffic.
+Repository code cannot create DNS records, add hostnames to Render, issue a TLS certificate, or change the domain owner’s DNS panel. Those are required for real traffic.
 
 If the production frontend is the existing Render service `revelacode-frontend.onrender.com`, use the exact target hostname shown in that Render service's dashboard:
 
@@ -48,7 +48,7 @@ Use the exact Render-provided target if it differs. A TTL of 300 seconds or the 
 
 5. Merge the related backend change ([RevelaCode-Backend PR #26](https://github.com/musombi123/RevelaCode-Backend/pull/26)) so the API explicitly allows the four exact HTTPS origins in its CORS allowlist and serves the public Community read endpoints. This uses an explicit origin list, not a wildcard. The frontend can be built and deployed before DNS is live, but the public pages cannot load data until the backend change is deployed.
 
-If the live frontend is hosted somewhere other than that Render service, add the four hostnames to the actual production frontend host and use its documented DNS target instead. Do not point the subdomains at the Netlify *deploy-preview* hostname.
+If the live frontend is hosted somewhere other than that Render service, add the four hostnames to the actual production frontend host and use its documented DNS target instead.
 
 ## Release checklist
 
