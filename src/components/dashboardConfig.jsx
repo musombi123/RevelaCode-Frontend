@@ -52,26 +52,61 @@ import { ErrorBoundary } from "./common/ErrorBoundary.jsx";
 ====================================================== */
 
 function lazyModuleFallback(name, error) {
-  console.error(`Lazy dashboard module "${name}" did not provide a usable default export.`, error);
+  const reason = error instanceof Error
+    ? `${error.name}: ${error.message}`
+    : String(error || "Unknown lazy-module failure");
+  const diagnostic = {
+    workspace: name,
+    reason,
+    timestamp: new Date().toISOString(),
+    path: typeof window !== "undefined" ? window.location.pathname : "",
+  };
+
+  // Keep the original cause visible in both the browser console and the
+  // fallback itself. This identifies the failing workspace instead of
+  // presenting an untraceable generic loading message.
+  console.error("[RevelaCode workspace loader]", diagnostic, error);
+  if (typeof window !== "undefined") {
+    window.__REVELACODE_LAZY_FAILURE__ = diagnostic;
+  }
 
   return {
     default: function LazyDashboardUnavailable() {
+      const retry = () => {
+        try {
+          sessionStorage.removeItem(`revelacode-chunk-reload:${name}`);
+        } catch {}
+        const refreshUrl = new URL(window.location.href);
+        refreshUrl.searchParams.set("__revela_chunk_refresh", String(Date.now()));
+        window.location.replace(refreshUrl.toString());
+      };
+
       return (
         <section
           role="alert"
+          data-workspace-load-failure={name}
           className="mx-auto my-6 max-w-2xl rounded-2xl border border-amber-300/40 bg-amber-50 p-5 text-amber-950 dark:border-amber-500/20 dark:bg-amber-950/20 dark:text-amber-100"
         >
           <h2 className="text-sm font-bold">{name} is temporarily unavailable</h2>
           <p className="mt-2 text-sm leading-6">
             This workspace could not be loaded. The rest of RevelaCode is still available.
-            Refresh the page to try again.
+            Try loading this workspace again.
           </p>
+          <details className="mt-3 rounded-xl border border-amber-300/50 bg-white/60 p-3 text-xs dark:border-amber-500/20 dark:bg-black/10">
+            <summary className="cursor-pointer font-semibold">Technical diagnostics</summary>
+            <dl className="mt-2 space-y-1 break-words">
+              <dt className="font-bold">Workspace</dt>
+              <dd>{name}</dd>
+              <dt className="mt-2 font-bold">Failure</dt>
+              <dd>{reason}</dd>
+            </dl>
+          </details>
           <button
             type="button"
-            onClick={() => window.location.reload()}
+            onClick={retry}
             className="mt-4 rounded-xl bg-amber-700 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-800"
           >
-            Reload workspace
+            Retry workspace
           </button>
         </section>
       );
@@ -79,13 +114,20 @@ function lazyModuleFallback(name, error) {
   };
 }
 
+function isValidLazyComponent(component) {
+  if (typeof component === "function" || typeof component === "string") return true;
+  if (!component || typeof component !== "object") return false;
+  // React.memo and React.forwardRef are object-shaped component types.
+  return Boolean(component.$typeof);
+}
+
 function normalizeLazyModule(module, name) {
-  if (module && typeof module === "object" && module.default != null) {
+  if (module && typeof module === "object" && isValidLazyComponent(module.default)) {
     return module;
   }
 
   return lazyModuleFallback(name, new TypeError(
-    `Expected import("${name}") to resolve to a module with a non-null default export.`
+    `Expected import("${name}") to resolve to a module whose default export is a React component; received ${module == null ? String(module) : typeof module.default}.`
   ));
 }
 
