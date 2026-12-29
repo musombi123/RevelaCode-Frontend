@@ -1189,19 +1189,24 @@ export default function CommunityDashboard({
       me: "My space",
     })[workspacePage] || "Community";
 
+    const isNetworksPage = workspacePage === "groups";
+
     return (
-      <header className="mb-3 rounded-[22px] border border-slate-200/90 bg-white p-3 shadow-sm shadow-slate-950/[0.03] dark:border-white/[0.08] dark:bg-[#0d1729]">
+      <header className={isNetworksPage
+        ? "mb-5 border-0 bg-transparent p-0 shadow-none"
+        : "mb-3 rounded-[22px] border border-slate-200/90 bg-white p-3 shadow-sm shadow-slate-950/[0.03] dark:border-white/[0.08] dark:bg-[#0d1729]"
+      }>
         <div className="flex flex-wrap items-center gap-3">
           <button type="button" onClick={() => navigate("community-home")} className="flex min-w-0 shrink-0 items-center gap-2.5 text-left" aria-label="Return to Community home">
-            <img src="/Logo.png" alt="" className="h-9 w-9 rounded-xl border border-slate-200 object-contain p-1 dark:border-white/10" />
+            <img src="/Logo.png" alt="" className={"rounded-xl border border-slate-200 object-contain p-1 dark:border-white/10 " + (isNetworksPage ? "h-10 w-10" : "h-9 w-9")} />
             <span className="min-w-0">
               <span className="block text-[10px] font-extrabold uppercase tracking-[0.16em] text-cyan-700 dark:text-cyan-300">JUMUIYA</span>
-              <span className="block max-w-[150px] truncate text-sm font-black text-slate-950 dark:text-white">{workspaceTitle}</span>
+              <span className={"block max-w-[150px] truncate font-black text-white " + (isNetworksPage ? "text-[17px]" : "text-sm text-slate-950 dark:text-white")}>{workspaceTitle}</span>
             </span>
           </button>
 
-          <form onSubmit={submitDiscovery} className="order-3 flex min-w-0 w-full items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 dark:border-white/[0.08] dark:bg-[#07111e] md:order-none md:ml-2 md:w-auto md:flex-1">
-            <Search size={15} className="shrink-0 text-slate-400" />
+          <form onSubmit={submitDiscovery} className={"order-3 flex min-w-0 w-full items-center gap-2 rounded-full border px-4 dark:border-white/[0.08] dark:bg-[#07111e] " + (isNetworksPage ? "min-h-[66px] border-white/[0.09] bg-[#071326] py-2" : "border-slate-200 bg-slate-50 py-1.5 md:order-none md:ml-2 md:w-auto md:flex-1")}>
+            <Search size={isNetworksPage ? 20 : 15} className="shrink-0 text-slate-400" />
             <input
               type="search"
               value={discoveryQuery}
@@ -1209,7 +1214,7 @@ export default function CommunityDashboard({
               maxLength={100}
               placeholder="Search people, groups, posts or topics…"
               aria-label="Search Community"
-              className="h-8 min-w-0 flex-1 bg-transparent text-xs text-slate-800 outline-none placeholder:text-slate-400 dark:text-white"
+              className={"min-w-0 flex-1 bg-transparent outline-none placeholder:text-slate-500 dark:text-white " + (isNetworksPage ? "h-11 text-[15px]" : "h-8 text-xs text-slate-800 placeholder:text-slate-400")}
             />
             {discoveryQuery ? (
               <button type="button" onClick={() => setDiscoveryQuery("")} aria-label="Clear search" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-200 dark:hover:bg-white/10">
@@ -1221,10 +1226,10 @@ export default function CommunityDashboard({
             </button>
           </form>
 
-          <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2"><button type="button" onClick={() => navigate("community-notifications")} aria-label="Open notifications" title="Notifications" className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-600 transition hover:border-cyan-400 dark:border-white/10 dark:text-slate-300">
+          <div className="ml-auto flex shrink-0 items-center gap-2"><button type="button" onClick={() => navigate("community-notifications")} aria-label="Open notifications" title="Notifications" className={"flex items-center justify-center border text-slate-300 transition hover:border-cyan-400 dark:border-white/10 " + (isNetworksPage ? "h-14 w-14 rounded-[20px] bg-[#0c1930]" : "h-9 w-9 rounded-xl border-slate-200 text-slate-600")}>
               <Bell size={16} />
             </button>
-            <button type="button" onClick={() => navigate("community-me")} aria-label="Open my profile" title="My space" className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border-2 border-cyan-500/50 bg-slate-100 dark:bg-slate-800">
+            <button type="button" onClick={() => navigate("community-me")} aria-label="Open my profile" title="My space" className={"flex items-center justify-center overflow-hidden rounded-full border-2 border-cyan-500/70 bg-slate-100 dark:bg-slate-800 " + (isNetworksPage ? "h-14 w-14" : "h-9 w-9")}>
               {communityProfile?.avatar_url ? (
                 <img src={communityProfile?.avatar_url} alt="" className="h-full w-full object-cover" />
               ) : (
@@ -1232,7 +1237,7 @@ export default function CommunityDashboard({
               )}
             </button>
             <div className="relative">
-              <button type="button" onClick={() => setBackMenuOpen((open) => !open)} aria-expanded={backMenuOpen} aria-haspopup="menu" aria-label="Open RevelaCode hubs" title="RevelaCode hubs" className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-600 transition hover:border-cyan-400 dark:border-white/10 dark:text-slate-300">
+              <button type="button" onClick={() => setBackMenuOpen((open) => !open)} aria-expanded={backMenuOpen} aria-haspopup="menu" aria-label="Open RevelaCode hubs" title="RevelaCode hubs" className={"flex items-center justify-center text-slate-300 transition hover:border-cyan-400 dark:border-white/10 " + (isNetworksPage ? "h-14 w-14 rounded-[20px] border border-white/10 bg-[#0c1930]" : "h-9 w-9 rounded-xl border border-slate-200 text-slate-600")}>
                 <Menu size={16} />
               </button>
               {backMenuOpen ? (
@@ -1843,7 +1848,7 @@ export default function CommunityDashboard({
         </aside>
       </div>
 
-      {typeof onOpenAI === "function" && (
+      {typeof onOpenAI === "function" && workspacePage !== "groups" && (
         <button
           type="button"
           onClick={() => onOpenAI({ contextType: "community", contextData: { surface: workspacePage, discoveryMode: activeSurface } })}
@@ -1856,24 +1861,24 @@ export default function CommunityDashboard({
       )}
 
       {/* Floating phone navigation dock */}
-      <nav aria-label="Jumuiya Community navigation" className="fixed inset-x-3 bottom-[max(10px,env(safe-area-inset-bottom))] z-[90] mx-auto grid w-auto max-w-[440px] grid-cols-5 items-end gap-1 rounded-[24px] border border-slate-200/90 bg-white/95 p-2 shadow-2xl shadow-slate-950/20 backdrop-blur-xl dark:border-white/[0.09] dark:bg-[#101c2e]/95 lg:hidden">
-        <button type="button" onClick={() => navigate("community-home")} aria-current={workspacePage === "home" && activeSurface !== "discovery" ? "page" : undefined} className={"flex min-w-0 flex-col items-center justify-center gap-1 rounded-2xl py-2 text-xs font-black " + (workspacePage === "home" && activeSurface !== "discovery" ? "text-cyan-700 dark:text-cyan-300" : "text-slate-400")}>
-          <Home size={18} /> Home
+      <nav aria-label="Jumuiya Community navigation" className="fixed inset-x-3 bottom-[max(10px,env(safe-area-inset-bottom))] z-[90] mx-auto grid w-auto max-w-[680px] grid-cols-5 items-end gap-1 rounded-[34px] border border-white/[0.09] bg-[#101c2e]/95 px-2 py-3 shadow-2xl shadow-black/40 backdrop-blur-xl lg:hidden">
+        <button type="button" onClick={() => navigate("community-home")} aria-current={workspacePage === "home" && activeSurface !== "discovery" ? "page" : undefined} className={"flex min-w-0 flex-col items-center justify-center gap-1 rounded-2xl py-2 text-xs font-black " + ((workspacePage === "home" && activeSurface !== "discovery") || workspacePage === "groups" ? "text-cyan-300" : "text-slate-400")}>
+          <Home size={23} /> Home
         </button>
         <button type="button" onClick={() => navigate("community-discover")} aria-current={activeSurface === "discovery" ? "page" : undefined} className={"flex min-w-0 flex-col items-center justify-center gap-1 rounded-2xl py-2 text-xs font-black " + (activeSurface === "discovery" ? "text-cyan-700 dark:text-cyan-300" : "text-slate-400")}>
-          <Compass size={18} /> Discover
+          <Compass size={23} /> Discover
         </button>
         <button type="button" onClick={openComposer} aria-label="Create a Community post" className="flex min-w-0 flex-col items-center justify-center gap-1 pb-1 text-xs font-black text-cyan-700 dark:text-cyan-300">
-          <span className="-mt-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-cyan-500 text-slate-950 shadow-lg shadow-cyan-600/25 transition active:scale-95">
-            <Plus size={25} strokeWidth={2.5} />
+          <span className="-mt-8 flex h-[96px] w-[100px] items-center justify-center rounded-[28px] bg-[#08b9d2] text-white shadow-[0_12px_34px_rgba(0,190,220,.28)] transition active:scale-95">
+            <Plus size={38} strokeWidth={2.5} />
           </span>
           Create
         </button>
         <button type="button" onClick={() => navigate("community-chats")} data-demo="community-chat-nav" aria-current={workspacePage === "chats" ? "page" : undefined} className={"flex min-w-0 flex-col items-center justify-center gap-1 rounded-2xl py-2 text-xs font-black " + (workspacePage === "chats" ? "text-cyan-700 dark:text-cyan-300" : "text-slate-400")}>
-          <MessageCircle size={18} /> Chats
+          <MessageCircle size={23} /> Chats
         </button>
         <button type="button" onClick={() => navigate("community-me")} aria-current={workspacePage === "me" ? "page" : undefined} className={"flex min-w-0 flex-col items-center justify-center gap-1 rounded-2xl py-2 text-xs font-black " + (workspacePage === "me" ? "text-cyan-700 dark:text-cyan-300" : "text-slate-400")}>
-          <User size={18} /> My space
+          <User size={23} /> My space
         </button>
       </nav>
 
