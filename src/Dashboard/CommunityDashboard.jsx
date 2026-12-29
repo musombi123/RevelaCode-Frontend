@@ -511,7 +511,7 @@ function MarketplaceListingCard({ listing }) {
 // MAIN DASHBOARD
 // ============================================================
 
-export default function CommunityDashboard({
+export function CommunityDashboard({
   onNavigate,
   onOpenAI,
 }) {
@@ -1934,3 +1934,6 @@ export default function CommunityDashboard({
     </div>
   );
 }
+
+// Expose both named and default exports for reliable lazy-module interop.
+export default CommunityDashboard;
