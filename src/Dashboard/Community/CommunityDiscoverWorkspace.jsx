@@ -3,7 +3,7 @@ import {
   ArrowRight, Briefcase, CalendarDays, CheckCircle2, ChevronRight, Clock3,
   Compass, Filter, GraduationCap, HeartHandshake, MapPin, MessageCircle,
   RefreshCw, Search, ShieldCheck, ShoppingBag, SlidersHorizontal, Sparkles,
-  Store, Tag, Users, UserRound, X,
+  Store, Tag, Users, X,
 } from "lucide-react";
 import { getCommunityMediaItems } from "@/Dashboard/Community/CommunityMediaCards.jsx";
 import { useJumuiyaApi } from "@/services/jumuiyaApi.jsx";
