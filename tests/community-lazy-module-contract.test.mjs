@@ -11,9 +11,9 @@ const registry = readFileSync(
   "utf8",
 );
 
-test("Community dashboard exposes both default and named React component exports", () => {
-  assert.match(dashboard, /export default function CommunityDashboard\s*\(/);
-  assert.match(dashboard, /export \{ CommunityDashboard \};/);
+test("Community dashboard exposes one binding as named and default exports", () => {
+  assert.match(dashboard, /function CommunityDashboard\\s*\\(/);
+  assert.match(dashboard, /export \\{ CommunityDashboard, CommunityDashboard as default \\};/);
 });
 
 test("Community lazy loader resolves the named component before validating the module", () => {
