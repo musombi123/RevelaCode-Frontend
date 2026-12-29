@@ -211,7 +211,10 @@ const GROUP_COVER_IMAGES = {
 };
 
 function getGroupCover(group) {
-  return group?.cover_image || group?.image_url || GROUP_COVER_IMAGES[group?.category] || GROUP_COVER_IMAGES.community;
+  const supplied = group?.cover_image?.url || group?.cover_image || group?.image_url;
+  if (typeof supplied === "string" && supplied.trim()) return supplied;
+  const category = String(group?.category || "community").toLowerCase();
+  return GROUP_COVER_IMAGES[category] || GROUP_COVER_IMAGES.community;
 }
 
 function GroupCard({ group, busy, onOpen, onToggleMembership }) {
