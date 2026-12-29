@@ -5,6 +5,8 @@ on:
     paths:
       - "src/components/dashboardConfig.jsx"
       - "src/Dashboard/Community/**"
+      - "src/Dashboard/CommunityDashboard.jsx"
+      - "tests/community-lazy-module-contract.test.mjs"
       - ".github/workflows/dashboard-lazy-validation.yml"
       - "package.json"
       - "package-lock.json"
@@ -40,6 +42,9 @@ jobs:
 
       - name: Install locked dependencies
         run: npm ci
+
+      - name: Verify Community lazy-module contract
+        run: node --test tests/community-lazy-module-contract.test.mjs
 
       - name: Build production frontend
         run: npm run build
