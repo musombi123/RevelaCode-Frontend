@@ -51,20 +51,58 @@ import { ErrorBoundary } from "./common/ErrorBoundary.jsx";
    HARDENED SAFE LAZY LOADING
 ====================================================== */
 
+function lazyModuleFallback(name, error) {
+  console.error(`Lazy dashboard module "${name}" did not provide a usable default export.`, error);
+
+  return {
+    default: function LazyDashboardUnavailable() {
+      return (
+        <section
+          role="alert"
+          className="mx-auto my-6 max-w-2xl rounded-2xl border border-amber-300/40 bg-amber-50 p-5 text-amber-950 dark:border-amber-500/20 dark:bg-amber-950/20 dark:text-amber-100"
+        >
+          <h2 className="text-sm font-bold">{name} is temporarily unavailable</h2>
+          <p className="mt-2 text-sm leading-6">
+            This workspace could not be loaded. The rest of RevelaCode is still available.
+            Refresh the page to try again.
+          </p>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="mt-4 rounded-xl bg-amber-700 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-800"
+          >
+            Reload workspace
+          </button>
+        </section>
+      );
+    },
+  };
+}
+
+function normalizeLazyModule(module, name) {
+  if (module && typeof module === "object" && module.default != null) {
+    return module;
+  }
+
+  return lazyModuleFallback(name, new TypeError(
+    `Expected import("${name}") to resolve to a module with a non-null default export.`
+  ));
+}
+
 function safeLazy(importFn, name) {
   const LazyComp = lazy(async () => {
     const retryKey = `revelacode-chunk-reload:${name}`;
     try {
       const module = await importFn();
       try { sessionStorage.removeItem(retryKey); } catch {}
-      return module;
+      return normalizeLazyModule(module, name);
     } catch (firstError) {
       console.error(`Lazy chunk failed for ${name}; retrying once.`, firstError);
       try {
         await new Promise((resolve) => window.setTimeout(resolve, 350));
         const module = await importFn();
         try { sessionStorage.removeItem(retryKey); } catch {}
-        return module;
+        return normalizeLazyModule(module, name);
       } catch (retryError) {
         let didReload = false;
         try {
@@ -80,7 +118,7 @@ function safeLazy(importFn, name) {
           window.location.replace(refreshUrl.toString());
         }
         console.error(`Lazy chunk retry failed for ${name}.`, retryError);
-        throw retryError;
+        return lazyModuleFallback(name, retryError);
       }
     }
   });
