@@ -1934,3 +1934,5 @@ export default function CommunityDashboard({
     </div>
   );
 }
+
+export { CommunityDashboard };
