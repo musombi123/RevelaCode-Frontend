@@ -1199,7 +1199,7 @@ export default function CommunityDashboard({
       }>
         <div className="flex flex-wrap items-center gap-3">
           <button type="button" onClick={() => navigate("community-home")} className="flex min-w-0 shrink-0 items-center gap-2.5 text-left" aria-label="Return to Community home">
-            <img src="/Logo.png" alt="" className={"rounded-[24px] border border-cyan-300/30 object-contain p-2 shadow-[0_0_22px_rgba(6,182,212,.15)] " + (isChatsPage ? "h-[88px] w-[88px]" : isNetworksPage ? "h-10 w-10" : "h-9 w-9")} />
+            <img src="/Logo.png" alt="" className={"rounded-[24px] border border-cyan-300/30 object-contain p-2 shadow-[0_0_22px_rgba(6,182,212,.15)] " + (isChatsPage ? "h-16 w-16" : isNetworksPage ? "h-10 w-10" : "h-9 w-9")} />
             <span className="min-w-0">
               <span className="block text-[10px] font-extrabold uppercase tracking-[0.16em] text-cyan-700 dark:text-cyan-300">JUMUIYA</span>
               <span className={"block max-w-[150px] truncate font-black text-white " + (isChatsPage ? "text-[38px] leading-none tracking-tight" : isNetworksPage ? "text-[17px]" : "text-sm text-slate-950 dark:text-white")}>{workspaceTitle}</span>
@@ -1227,19 +1227,19 @@ export default function CommunityDashboard({
             </button>
           </form> : null}
 
-          <div className="ml-auto flex shrink-0 items-center gap-2"><button type="button" onClick={() => navigate("community-notifications")} aria-label="Open notifications" title="Notifications" className={"flex items-center justify-center border text-slate-300 transition hover:border-cyan-400 dark:border-white/10 " + (isChatsPage ? "relative h-[70px] w-[70px] rounded-[22px] bg-[#0c1930]" : isNetworksPage ? "h-14 w-14 rounded-[20px] bg-[#0c1930]" : "h-9 w-9 rounded-xl border-slate-200 text-slate-600")}>
+          <div className="ml-auto flex shrink-0 items-center gap-2"><button type="button" onClick={() => navigate("community-notifications")} aria-label="Open notifications" title="Notifications" className={"flex items-center justify-center border text-slate-300 transition hover:border-cyan-400 dark:border-white/10 " + (isChatsPage ? "relative h-[58px] w-[58px] rounded-[19px] bg-[#0c1930]" : isNetworksPage ? "h-14 w-14 rounded-[20px] bg-[#0c1930]" : "h-9 w-9 rounded-xl border-slate-200 text-slate-600")}>
               <Bell size={isChatsPage ? 27 : 16} />
               {isChatsPage ? <span className="absolute right-3 top-2 h-4 w-4 rounded-full bg-cyan-400 ring-2 ring-[#0c1930]" /> : null}
             </button>
-            <button type="button" onClick={() => navigate("community-me")} aria-label="Open my profile" title="My space" className={"flex items-center justify-center overflow-hidden rounded-full border-2 border-cyan-500/70 bg-slate-100 dark:bg-slate-800 " + (isChatsPage ? "h-[70px] w-[70px] text-xl" : isNetworksPage ? "h-14 w-14" : "h-9 w-9")}>
+            <button type="button" onClick={() => navigate("community-me")} aria-label="Open my profile" title="My space" className={"flex items-center justify-center overflow-hidden rounded-full border-2 border-cyan-500/70 bg-slate-100 dark:bg-slate-800 " + (isChatsPage ? "h-[58px] w-[58px] text-lg" : isNetworksPage ? "h-14 w-14" : "h-9 w-9")}>
               {communityProfile?.avatar_url ? (
                 <img src={communityProfile?.avatar_url} alt="" className="h-full w-full object-cover" />
               ) : (
-                <span className="text-[10px] font-black text-slate-700 dark:text-white">{displayName.slice(0, 2).toUpperCase()}</span>
+                <span className={isChatsPage ? "text-[17px] font-black text-slate-700 dark:text-white" : "text-[10px] font-black text-slate-700 dark:text-white"}>{displayName.slice(0, 2).toUpperCase()}</span>
               )}
             </button>
             <div className="relative">
-              <button type="button" onClick={() => setBackMenuOpen((open) => !open)} aria-expanded={backMenuOpen} aria-haspopup="menu" aria-label="Open RevelaCode hubs" title="RevelaCode hubs" className={"flex items-center justify-center text-slate-300 transition hover:border-cyan-400 dark:border-white/10 " + (isChatsPage ? "h-[70px] w-[70px] rounded-[22px] border border-white/10 bg-[#0c1930]" : isNetworksPage ? "h-14 w-14 rounded-[20px] border border-white/10 bg-[#0c1930]" : "h-9 w-9 rounded-xl border border-slate-200 text-slate-600")}>
+              <button type="button" onClick={() => setBackMenuOpen((open) => !open)} aria-expanded={backMenuOpen} aria-haspopup="menu" aria-label="Open RevelaCode hubs" title="RevelaCode hubs" className={"flex items-center justify-center text-slate-300 transition hover:border-cyan-400 dark:border-white/10 " + (isChatsPage ? "h-[58px] w-[58px] rounded-[19px] border border-white/10 bg-[#0c1930]" : isNetworksPage ? "h-14 w-14 rounded-[20px] border border-white/10 bg-[#0c1930]" : "h-9 w-9 rounded-xl border border-slate-200 text-slate-600")}>
                 <Menu size={isChatsPage ? 28 : 16} />
               </button>
               {backMenuOpen ? (
@@ -1482,7 +1482,7 @@ export default function CommunityDashboard({
   // ==========================================================
 
   return (
-    <div data-demo="community-overview" className={"min-h-[70vh] w-full " + (communityDark ? "dark bg-slate-950 text-slate-100" : "bg-slate-50 text-slate-900")}>
+    <div data-demo="community-overview" className={"min-h-screen w-full " + (workspacePage === "groups" || workspacePage === "chats" ? "dark bg-[#061022] text-slate-100" : communityDark ? "dark bg-slate-950 text-slate-100" : "bg-slate-50 text-slate-900")}>
       <div className="mx-auto grid w-full max-w-[1440px] grid-cols-1 gap-3 px-3 pb-28 pt-3 sm:px-4 lg:grid-cols-[196px_minmax(0,1fr)] lg:gap-4 xl:grid-cols-[204px_minmax(0,1fr)_280px]">
         {/* Desktop left rail */}
         <aside className="hidden min-w-0 lg:block">
