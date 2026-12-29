@@ -21,7 +21,6 @@ import {
   Send,
   ShieldCheck,
   SlidersHorizontal,
-  User,
   X,
 } from "lucide-react";
 import { createCommunityMattersAdapter } from "@/Dashboard/Community/mattersAdapter.js";
@@ -137,7 +136,6 @@ export default function CommunityMattersWorkspace({ api, currentUserId, onNaviga
   const [refreshing, setRefreshing] = useState(false);
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("open");
-  const [showAll, setShowAll] = useState(false);
   const [selectedMatter, setSelectedMatter] = useState(null);
   const [messages, setMessages] = useState([]);
   const [messagesLoading, setMessagesLoading] = useState(false);
@@ -373,7 +371,7 @@ export default function CommunityMattersWorkspace({ api, currentUserId, onNaviga
 
       <div className="mb-7 grid grid-cols-3 rounded-[24px] border border-white/[0.09] bg-[#0d1a30] p-2">
         {MATTER_STAGES.map((stage) => (
-          <button key={stage.value} type="button" onClick={() => { setStatusFilter(stage.value); setShowAll(false); }}
+          <button key={stage.value} type="button" onClick={() => setStatusFilter(stage.value)}
             aria-pressed={statusFilter === stage.value}
             className={"flex min-h-[62px] items-center justify-center gap-2 rounded-[19px] px-2 text-sm font-black transition " + (statusFilter === stage.value ? stage.value === "open" ? "bg-gradient-to-r from-cyan-400 to-teal-400 text-[#042239] shadow-[0_8px_24px_rgba(6,182,212,.2)]" : stage.value === "agreed" ? "bg-gradient-to-r from-emerald-500/90 to-teal-500/90 text-white" : "bg-gradient-to-r from-violet-500 to-indigo-500 text-white" : "text-slate-400")}>
             {stage.label}<span className={"rounded-xl px-2 py-1 text-xs " + (statusFilter === stage.value ? "bg-white/85 text-[#08243b]" : "bg-[#1b2c47] text-slate-200")}>{counts[stage.value]}</span>
