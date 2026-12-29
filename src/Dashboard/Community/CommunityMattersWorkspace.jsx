@@ -352,21 +352,11 @@ export default function CommunityMattersWorkspace({ api, currentUserId, onNaviga
 
   return (
     <section className="min-w-0 pb-32 text-white">
-      <div className="mb-5 flex items-center gap-3 rounded-[22px] border border-white/[0.09] bg-[#0d1a30] p-4">
-        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-cyan-300/30 bg-cyan-500/10 text-cyan-300"><MessageCircle size={24} /></div>
-        <div className="min-w-0 flex-1">
-          <p className="text-[10px] font-black uppercase tracking-[.2em] text-cyan-300">Jumuiya</p>
-          <h1 className="text-[21px] font-black leading-tight tracking-tight">Chats</h1>
-        </div>
-        <button type="button" onClick={() => void loadMatters(true)} disabled={refreshing} aria-label="Refresh chats" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-[#101f38] text-slate-300 disabled:opacity-50"><RefreshCw size={17} className={refreshing ? "animate-spin" : ""} /></button>
-        <button type="button" onClick={openNewChat} className="flex h-11 shrink-0 items-center gap-2 rounded-2xl bg-[#08b9d2] px-3 text-xs font-black text-[#032239]"><Plus size={17} /> New</button>
-      </div>
-
       <label className="mb-5 flex min-h-[66px] items-center gap-3 rounded-[20px] border border-white/[0.10] bg-[#071326] px-5 shadow-[0_12px_35px_rgba(0,0,0,.18)]">
         <Search size={23} className="shrink-0 text-slate-200" />
         <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search conversations…" aria-label="Search conversations"
           className="min-w-0 flex-1 bg-transparent text-[15px] text-white outline-none placeholder:text-slate-500" />
-        <SlidersHorizontal size={22} className="shrink-0 text-cyan-400" />
+        <button type="button" onClick={() => void loadMatters(true)} disabled={refreshing} aria-label="Refresh conversations" title="Refresh conversations" className="shrink-0 text-cyan-400 disabled:opacity-50"><SlidersHorizontal size={22} /></button>
       </label>
 
       <div className="mb-7 grid grid-cols-3 rounded-[24px] border border-white/[0.09] bg-[#0d1a30] p-2">
