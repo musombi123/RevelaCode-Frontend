@@ -804,9 +804,11 @@ const ElimuDashboard = safeLazy(
 const CommunityDashboard =
   safeLazy(
     () =>
-      import(
-        "@/Dashboard/CommunityDashboard.jsx"
-      ),
+      import("@/Dashboard/CommunityDashboard.jsx").then((module) => ({
+        ...module,
+        // Resolve the named component if a transformed chunk omits default interop.
+        default: module?.CommunityDashboard || module?.default,
+      })),
     "Community",
   );
 
