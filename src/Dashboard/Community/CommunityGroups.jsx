@@ -160,7 +160,7 @@ function EmptyState({
         flex flex-col items-center justify-center
         rounded-3xl border border-dashed border-slate-200
         bg-white px-6 py-12 text-center
-        dark:border-white/[0.08] dark:bg-[#0d1729]
+        dark:border-white/[0.08] dark:bg-[#0d1a30]
       "
     >
       <div
@@ -817,6 +817,7 @@ export default function CommunityGroups({
   const [groups, setGroups] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
+  const [showAllGroups, setShowAllGroups] = useState(false);
 
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -1159,9 +1160,9 @@ export default function CommunityGroups({
   // RENDER
   // ----------------------------------------------------------
 
-  const suggestedGroups = [...discoverGroups]
-    .sort((a, b) => Number(b.featured) - Number(a.featured) || b.members - a.members)
-    .slice(0, 4);
+  const sortedSuggestedGroups = [...discoverGroups]
+    .sort((a, b) => Number(b.featured) - Number(a.featured) || b.members - a.members);
+  const suggestedGroups = showAllGroups ? sortedSuggestedGroups : sortedSuggestedGroups.slice(0, 4);
 
   return (
     <>
@@ -1257,8 +1258,8 @@ export default function CommunityGroups({
         <section className="space-y-3">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-[21px] font-black tracking-tight text-white">Suggested networks</h2>
-            <button type="button" onClick={() => loadGroups({ quiet: true })} disabled={refreshing} className="inline-flex items-center gap-1.5 text-sm font-bold text-cyan-400 disabled:opacity-50">
-              See all <ChevronRight size={18} />
+            <button type="button" onClick={() => setShowAllGroups((current) => !current)} className="inline-flex items-center gap-1.5 text-sm font-bold text-cyan-400">
+              {showAllGroups ? "Show less" : "See all"} <ChevronRight size={18} className={showAllGroups ? "rotate-90" : ""} />
             </button>
           </div>
 
