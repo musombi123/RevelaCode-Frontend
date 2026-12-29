@@ -806,7 +806,10 @@ const CommunityDashboard =
     () =>
       import(
         "@/Dashboard/CommunityDashboard.jsx"
-      ),
+      ).then((module) => ({
+        ...module,
+        default: module.default || module.CommunityDashboard,
+      })),
     "Community",
   );
 
