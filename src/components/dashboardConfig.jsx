@@ -118,7 +118,7 @@ function isValidLazyComponent(component) {
   if (typeof component === "function" || typeof component === "string") return true;
   if (!component || typeof component !== "object") return false;
   // React.memo and React.forwardRef are object-shaped component types.
-  return Boolean(component.$typeof);
+  return Boolean(component.$$typeof);
 }
 
 function normalizeLazyModule(module, name) {
