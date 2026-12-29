@@ -203,136 +203,47 @@ function EmptyState({
 // GROUP CARD
 // ============================================================
 
-function GroupCard({
-  group,
-  busy,
-  onOpen,
-  onToggleMembership,
-}) {
-  const GroupIcon = getGroupIcon(group.category);
+const GROUP_COVER_IMAGES = {
+  community: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=900&q=85",
+  biashara: "https://images.unsplash.com/photo-1488459716781-31db52582fe9?auto=format&fit=crop&w=900&q=85",
+  shamba: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=900&q=85",
+  elimu: "https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=900&q=85",
+};
 
+function getGroupCover(group) {
+  return group?.cover_image || group?.image_url || GROUP_COVER_IMAGES[group?.category] || GROUP_COVER_IMAGES.community;
+}
+
+function GroupCard({ group, busy, onOpen, onToggleMembership }) {
   return (
-    <article
-      className="
-        flex h-full flex-col rounded-[22px] border
-        border-slate-200/90 bg-white p-4 shadow-sm
-        transition hover:-translate-y-0.5 hover:border-cyan-300/60 hover:shadow-md
-        dark:border-white/[0.08] dark:bg-[#0d1729]
-      "
-    >
-      <div className="flex items-start justify-between gap-3">
-        <div
-          className="
-            flex h-12 w-12 shrink-0 items-center justify-center
-            rounded-2xl bg-cyan-50 text-cyan-700
-            dark:bg-cyan-950/40 dark:text-cyan-400
-          "
-        >
-          <GroupIcon size={21} />
+    <article className="flex min-w-0 items-center gap-3 rounded-[20px] border border-white/[0.08] bg-[#0d1a30] p-2 shadow-[0_8px_24px_rgba(0,0,0,0.18)]">
+      <button type="button" onClick={() => onOpen?.(group)} className="h-[96px] w-[38%] max-w-[180px] shrink-0 overflow-hidden rounded-[14px] bg-slate-800" aria-label={"View " + group.name}>
+        <img src={getGroupCover(group)} alt="" loading="lazy" className="h-full w-full object-cover transition duration-300 hover:scale-105" />
+      </button>
+      <div className="min-w-0 flex-1 py-1">
+        <div className="flex items-center gap-1.5">
+          <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-500" />
+          <h3 className="truncate text-[15px] font-extrabold leading-5 text-white">{group.name}</h3>
         </div>
-
-        {group.featured && (
-          <span
-            className="
-              inline-flex items-center gap-1 rounded-full
-              bg-amber-50 px-2.5 py-1.5 text-[10px]
-              font-bold text-amber-700
-              dark:bg-amber-950/30 dark:text-amber-400
-            "
-          >
-            <Sparkles size={12} />
-            Featured
-          </span>
-        )}
-      </div>
-
-      <div className="mt-4 flex-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <h3 className="text-sm font-black leading-6 text-slate-900 dark:text-white">
-            {group.name}
-          </h3>
-
-          <span
-            className="
-              rounded-full bg-slate-100 px-2 py-1
-              text-[9px] font-bold text-slate-500
-              dark:bg-slate-800 dark:text-slate-400
-            "
-          >
-            {formatCategory(group.category)}
-          </span>
-        </div>
-
-        <p className="mt-2 line-clamp-3 text-xs leading-6 text-slate-500 dark:text-slate-400">
-          {group.description || "A community for people with shared interests."}
+        <p className="mt-1 flex items-center gap-1.5 text-xs font-medium text-slate-400">
+          <Users size={13} /> {formatNumber(group.members)} members
         </p>
-
-        <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-[10px] text-slate-500 dark:text-slate-400">
-          <span className="inline-flex items-center gap-1.5">
-            <Users size={13} />
-            {formatNumber(group.members)} members
-          </span>
-
-          <span className="inline-flex items-center gap-1.5">
-            <MessageCircle size={13} />
-            {formatNumber(group.posts)} posts
-          </span>
-
-          <span className="inline-flex items-center gap-1.5">
-            <MapPin size={13} />
-            {group.location}
-          </span>
+        <div className="mt-2 flex items-center gap-1.5" aria-label={formatCategory(group.category) + " network"}>
+          {[0, 1, 2, 3].map((item) => (
+            <span key={item} className={"flex h-7 w-7 items-center justify-center rounded-full border-2 border-[#0d1a30] text-[9px] font-black text-white " + ["bg-cyan-600", "bg-violet-600", "bg-emerald-600", "bg-amber-600"][item]}>
+              {["J", "M", "A", "K"][item]}
+            </span>
+          ))}
         </div>
       </div>
-
-      <div className="mt-5 flex gap-2 border-t border-slate-100 pt-4 dark:border-white/10">
-        <button
-          type="button"
-          onClick={() => { if (typeof onOpen === "function") onOpen(group); }}
-          className="
-            inline-flex min-h-10 flex-1 items-center
-            justify-center gap-1.5 rounded-xl border
-            border-slate-200 px-3 py-2 text-xs font-bold
-            text-slate-700 transition hover:bg-slate-50
-            dark:border-white/10 dark:text-slate-200
-            dark:hover:bg-white/5
-          "
-        >
-          View group
-          <ChevronRight size={14} />
-        </button>
-
-        <button
-          type="button"
-          disabled={busy}
-          onClick={() => { if (typeof onToggleMembership === "function") onToggleMembership(group); }}
-          className={`
-            inline-flex min-h-10 flex-1 items-center
-            justify-center gap-2 rounded-xl px-3 py-2
-            text-xs font-bold transition disabled:cursor-wait
-            disabled:opacity-60
-            ${
-              group.joined
-                ? "bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
-                : "bg-cyan-600 text-white hover:bg-cyan-700"
-            }
-          `}
-        >
-          {busy ? (
-            <Loader2 size={14} className="animate-spin" />
-          ) : group.joined ? (
-            <Check size={14} />
-          ) : (
-            <Plus size={14} />
-          )}
-
-          {busy
-            ? "Saving"
-            : group.joined
-              ? "Joined"
-              : "Join"}
-        </button>
-      </div>
+      <button
+        type="button"
+        disabled={busy}
+        onClick={() => onToggleMembership?.(group)}
+        className={"mr-1 inline-flex min-h-11 min-w-[76px] shrink-0 items-center justify-center rounded-[15px] px-3 text-xs font-extrabold text-[#032033] transition disabled:opacity-60 " + (group.joined ? "bg-slate-200 text-slate-800" : "bg-[#08b9d2] hover:bg-cyan-300")}
+      >
+        {busy ? <Loader2 size={15} className="animate-spin" /> : group.joined ? "Joined" : "Join"}
+      </button>
     </article>
   );
 }
@@ -1245,426 +1156,151 @@ export default function CommunityGroups({
   // RENDER
   // ----------------------------------------------------------
 
+  // RENDER
+  // ----------------------------------------------------------
+
+  const suggestedGroups = [...discoverGroups]
+    .sort((a, b) => Number(b.featured) - Number(a.featured) || b.members - a.members)
+    .slice(0, 4);
+
   return (
     <>
-      <div className="space-y-6 pb-10">
-        {/* HERO */}
-
+      <div className="space-y-5 pb-32 text-white">
+        {/* Community network discovery hero */}
         <section
-          className="
-            overflow-hidden rounded-[28px]
-            border border-cyan-400/20
-            bg-gradient-to-br from-[#071827]
-            via-[#0d2d43] to-[#07566a]
-            px-5 py-6 text-white shadow-xl
-            shadow-slate-950/30
-            dark:border-cyan-500/20
-            sm:px-7 sm:py-8
-          "
+          className="relative isolate min-h-[438px] overflow-hidden rounded-[30px] border border-cyan-400/20 bg-[#08263a] shadow-[0_18px_48px_rgba(0,0,0,0.28)]"
+          style={{
+            backgroundImage: "linear-gradient(90deg, rgba(3,25,42,.97) 0%, rgba(4,35,54,.86) 48%, rgba(4,27,43,.28) 100%), url('https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1400&q=90')",
+            backgroundPosition: "center",
+            backgroundSize: "cover",
+          }}
         >
-          <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-            <div className="max-w-2xl">
+          <div className="relative flex min-h-[438px] flex-col justify-between p-5 sm:p-7">
+            <div>
               <div className="flex items-center gap-3">
-                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/15">
-                  <Users size={21} />
-                </div>
-
-                <span className="text-xs font-bold uppercase tracking-[0.16em] text-cyan-50/90">
-                  Community Networks
+                <span className="flex h-14 w-14 items-center justify-center rounded-[18px] bg-white/15 text-white backdrop-blur-sm">
+                  <Users size={27} />
                 </span>
+                <span className="text-[11px] font-black uppercase tracking-[0.2em] text-cyan-100">Community networks</span>
               </div>
-
-              <h1 className="mt-4 text-2xl font-black tracking-tight sm:text-3xl">
+              <h1 className="mt-5 max-w-[470px] text-[30px] font-black leading-[1.12] tracking-tight text-white sm:text-4xl">
                 Find communities where you belong.
               </h1>
-
-              <p className="mt-3 max-w-xl text-sm leading-6 text-cyan-50/90">
-                Connect with people, exchange knowledge and
-                build something meaningful together across
-                RevelaCode and Jumuiya.
+              <p className="mt-4 max-w-[510px] text-[15px] leading-7 text-cyan-50/90">
+                Connect with people, exchange knowledge and build something meaningful together across RevelaCode and Jumuiya.
               </p>
-
-              <div className="mt-5 flex flex-col gap-2 sm:flex-row">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setCreateError("");
-                    setCreateOpen(true);
-                  }}
-                  className="
-                    inline-flex min-h-11 items-center
-                    justify-center gap-2 rounded-xl
-                    bg-white px-4 py-3 text-xs
-                    font-black text-cyan-700
-                    transition hover:bg-cyan-50
-                  "
-                >
-                  <Plus size={16} />
-                  Create a network
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => navigate("community-discover")}
-                  className="
-                    inline-flex min-h-11 items-center
-                    justify-center gap-2 rounded-xl
-                    border border-white/20 bg-white/10
-                    px-4 py-3 text-xs font-bold
-                    text-white transition hover:bg-white/15
-                  "
-                >
-                  <Sparkles size={15} />
-                  Discover people
-                </button>
-              </div>
             </div>
-
-            <div
-              className="
-                hidden h-24 w-24 shrink-0
-                items-center justify-center rounded-[30px]
-                border border-white/20 bg-white/10
-                text-3xl font-black lg:flex
-              "
-              aria-label={`Signed-in user initials ${initials}`}
-            >
-              {initials}
-            </div>
-          </div>
-        </section>
-
-        {/* SUMMARY */}
-
-        <section className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          {[
-            {
-              label: "Networks available",
-              value: formatNumber(groups.length),
-              icon: Users,
-            },
-            {
-              label: "Your memberships",
-              value: formatNumber(myGroups.length),
-              icon: Check,
-            },
-            {
-              label: "Categories",
-              value: formatNumber(
-                new Set(groups.map((group) => group.category)).size,
-              ),
-              icon: Sparkles,
-            },
-          ].map((stat) => {
-            const Icon = stat.icon;
-
-            return (
-              <div
-                key={stat.label}
-                className="
-                  flex items-center gap-4 rounded-2xl
-                  border border-slate-200 bg-white p-4
-                  dark:border-white/10 dark:bg-slate-900
-                "
-              >
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-50 text-cyan-700 dark:bg-cyan-950/40 dark:text-cyan-400">
-                  <Icon size={18} />
-                </div>
-
-                <div>
-                  <p className="text-lg font-black text-slate-900 dark:text-white">
-                    {stat.value}
-                  </p>
-                  <p className="mt-0.5 text-[10px] font-semibold text-slate-500 dark:text-slate-400">
-                    {stat.label}
-                  </p>
-                </div>
-              </div>
-            );
-          })}
-        </section>
-
-        {/* SEARCH AND FILTERS */}
-
-        <section
-          className="
-            rounded-3xl border border-slate-200/90
-            bg-white p-4 dark:border-white/[0.08]
-            dark:bg-[#0d1729] sm:p-5
-          "
-        >
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-            <div className="relative w-full lg:max-w-md">
-              <Search
-                size={17}
-                className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
-              />
-
-              <input
-                value={searchTerm}
-                onChange={(event) => setSearchTerm(event.target.value)}
-                placeholder="Search groups, interests or locations..."
-                aria-label="Search community groups"
-                className="
-                  min-h-12 w-full rounded-xl border
-                  border-slate-200 bg-slate-50 pl-11
-                  pr-4 text-sm text-slate-900 outline-none
-                  transition focus:border-cyan-500
-                  focus:bg-white focus:ring-2
-                  focus:ring-cyan-500/15
-                  dark:border-white/10 dark:bg-slate-950
-                  dark:text-white dark:focus:bg-slate-950
-                "
-              />
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              {GROUP_CATEGORIES.map((category) => (
-                <button
-                  key={category.value}
-                  type="button"
-                  onClick={() => setSelectedCategory(category.value)}
-                  aria-pressed={selectedCategory === category.value}
-                  className={`
-                    rounded-full px-3.5 py-2.5 text-[10px]
-                    font-bold transition
-                    ${
-                      selectedCategory === category.value
-                        ? "bg-cyan-600 text-white"
-                        : "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
-                    }
-                  `}
-                >
-                  {category.label}
-                </button>
-              ))}
-
+            <div className="mt-6 grid gap-2.5">
               <button
                 type="button"
-                onClick={() => loadGroups({ quiet: true })}
-                disabled={refreshing}
-                aria-label="Refresh groups"
-                className="
-                  inline-flex h-10 w-10 items-center
-                  justify-center rounded-xl border
-                  border-slate-200 text-slate-500
-                  transition hover:bg-slate-50
-                  disabled:opacity-60 dark:border-white/10
-                  dark:hover:bg-white/5
-                "
+                onClick={() => { setCreateError(""); setCreateOpen(true); }}
+                className="inline-flex min-h-[64px] items-center justify-center gap-3 rounded-[18px] bg-white px-5 py-4 text-sm font-black text-[#08788b] shadow-lg transition hover:bg-cyan-50"
               >
-                <RefreshCw
-                  size={15}
-                  className={refreshing ? "animate-spin" : ""}
-                />
+                <Plus size={22} /> Create a network
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate("community-discover")}
+                className="inline-flex min-h-[62px] items-center justify-center gap-3 rounded-[18px] border border-white/20 bg-white/10 px-5 py-4 text-sm font-extrabold text-white backdrop-blur-md transition hover:bg-white/15"
+              >
+                <Sparkles size={20} /> Discover people
               </button>
             </div>
           </div>
         </section>
 
-        {/* API STATUS */}
-
-        {notice && (
-          <div
-            role="status"
-            className="
-              flex items-start justify-between gap-4
-              rounded-2xl border border-cyan-200
-              bg-cyan-50 px-4 py-3
-              text-xs leading-5 text-cyan-800
-              dark:border-cyan-900/50
-              dark:bg-cyan-950/30 dark:text-cyan-300
-            "
-          >
-            <span className="flex items-start gap-2">
-              <Check size={15} className="mt-0.5 shrink-0" />
-              {notice}
-            </span>
-
-            <button
-              type="button"
-              onClick={() => setNotice("")}
-              aria-label="Dismiss message"
-              className="shrink-0 opacity-70 hover:opacity-100"
-            >
-              <X size={15} />
-            </button>
-          </div>
-        )}
-
-        {screenError && (
-          <div
-            role="alert"
-            className="
-              flex items-start justify-between gap-3
-              rounded-2xl border border-rose-200
-              bg-rose-50 px-4 py-3 text-xs
-              leading-5 text-rose-700
-              dark:border-rose-900/50
-              dark:bg-rose-950/30 dark:text-rose-300
-            "
-          >
-            <span>{screenError}</span>
-
-            <button
-              type="button"
-              onClick={() => setScreenError("")}
-              aria-label="Dismiss error"
-              className="shrink-0"
-            >
-              <X size={15} />
-            </button>
-          </div>
-        )}
-
-        {/* INITIAL LOADING */}
-
-        {loading && (
-          <div className="flex items-center justify-center gap-3 rounded-3xl border border-slate-200 bg-white px-6 py-12 text-sm font-semibold text-slate-500 dark:border-white/10 dark:bg-slate-900 dark:text-slate-400">
-            <Loader2 size={20} className="animate-spin text-cyan-600" />
-            Loading community groups...
-          </div>
-        )}
-
-        {/* MEMBERSHIPS */}
-
-        {!loading && myGroups.length > 0 && (
-          <section className="space-y-4">
-            <div className="flex items-end justify-between gap-4">
-              <div>
-                <p className="text-[10px] font-black uppercase tracking-[0.16em] text-cyan-600 dark:text-cyan-400">
-                  Your communities
-                </p>
-
-                <h2 className="mt-1 text-lg font-black text-slate-900 dark:text-white">
-                  My networks
-                </h2>
-              </div>
-
-              <span className="text-xs font-semibold text-slate-400">
-                {formatNumber(myGroups.length)} joined
-              </span>
-            </div>
-
-            <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-              {myGroups.map((group) => (
-                <GroupCard
-                  key={group.id}
-                  group={group}
-                  busy={busyGroupId === group.id}
-                  onOpen={handleOpenGroup}
-                  onToggleMembership={handleToggleMembership}
-                />
-              ))}
-            </div>
-          </section>
-        )}
-
-        {/* FEATURED GROUPS */}
-
-        {!loading && featuredGroups.length > 0 && (
-          <section className="space-y-4">
-            <div>
-              <p className="text-[10px] font-black uppercase tracking-[0.16em] text-cyan-600 dark:text-cyan-400">
-                Recommended
-              </p>
-
-              <h2 className="mt-1 text-lg font-black text-slate-900 dark:text-white">
-                Featured networks
-              </h2>
-            </div>
-
-            <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-              {featuredGroups.map((group) => (
-                <GroupCard
-                  key={group.id}
-                  group={group}
-                  busy={busyGroupId === group.id}
-                  onOpen={handleOpenGroup}
-                  onToggleMembership={handleToggleMembership}
-                />
-              ))}
-            </div>
-          </section>
-        )}
-
-        {/* OTHER GROUPS */}
-
-        {!loading && remainingGroups.length > 0 && (
-          <section className="space-y-4">
-            <div>
-              <p className="text-[10px] font-black uppercase tracking-[0.16em] text-cyan-600 dark:text-cyan-400">
-                Explore
-              </p>
-
-              <h2 className="mt-1 text-lg font-black text-slate-900 dark:text-white">
-                Discover more networks
-              </h2>
-            </div>
-
-            <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-              {remainingGroups.map((group) => (
-                <GroupCard
-                  key={group.id}
-                  group={group}
-                  busy={busyGroupId === group.id}
-                  onOpen={handleOpenGroup}
-                  onToggleMembership={handleToggleMembership}
-                />
-              ))}
-            </div>
-          </section>
-        )}
-
-        {/* EMPTY DIRECTORY */}
-
-        {!loading && groups.length === 0 && !screenError && (
-          <EmptyState
-            title="No groups found"
-            description={
-              searchTerm.trim() || selectedCategory !== "all"
-                ? "Try another search or category, or create a group for your community."
-                : "There are no groups to display yet. Create the first group and invite people to join."
-            }
-            actionLabel="Create a network"
-            onAction={() => {
-              setCreateError("");
-              setCreateOpen(true);
-            }}
+        {/* Network search */}
+        <section className="relative">
+          <Search size={20} className="pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 text-slate-400" />
+          <input
+            value={searchTerm}
+            onChange={(event) => setSearchTerm(event.target.value)}
+            placeholder="Search groups, interests or locations..."
+            aria-label="Search community groups"
+            className="min-h-[62px] w-full rounded-[17px] border border-white/[0.09] bg-[#071326] pl-[58px] pr-4 text-[15px] text-white outline-none transition placeholder:text-slate-500 focus:border-cyan-400/60 focus:ring-2 focus:ring-cyan-400/10"
           />
-        )}
+        </section>
 
-        {/* NAVIGATION */}
-
-        <div className="flex flex-col items-center gap-3 border-t border-slate-200 pt-5 dark:border-white/10 sm:flex-row sm:justify-center">
-          <button
-            type="button"
-            onClick={() => navigate("community")}
-            className="
-              inline-flex items-center gap-2 text-xs
-              font-bold text-slate-500 transition
-              hover:text-cyan-600 dark:hover:text-cyan-400
-            "
-          >
-            <ArrowLeft size={14} />
-            Community Home
-          </button>
-
-          <span className="hidden text-slate-300 sm:block">·</span>
-
-          <button
-            type="button"
-            onClick={() => navigate("community-notifications")}
-            className="
-              inline-flex items-center gap-2 text-xs
-              font-bold text-slate-500 transition
-              hover:text-cyan-600 dark:hover:text-cyan-400
-            "
-          >
-            <Bell size={14} />
-            Notifications
-          </button>
+        {/* Category filters */}
+        <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {GROUP_CATEGORIES.map((category) => (
+            <button
+              key={category.value}
+              type="button"
+              onClick={() => setSelectedCategory(category.value)}
+              aria-pressed={selectedCategory === category.value}
+              className={"min-h-[50px] shrink-0 rounded-[16px] px-5 text-sm font-extrabold transition " + (
+                selectedCategory === category.value
+                  ? "bg-[#09bfd8] text-[#03253a] shadow-lg shadow-cyan-950/25"
+                  : "border border-white/[0.08] bg-[#12213a] text-slate-200 hover:border-cyan-400/40"
+              )}
+            >
+              {category.label}
+            </button>
+          ))}
         </div>
+
+        {notice ? (
+          <div role="status" className="flex items-center justify-between gap-3 rounded-2xl border border-cyan-400/20 bg-cyan-950/40 px-4 py-3 text-xs text-cyan-100">
+            <span className="flex items-center gap-2"><Check size={15} />{notice}</span>
+            <button type="button" onClick={() => setNotice("")} aria-label="Dismiss message"><X size={15} /></button>
+          </div>
+        ) : null}
+        {screenError ? (
+          <div role="alert" className="flex items-center justify-between gap-3 rounded-2xl border border-rose-400/30 bg-rose-950/30 px-4 py-3 text-xs text-rose-100">
+            <span>{screenError}</span>
+            <button type="button" onClick={() => loadGroups({ quiet: true })} className="font-black underline">Retry</button>
+          </div>
+        ) : null}
+
+        {/* Suggested networks */}
+        <section className="space-y-3">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-[21px] font-black tracking-tight text-white">Suggested networks</h2>
+            <button type="button" onClick={() => loadGroups({ quiet: true })} disabled={refreshing} className="inline-flex items-center gap-1.5 text-sm font-bold text-cyan-400 disabled:opacity-50">
+              See all <ChevronRight size={18} />
+            </button>
+          </div>
+
+          {loading ? (
+            <div className="space-y-2.5" aria-label="Loading suggested networks">
+              {[0, 1, 2, 3].map((item) => <div key={item} className="h-[116px] animate-pulse rounded-[20px] border border-white/[0.06] bg-[#0d1a30]" />)}
+            </div>
+          ) : suggestedGroups.length ? (
+            <div className="space-y-2.5">
+              {suggestedGroups.map((group) => (
+                <GroupCard
+                  key={group.id}
+                  group={group}
+                  busy={busyGroupId === group.id}
+                  onOpen={handleOpenGroup}
+                  onToggleMembership={handleToggleMembership}
+                />
+              ))}
+            </div>
+          ) : (
+            <EmptyState
+              title="No networks to suggest yet"
+              description={searchTerm.trim() || selectedCategory !== "all"
+                ? "Try a different search or category to find a network."
+                : "Be the first to create a network and bring your community together."}
+              actionLabel="Create a network"
+              onAction={() => { setCreateError(""); setCreateOpen(true); }}
+            />
+          )}
+        </section>
+
+        {/* Joined networks remain accessible without crowding the discovery list */}
+        {!loading && myGroups.length > 0 ? (
+          <section className="space-y-3">
+            <h2 className="text-lg font-black text-white">Your networks</h2>
+            <div className="space-y-2.5">
+              {myGroups.map((group) => (
+                <GroupCard key={group.id} group={group} busy={busyGroupId === group.id} onOpen={handleOpenGroup} onToggleMembership={handleToggleMembership} />
+              ))}
+            </div>
+          </section>
+        ) : null}
       </div>
 
       {createOpen && (
