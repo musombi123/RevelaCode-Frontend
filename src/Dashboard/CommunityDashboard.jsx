@@ -511,7 +511,7 @@ function MarketplaceListingCard({ listing }) {
 // MAIN DASHBOARD
 // ============================================================
 
-export function CommunityDashboard({
+function CommunityDashboard({
   onNavigate,
   onOpenAI,
 }) {
@@ -1935,4 +1935,4 @@ export function CommunityDashboard({
   );
 }
 
-export { CommunityDashboard };
+export { CommunityDashboard, CommunityDashboard as default };
