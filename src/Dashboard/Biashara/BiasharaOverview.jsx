@@ -455,6 +455,12 @@ export default function BiasharaOverview({
               return <div className="biashara-intelligence-product-row" key={idOf(product)||product.name||index}><span className="biashara-intelligence-product-image">{product.image_url||product.image? <img src={product.image_url||product.image} alt=""/>:<Package size={22}/>}</span><span><strong>{product.name||product.product_name||"Unnamed product"}</strong><small>{sold===null?"Sales volume unavailable":number(sold)+" sold"}</small></span><b>{revenue===null?"—":money(revenue,currency)}</b></div>;
             }) : <p className="biashara-intelligence-empty">Top products appear after product sales are recorded.</p>}
           </section>
+          <nav className="biashara-intelligence-shortcuts" aria-label="Business shortcuts">
+            <button type="button" onClick={()=>onNavigate?.("sales")}><Smartphone size={22}/><span>POS</span></button>
+            <button type="button" onClick={()=>onNavigate?.("products")}><Package size={22}/><span>Stock</span></button>
+            <button type="button" onClick={()=>onNavigate?.("customers")}><Users size={22}/><span>Customers</span></button>
+            <button type="button" onClick={()=>onNavigate?.("finance")}><BarChart3 size={22}/><span>Finance</span></button>
+          </nav>
         </div>
 
         <section className="biashara-overview-metrics" aria-label="Business metrics">
