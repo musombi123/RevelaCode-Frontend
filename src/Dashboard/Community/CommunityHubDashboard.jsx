@@ -174,6 +174,8 @@ export default function CommunityHubDashboard({
   selectedPost,
   onClosePost,
   promotionPosts = [],
+  marketplaceListings = [],
+  marketplaceLoading = false,
 }) {
   const { resolvedTheme } = useTheme();
   const searchRef = useRef(null);
@@ -344,13 +346,8 @@ export default function CommunityHubDashboard({
           <div className="mx-auto grid w-full max-w-[1500px] grid-cols-1 gap-4 px-3 pb-28 pt-4 sm:px-5 lg:px-7 xl:grid-cols-[minmax(0,1fr)_245px]">
             <main className="min-w-0 space-y-4">
               {/* Community hero */}
-              <section
+              <section data-jumuiya-mobile-hero="true"
                 className="relative isolate flex min-h-[208px] overflow-hidden rounded-[23px] bg-[#082758] shadow-[0_12px_28px_rgba(16,44,105,0.12)] sm:min-h-[226px] lg:min-h-[225px]"
-                style={{
-                  backgroundImage: `linear-gradient(90deg,rgba(5,25,62,.96) 0%,rgba(5,32,75,.82) 42%,rgba(5,34,73,.04) 100%),url("${HERO_IMAGE}")`,
-                  backgroundPosition: "center, 64% 43%",
-                  backgroundSize: "cover, cover",
-                }}
               >
                 <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#05245a]/50 via-transparent to-[#06265a]/10" />
                 <div className="relative flex w-full flex-col items-start justify-center px-5 py-6 sm:px-8 sm:py-7">
@@ -358,14 +355,14 @@ export default function CommunityHubDashboard({
                     <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_0_4px_rgba(52,211,153,.15)]" />
                     Community Pulse
                   </span>
-                  <h1 className="mt-3 text-[34px] font-black leading-none tracking-tight text-white sm:text-[42px]">Jumuiya</h1>
-                  <p className="mt-2 max-w-[470px] text-[13px] font-semibold leading-5 text-white/95 sm:text-[15px]">Your community. Your opportunities. Your world.</p>
+                  <h1 className="mt-3 text-[34px] font-black leading-none tracking-tight text-white sm:text-[42px]">Good people.<br />Real opportunities.</h1>
+                  <p className="mt-2 max-w-[470px] text-[13px] font-semibold leading-5 text-white/95 sm:text-[15px]">Your community is buzzing today.</p>
                   <button
                     type="button"
                     onClick={() => searchRef.current?.focus()}
                     className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-full bg-white px-4 py-2.5 text-xs font-extrabold text-[#102f68] shadow-lg transition hover:-translate-y-0.5 hover:bg-blue-50"
                   >
-                    <Search size={15} /> Explore what's happening...
+                    <Search size={15} /> Explore What's Live
                   </button>
                 </div>
                 <div className="pointer-events-none absolute bottom-5 right-5 hidden max-w-[165px] text-right text-white drop-shadow-lg sm:block">
@@ -375,7 +372,7 @@ export default function CommunityHubDashboard({
                 </div>
               </section>
 
-              <section className="rc-community-member-strip" aria-label="Recent community members">
+              <section data-jumuiya-mobile-members="true" className="rc-community-member-strip" aria-label="Recent community members">
                 <div className="rc-community-member-list">
                   {memberHighlights.length ? memberHighlights.map((member) => (
                     <button key={member.id} type="button" onClick={() => onOpenPost?.(member.post)} className="rc-community-member" aria-label={"Open recent post by " + member.name}>
@@ -389,7 +386,27 @@ export default function CommunityHubDashboard({
                 </div>
               </section>
 
-              <section className="rc-community-pulse" aria-label="Community activity summary">
+              <section data-jumuiya-mobile-marketplace="true" className="min-w-0">
+                <SectionHeading title="Marketplace Picks 🏷️" action="View all" onAction={() => onNavigate("community-marketplace")} />
+                {marketplaceLoading ? <div className="grid grid-cols-2 gap-2"><div className="h-32 animate-pulse rounded-xl bg-white/5" /><div className="h-32 animate-pulse rounded-xl bg-white/5" /></div> : marketplaceListings.length ? (
+                  <div className="flex gap-2.5 overflow-x-auto pb-1" style={{ scrollbarWidth: "none" }}>
+                    {marketplaceListings.slice(0, 8).map((listing, index) => {
+                      const image = listing?.image_url || listing?.image || listing?.photo_url || listing?.media?.[0]?.url || "";
+                      const title = listing?.title || listing?.name || "Marketplace listing";
+                      const amount = Number(listing?.price);
+                      const currency = String(listing?.currency || "KES").toUpperCase();
+                      const price = Number.isFinite(amount) ? currency + " " + new Intl.NumberFormat("en-KE", { maximumFractionDigits: 0 }).format(amount) : "Contact seller";
+                      return <button key={listing?.id || listing?._id || title + index} type="button" onClick={() => onNavigate("community-marketplace")} className="min-w-[176px] max-w-[176px] overflow-hidden rounded-2xl border border-white/10 bg-[#0c1d3d] text-left">
+                        {image ? <img src={image} alt="" loading="lazy" className="h-[94px] w-full object-cover" /> : <span className="flex h-[94px] items-center justify-center bg-gradient-to-br from-blue-900 to-violet-900 text-cyan-200"><ShoppingBag size={27} /></span>}
+                        <span className="block truncate px-2.5 pt-2 text-[11px] font-bold text-white">{title}</span>
+                        <span className="block px-2.5 pb-2 text-[12px] font-black text-cyan-300">{price}</span>
+                        {listing?.location ? <span className="block truncate px-2.5 pb-2 text-[10px] text-slate-400">{listing.location}</span> : null}
+                      </button>;
+                    })}
+                  </div>
+                ) : <div className="rounded-xl border border-white/10 bg-[#0c1d3d] px-3 py-4 text-xs text-slate-400">No community marketplace listings are available yet.</div>}
+              </section>
+              <section data-jumuiya-mobile-hide="true" className="rc-community-pulse" aria-label="Community activity summary">
                 <div className="rc-community-pulse-copy">
                   <span className="rc-community-pulse-label"><i /> COMMUNITY PULSE</span>
                   <strong>{shortNumber(posts.length)} recent updates</strong>
@@ -403,7 +420,7 @@ export default function CommunityHubDashboard({
               </section>
 
               {/* Main destinations */}
-              <section aria-label="Community destinations" className="grid grid-cols-3 gap-2 sm:grid-cols-6 sm:gap-2.5">
+              <section data-jumuiya-mobile-hide="true" aria-label="Community destinations" className="grid grid-cols-3 gap-2 sm:grid-cols-6 sm:gap-2.5">
                 <HubButton icon={Users} title="People" subtitle="Connect" color="blue" onClick={() => onNavigate("community-people")} />
                 <HubButton icon={Briefcase} title="Opportunities" subtitle="Find work" color="teal" onClick={() => onSelectIntent("work")} />
                 <HubButton icon={CalendarDays} title="Events" subtitle="Join events" color="coral" onClick={onCreateEvent} />
@@ -413,7 +430,7 @@ export default function CommunityHubDashboard({
               </section>
 
               {/* Featured story and live community activity */}
-              <section className="grid min-w-0 grid-cols-1 gap-3 md:grid-cols-[minmax(0,1.2fr)_minmax(250px,.88fr)]">
+              <section data-jumuiya-mobile-hide="true" className="grid min-w-0 grid-cols-1 gap-3 md:grid-cols-[minmax(0,1.2fr)_minmax(250px,.88fr)]">
                 <article className="min-w-0 overflow-hidden rounded-[20px] border border-[#e4e8f6] bg-white p-3.5 shadow-[0_4px_18px_rgba(25,48,104,.045)] sm:p-4">
                   <SectionHeading title="🌍 World & Community Matters" action="Featured" onAction={() => onNavigate("community-feed")} />
                   <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
@@ -488,7 +505,7 @@ export default function CommunityHubDashboard({
               {/* Quick access and shortcuts */}
               <section className="grid min-w-0 grid-cols-1 gap-3 md:grid-cols-[minmax(0,1.45fr)_minmax(220px,1fr)]">
                 <div className="rounded-[20px] border border-[#e4e8f6] bg-white p-3.5 shadow-[0_4px_18px_rgba(25,48,104,.045)] sm:p-4">
-                  <SectionHeading title="Quick Access" />
+                  <SectionHeading title="Quick Actions" />
                   <div className="grid grid-cols-3 gap-1 sm:grid-cols-6">
                     <QuickAction icon={Users} title="Join a Group" color="blue" onClick={() => onNavigate("community-circles")} />
                     <QuickAction icon={Plus} title="Post an Update" color="amber" onClick={onCreatePost} />
@@ -530,7 +547,7 @@ export default function CommunityHubDashboard({
               />
 
               <section className="rounded-[20px] border border-[#e4e8f6] bg-white p-3.5 shadow-[0_4px_18px_rgba(25,48,104,.045)] sm:p-4">
-                <SectionHeading title="Community stream" action="View all" onAction={onOpenFeed} />
+                <SectionHeading title="Trending in Your Community 🔥" action="View all" onAction={onOpenFeed} />
                 {loading ? (
                   <div className="animate-pulse space-y-3">
                     <div className="h-14 rounded-xl bg-slate-100" />
