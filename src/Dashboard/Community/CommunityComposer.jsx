@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Bookmark, Briefcase, Bell, Check, CheckCircle2, ChevronDown, HelpCircle, Compass, Globe, Heart, Home, ImagePlus, Leaf, LifeBuoy, Link2, MapPin, Megaphone, Menu, MessageCircle, MoreHorizontal, Play, Plus, Send, Share2, Sparkles, Users, User, Video, X } from "lucide-react";
+import { Bookmark, Briefcase, Bell, Check, CheckCircle2, ChevronDown, GraduationCap, HelpCircle, Compass, Globe, Heart, Home, ImagePlus, Leaf, LifeBuoy, Link2, MapPin, Megaphone, Menu, MessageCircle, MoreHorizontal, Play, Plus, Send, Share2, Sparkles, Users, User, Video, X } from "lucide-react";
 import { useAuth } from "@/context/AuthContext.jsx";
 import { useJumuiyaApi } from "@/services/jumuiyaApi.jsx";
 import "./CommunityHubDashboard.css";
