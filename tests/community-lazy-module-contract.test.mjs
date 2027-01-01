@@ -4,7 +4,6 @@ import { createServer } from "vite";
 
 test("Community dashboard is a real React component when Vite loads the production module graph", async () => {
   const vite = await createServer({
-    configFile: true,
     server: { middlewareMode: true, hmr: false },
     appType: "custom",
     logLevel: "error",
