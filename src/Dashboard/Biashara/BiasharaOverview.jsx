@@ -301,6 +301,7 @@ export default function BiasharaOverview({
   const debtOwed = metricValue(debtSource, ["total", "amount", "outstanding", "balance", "total_due"]) ??
     metricValue(metrics, ["debt_owed", "outstanding_debt", "receivables", "accounts_receivable"]);
   const debtCustomers = metricValue(debtSource, ["customers_count", "customer_count", "customers"]);
+  const hasStockAlertData = Array.isArray(dashboard?.low_stock_products) || Array.isArray(dashboard?.lowStockProducts) || inventoryProducts.some((item) => metricValue(item, ["stock_quantity", "quantity_in_stock", "quantity", "stock", "available_quantity"]) !== null);
   const lowStockRows = (Array.isArray(dashboard?.low_stock_products) ? dashboard.low_stock_products :
     Array.isArray(dashboard?.lowStockProducts) ? dashboard.lowStockProducts :
     inventoryProducts.filter((item) => {
@@ -430,7 +431,7 @@ export default function BiasharaOverview({
               {inventoryLoading ? <p className="biashara-intelligence-empty">Checking recorded stock levels…</p> : lowStockRows.length ? lowStockRows.map((item,index)=>{
                 const qty=metricValue(item,["stock_quantity","quantity_in_stock","quantity","stock","available_quantity"]);
                 return <div className="biashara-intelligence-stock-row" key={idOf(item)||item.name||index}><span className="biashara-intelligence-stock-icon"><Package size={19}/></span><span><strong>{item.name||item.product_name||"Unnamed product"}</strong><small>{qty===null?"Low stock":number(qty)+" remaining"}</small></span><button type="button" onClick={()=>onNavigate?.("products")}>Restock</button></div>;
-              }) : <p className="biashara-intelligence-empty">No low-stock products reported.</p>}
+              }) : <p className="biashara-intelligence-empty">{hasStockAlertData ? "No low-stock products reported." : "Stock alert data is not available yet."}</p>}
             </article>
             <article className="biashara-intelligence-debt">
               <span className="biashara-intelligence-debt-icon"><WalletCards size={22}/></span><small>Debt Owed</small><strong>{loadingDashboard?"…":money(debtOwed,currency)}</strong><p>{debtCustomers===null?"Outstanding customer balances": "From "+number(debtCustomers)+" customers"}</p><button type="button" onClick={()=>onNavigate?.("finance")}>View Customers <ChevronRight size={14}/></button></article>
