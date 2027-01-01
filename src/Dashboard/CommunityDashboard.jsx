@@ -1473,6 +1473,8 @@ function CommunityDashboard({
         selectedPost={selectedBoardPost}
         onClosePost={() => setSelectedBoardPost(null)}
         promotionPosts={promotionPosts}
+        marketplaceListings={marketplaceListings}
+        marketplaceLoading={marketplaceLoading}
       />
     );
   }
