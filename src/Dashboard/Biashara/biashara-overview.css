@@ -389,3 +389,98 @@
   .biashara-mobile-bottom-nav button.is-sell .biashara-mobile-nav-icon { width:58px;height:58px;margin-top:-20px;border:1px solid rgba(95,183,255,.45);border-radius:50%;color:white;background:linear-gradient(145deg,#138bff,#1846c7);box-shadow:0 0 0 5px rgba(20,116,255,.12),0 7px 17px rgba(0,85,255,.32); }
   .biashara-mobile-bottom-nav button.is-sell { color:#dbeaff; }
 }
+
+
+/* Jumuiya Biashara Business Intelligence Dashboard — mobile reference layout */
+@media (max-width:700px) {
+  .biashara-overview-search,.biashara-overview-hero,.biashara-overview-mobile-search { display:none!important; }
+  .biashara-overview { padding:8px 10px calc(142px + env(safe-area-inset-bottom));background:radial-gradient(ellipse at 94% 9%,rgba(16,75,173,.17),transparent 25%),linear-gradient(180deg,#020a27 0%,#03102f 100%); }
+  .biashara-overview-inner { max-width:560px;gap:12px; }
+  .biashara-mobile-intelligence { gap:11px; }
+  .biashara-intelligence-business { position:relative;display:flex;min-height:175px;align-items:center;overflow:hidden;border:1px solid #183d79;border-radius:19px;padding:15px 16px;color:#f7f9ff;background:linear-gradient(110deg,#06183e 0%,#081d4b 60%,#0a2256 100%);box-shadow:0 9px 24px rgba(0,0,0,.23); }
+  .biashara-intelligence-business::before { position:absolute;right:43px;top:-70px;width:220px;height:220px;border:1px solid rgba(230,176,84,.38);border-radius:50%;box-shadow:0 0 0 22px rgba(230,176,84,.025),0 0 0 46px rgba(230,176,84,.02);content:""; }
+  .biashara-intelligence-business::after { position:absolute;right:-28px;top:14px;width:130px;height:130px;border:1px solid rgba(80,140,242,.12);transform:rotate(45deg);content:""; }
+  .biashara-intelligence-business-copy { position:relative;z-index:2;display:flex;min-width:0;flex:1;flex-direction:column;align-items:flex-start;gap:8px; }
+  .biashara-intelligence-active { display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(40,191,143,.2);border-radius:7px;padding:5px 8px;color:#9ae6cb;background:rgba(20,151,112,.13);font-size:10px;font-weight:800; }
+  .biashara-intelligence-active i { width:7px;height:7px;border-radius:50%;background:#26d49b;box-shadow:0 0 8px rgba(38,212,155,.5); }
+  .biashara-intelligence-business-copy > button { display:flex;max-width:100%;align-items:center;gap:4px;border:0;padding:0;color:#f8faff;background:transparent;text-align:left; }
+  .biashara-intelligence-business-copy > button strong { overflow:hidden;font-size:clamp(18px,5vw,24px);font-weight:900;letter-spacing:-.04em;text-overflow:ellipsis;white-space:nowrap; }
+  .biashara-intelligence-business-copy > button svg { flex:0 0 auto; }
+  .biashara-intelligence-business-copy > small { display:flex;align-items:center;gap:5px;color:#9eb5d9;font-size:11px; }
+  .biashara-intelligence-business-copy > small svg { flex:0 0 auto;color:#92a9d3; }
+  .biashara-intelligence-hours { color:#d1def2;font-size:10px; }
+  .biashara-intelligence-diamond { position:absolute;z-index:1;right:29px;top:50%;display:grid;width:120px;height:120px;place-items:center;border:1px solid rgba(220,177,95,.22);border-radius:27px;color:#f1d18a;background:radial-gradient(circle,rgba(255,205,105,.19),rgba(26,58,118,.04) 65%,transparent 70%);filter:drop-shadow(0 0 16px rgba(245,188,87,.28));transform:translateY(-50%) rotate(0deg); }
+  .biashara-intelligence-kpis { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px; }
+  .biashara-intelligence-kpis article { position:relative;display:flex;min-width:0;min-height:119px;flex-direction:column;align-items:flex-start;overflow:hidden;border:1px solid #1a376b;border-radius:15px;padding:12px 9px 9px;background:linear-gradient(145deg,#071a40,#071632); }
+  .biashara-intelligence-kpi-icon { display:grid;width:39px;height:39px;place-items:center;border-radius:12px;margin-bottom:6px; }
+  .biashara-intelligence-kpi-icon.sales { color:#63e5c0;background:linear-gradient(145deg,#0c665d,#123a56); }
+  .biashara-intelligence-kpi-icon.profit { color:#ffd36a;background:linear-gradient(145deg,#88621c,#443416); }
+  .biashara-intelligence-kpi-icon.orders { color:#c3b5ff;background:linear-gradient(145deg,#4632a7,#251b65); }
+  .biashara-intelligence-kpis article > small { color:#91a9d1;font-size:10px; }
+  .biashara-intelligence-kpis article > strong { max-width:100%;overflow:hidden;color:#f5f8ff;font-size:clamp(13px,3.9vw,19px);font-weight:900;letter-spacing:-.035em;text-overflow:ellipsis;white-space:nowrap; }
+  .biashara-intelligence-kpis article > em { margin-top:3px;color:#35d89d;font-size:9px;font-style:normal;font-weight:700; }
+  .biashara-intelligence-chart { overflow:hidden;border:1px solid #1c3b73;border-radius:17px;padding:13px 13px 9px;background:linear-gradient(145deg,#071a3d,#06132f); }
+  .biashara-intelligence-section-head { display:flex;min-height:27px;align-items:center;justify-content:space-between;gap:8px; }
+  .biashara-intelligence-section-head h2 { margin:0;color:#f2f6ff;font-size:14px;font-weight:850;letter-spacing:-.025em; }
+  .biashara-intelligence-section-head > div { display:flex;flex-direction:column;gap:3px; }
+  .biashara-intelligence-section-head small { color:#9db4d8;font-size:10px; }
+  .biashara-intelligence-section-head > span { display:flex;align-items:center;gap:4px;border:1px solid #1b3767;border-radius:9px;padding:6px 9px;color:#e0eaff;background:#091d43;font-size:10px; }
+  .biashara-intelligence-section-head > button { display:flex;align-items:center;gap:2px;border:0;padding:3px 0;color:#e5c27b;background:transparent;font-size:10px;font-weight:750;white-space:nowrap; }
+  .biashara-intelligence-chart-plot { position:relative;height:147px;margin-top:12px;padding:4px 3px 19px 32px; }
+  .biashara-intelligence-ylabels { position:absolute;top:0;bottom:19px;left:0;display:flex;flex-direction:column;justify-content:space-between;color:#8299bb;font-size:9px; }
+  .biashara-intelligence-chart-plot::before { position:absolute;top:2px;right:1px;bottom:19px;left:32px;background:repeating-linear-gradient(to bottom,rgba(95,130,181,.18) 0,rgba(95,130,181,.18) 1px,transparent 1px,transparent 33%);content:""; }
+  .biashara-intelligence-chart-plot svg { position:relative;width:100%;height:calc(100% - 19px);overflow:visible; }
+  .biashara-intelligence-xlabels { position:absolute;right:1px;bottom:0;left:32px;display:flex;justify-content:space-between;gap:3px;color:#91a8cb;font-size:9px; }
+  .biashara-intelligence-empty-chart { display:grid;min-height:105px;place-items:center;padding:12px;color:#8299bb;font-size:11px;text-align:center; }
+  .biashara-intelligence-alerts { display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:9px; }
+  .biashara-intelligence-low-stock,.biashara-intelligence-debt { min-width:0;overflow:hidden;border:1px solid #1b3b70;border-radius:16px;padding:11px 10px;background:linear-gradient(145deg,#081a40,#07142f); }
+  .biashara-intelligence-low-stock .biashara-intelligence-section-head h2 { font-size:12px; }
+  .biashara-intelligence-low-stock .biashara-intelligence-section-head h2 span { margin-right:4px;color:#ff916e; }
+  .biashara-intelligence-stock-row { display:flex;min-width:0;align-items:center;gap:7px;border-top:1px solid rgba(108,142,193,.12);padding:9px 0 2px;margin-top:7px; }
+  .biashara-intelligence-stock-icon { display:grid;width:37px;height:37px;flex:0 0 37px;place-items:center;border:1px solid #334d7b;border-radius:10px;color:#d5dfff;background:linear-gradient(145deg,#354d79,#1c2d52); }
+  .biashara-intelligence-stock-row > span:nth-child(2) { display:flex;min-width:0;flex:1;flex-direction:column;gap:3px; }
+  .biashara-intelligence-stock-row strong { overflow:hidden;color:#edf3ff;font-size:10px;text-overflow:ellipsis;white-space:nowrap; }
+  .biashara-intelligence-stock-row small { color:#f29a7f;font-size:9px; }
+  .biashara-intelligence-stock-row button { flex:0 0 auto;border:0;border-radius:7px;padding:6px 7px;color:#ff927f;background:rgba(167,48,55,.22);font-size:9px;font-weight:800; }
+  .biashara-intelligence-empty { margin:12px 0 4px;color:#91a8ca;font-size:10px;line-height:1.5; }
+  .biashara-intelligence-debt { display:flex;min-height:155px;flex-direction:column;align-items:flex-start;justify-content:center;border-color:#80602f;background:radial-gradient(circle at 80% 15%,rgba(236,164,62,.22),transparent 45%),linear-gradient(145deg,#4b351e,#172447 90%); }
+  .biashara-intelligence-debt-icon { display:grid;width:38px;height:38px;place-items:center;border:1px solid rgba(255,208,121,.46);border-radius:50%;color:#ffdb91; }
+  .biashara-intelligence-debt > small { margin-top:8px;color:#e7d2a9;font-size:10px; }
+  .biashara-intelligence-debt > strong { color:#fff9ec;font-size:clamp(15px,4.5vw,20px);font-weight:900;white-space:nowrap; }
+  .biashara-intelligence-debt > p { margin:3px 0 9px;color:#dbc9a9;font-size:9px; }
+  .biashara-intelligence-debt > button { display:flex;align-items:center;gap:3px;border:1px solid rgba(255,212,135,.45);border-radius:8px;padding:6px 7px;color:#ffe0a1;background:rgba(28,28,43,.23);font-size:9px;white-space:nowrap; }
+  .biashara-intelligence-list { overflow:hidden;border:1px solid #1b3b70;border-radius:16px;padding:10px 11px;background:linear-gradient(145deg,#071a3e,#06142f); }
+  .biashara-intelligence-sale-row { display:flex;min-width:0;align-items:center;gap:8px;border-top:1px solid rgba(108,142,193,.14);padding:8px 0; }
+  .biashara-intelligence-payment { display:grid;width:37px;height:37px;flex:0 0 37px;place-items:center;border-radius:50%;color:#fff;background:linear-gradient(145deg,#17b87d,#087c5a);font-size:20px;font-weight:900; }
+  .biashara-intelligence-payment.cash { color:#e0c5ff;background:linear-gradient(145deg,#7848ce,#3c267f); }
+  .biashara-intelligence-sale-row > span:nth-child(2) { display:flex;min-width:0;flex:1;flex-direction:column;gap:3px; }
+  .biashara-intelligence-sale-row strong { overflow:hidden;color:#f1f5ff;font-size:11px;text-overflow:ellipsis;text-transform:capitalize;white-space:nowrap; }
+  .biashara-intelligence-sale-row small { overflow:hidden;color:#8fa8d1;font-size:9px;text-overflow:ellipsis;white-space:nowrap; }
+  .biashara-intelligence-sale-row > b { color:#f3f7ff;font-size:11px;white-space:nowrap; }
+  .biashara-intelligence-sale-row > em { flex:0 0 auto;border-radius:5px;padding:4px 5px;color:#63e6b4;background:rgba(10,148,103,.19);font-size:9px;font-style:normal; }
+  .biashara-intelligence-product-row { display:flex;min-width:0;align-items:center;gap:9px;border-top:1px solid rgba(108,142,193,.14);padding:8px 0; }
+  .biashara-intelligence-product-image { display:grid;width:42px;height:42px;flex:0 0 42px;place-items:center;overflow:hidden;border:1px solid #334d7b;border-radius:8px;color:#a8c6ef;background:#10264d; }
+  .biashara-intelligence-product-image img { width:100%;height:100%;object-fit:cover; }
+  .biashara-intelligence-product-row > span:nth-child(2) { display:flex;min-width:0;flex:1;flex-direction:column;gap:3px; }
+  .biashara-intelligence-product-row strong { overflow:hidden;color:#edf3ff;font-size:10px;text-overflow:ellipsis;white-space:nowrap; }
+  .biashara-intelligence-product-row small { color:#91a8cb;font-size:9px; }
+  .biashara-intelligence-product-row > b { color:#f1d38b;font-size:11px;white-space:nowrap; }
+  .biashara-intelligence-shortcuts { position:fixed;z-index:31;right:0;bottom:calc(64px + env(safe-area-inset-bottom));left:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));min-height:70px;border-top:1px solid rgba(74,119,185,.23);border-bottom:1px solid rgba(74,119,185,.23);padding:6px 10px;background:rgba(3,13,40,.97);backdrop-filter:blur(16px); }
+  .biashara-intelligence-shortcuts button { display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;border:0;color:#a9bbdc;background:transparent;font-size:10px; }
+  .biashara-intelligence-shortcuts button:nth-child(1) svg { color:#62b9ff;filter:drop-shadow(0 0 8px rgba(49,144,255,.5)); }
+  .biashara-intelligence-shortcuts button:nth-child(2) svg { color:#47d7a0;filter:drop-shadow(0 0 8px rgba(49,220,159,.3)); }
+  .biashara-intelligence-shortcuts button:nth-child(3) svg { color:#b68aff;filter:drop-shadow(0 0 8px rgba(155,105,255,.35)); }
+  .biashara-intelligence-shortcuts button:nth-child(4) svg { color:#f0c46d;filter:drop-shadow(0 0 8px rgba(255,191,75,.35)); }
+}
+@media (max-width:390px) {
+  .biashara-intelligence-business { min-height:158px;padding:12px; }
+  .biashara-intelligence-diamond { right:10px;width:98px;height:98px; }
+  .biashara-intelligence-diamond svg { width:65px;height:65px; }
+  .biashara-intelligence-kpis { gap:6px; }
+  .biashara-intelligence-kpis article { padding:9px 7px; }
+  .biashara-intelligence-kpis article > strong { font-size:12px; }
+  .biashara-intelligence-alerts { grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:6px; }
+  .biashara-intelligence-stock-row { gap:5px; }
+  .biashara-intelligence-stock-row button { padding:5px; }
+  .biashara-intelligence-shortcuts { min-height:65px; }
+}
