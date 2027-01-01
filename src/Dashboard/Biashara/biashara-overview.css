@@ -370,3 +370,22 @@
   .biashara-mobile-quick-icon { width:55px;height:55px; }
   .biashara-mobile-quick-grid > button { min-height:110px; }
 }
+
+@media (max-width:700px) {
+  .biashara-mobile-header { min-height:68px;padding:6px 15px;border-bottom:1px solid rgba(52,105,188,.16);background:rgba(2,10,40,.96);box-shadow:0 5px 16px rgba(0,0,0,.18); }
+  .biashara-mobile-brand { gap:8px; }
+  .biashara-mobile-brand img { width:49px;height:49px; }
+  .biashara-mobile-brand strong { color:#f4f8ff;font-size:18px; }
+  .biashara-mobile-brand small { color:#7798d1;font-size:10px; }
+  .biashara-mobile-action.biashara-mobile-notifications { position:relative;width:42px;height:42px;border:1px solid rgba(77,127,212,.18);border-radius:13px;color:#d7e6ff;background:rgba(12,35,83,.45); }
+  .biashara-mobile-notifications i { position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:#f0445d;box-shadow:0 0 0 2px #071431; }
+  .biashara-mobile-profile { display:grid;width:45px;height:45px;flex:0 0 45px;place-items:center;overflow:hidden;border:2px solid #c78d37;border-radius:50%;padding:2px;color:white;background:linear-gradient(145deg,#347df0,#182d83);font-size:17px;font-weight:900;box-shadow:0 0 0 2px rgba(239,177,77,.14); }
+  .biashara-mobile-profile img { width:100%;height:100%;border-radius:50%;object-fit:cover; }
+  .biashara-mobile-bottom-nav { min-height:calc(65px + env(safe-area-inset-bottom));grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid #1b3769;padding:3px 5px env(safe-area-inset-bottom);background:rgba(3,13,43,.98);box-shadow:0 -7px 22px rgba(0,0,0,.25); }
+  .biashara-mobile-bottom-nav button { gap:1px;color:#8499c0;font-size:9px;font-weight:700; }
+  .biashara-mobile-bottom-nav button.is-active { color:#25aaff; }
+  .biashara-mobile-nav-icon { display:grid;width:31px;height:31px;place-items:center;border-radius:10px; }
+  .biashara-mobile-bottom-nav button.is-active .biashara-mobile-nav-icon { color:#26c8ff;filter:drop-shadow(0 0 7px rgba(0,177,255,.35)); }
+  .biashara-mobile-bottom-nav button.is-sell .biashara-mobile-nav-icon { width:58px;height:58px;margin-top:-20px;border:1px solid rgba(95,183,255,.45);border-radius:50%;color:white;background:linear-gradient(145deg,#138bff,#1846c7);box-shadow:0 0 0 5px rgba(20,116,255,.12),0 7px 17px rgba(0,85,255,.32); }
+  .biashara-mobile-bottom-nav button.is-sell { color:#dbeaff; }
+}
