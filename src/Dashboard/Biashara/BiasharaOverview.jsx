@@ -160,7 +160,7 @@ export default function BiasharaOverview({
         ...(Array.isArray(integrationRoot.integrations) ? integrationRoot.integrations : []),
         ...(Array.isArray(integrationRoot.items) ? integrationRoot.items : []),
       ].filter(Boolean) : [];
-      const mpesa = integrations.find((item) => /mpesa|m-pesa|daraja|till/i.test(String(item.name || item.provider || item.key || item.type || ""))) || null;
+      const mpesa = integrations.find((item) => /mpesa|m-pesa|daraja|till/i.test(String(item.name || item.provider || item.key || item.type || ""))) || integrationRoot?.mpesa || integrationRoot?.m_pesa || integrationRoot?.till || null;
       const mpesaReady = Boolean(mpesa && (
         mpesa.ready === true || mpesa.active === true || mpesa.enabled === true ||
         ["active", "connected", "verified", "configured", "ready"].includes(String(mpesa.status || "").toLowerCase())
@@ -381,7 +381,7 @@ export default function BiasharaOverview({
                 { label: "Add Product", route: "products", icon: Package, tone: "purple" },
                 { label: "Add Customer", route: "customers", icon: UserPlus, tone: "green" },
                 { label: "Debt Book", route: "finance", icon: BookOpen, tone: "orange" },
-                ...(showQuickActions ? [{ label: "Team", route: "team", icon: Users, tone: "purple" }, { label: "Reports", route: "biashara-analytics", icon: ChartNoAxesColumnIncreasing, tone: "blue" }] : []),
+                ...(showQuickActions ? [{ label: "Team", route: "team", icon: Users, tone: "purple" }, { label: "Reports", route: "biashara-analytics", icon: BarChart3, tone: "blue" }] : []),
               ].filter((item) => item.route !== "team" || template.routes.includes("team")).map((item) => {
                 const Icon = item.icon;
                 return <button type="button" key={item.label} onClick={() => onNavigate?.(item.route)}><span className={"biashara-mobile-quick-icon " + item.tone}><Icon size={29}/></span><strong>{item.label}</strong></button>;
