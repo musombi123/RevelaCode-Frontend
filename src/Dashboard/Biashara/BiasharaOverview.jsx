@@ -12,6 +12,7 @@ import { useAuth } from "@/context/AuthContext.jsx";
 import "./biashara-overview.css";
 
 const ROUTE_META = {
+  overview: { label: "Business Overview", detail: "Live business performance", icon: Activity, tone: "blue" },
   sales: { label: "Sales & Orders", detail: "Record and review sales", icon: ShoppingCart, tone: "blue" },
   orders: { label: "Orders", detail: "Manage order fulfilment", icon: ClipboardListIcon, tone: "blue" },
   products: { label: "Stock & Inventory", detail: "Products and stock levels", icon: Box, tone: "green" },
@@ -115,7 +116,7 @@ function ClipboardListIcon(props) {
   return <ShoppingCart {...props} />;
 }
 
-export default function BiasharaOverview({
+export default function BiasharaIntelligenceDashboard({
   business,
   dashboard,
   currency = "KES",
