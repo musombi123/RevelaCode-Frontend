@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Activity, ArrowRight, ArrowUpRight, Bell, BookOpen, Box, Building2,
-  CalendarDays, CheckCircle2, ChevronRight, Clock3, Globe, Headphones,
+  CalendarDays, CheckCircle2, ChevronRight, ChevronDown, Clock3, Globe, Headphones,
   Package, RefreshCw, Search, Settings, ShieldCheck, ShoppingCart,
   Sparkles, Users, WalletCards, Zap, UserPlus, Receipt, TrendingUp, Banknote, MapPin, Gem, Plus, BarChart3, BadgeCheck,
 } from "lucide-react";
@@ -131,6 +131,7 @@ export default function BiasharaOverview({
   const [homeSetup, setHomeSetup] = useState({ products: null, staff: null, customers: null, mpesa: null, loading: true });
   const [moneyPeriod, setMoneyPeriod] = useState("today");
   const [showQuickActions, setShowQuickActions] = useState(false);
+  const businessId = String(business?.id || business?._id || "");
   const [inventoryProducts, setInventoryProducts] = useState([]);
   const [inventoryLoading, setInventoryLoading] = useState(true);
   useEffect(() => {
@@ -193,7 +194,6 @@ export default function BiasharaOverview({
     return () => { active = false; };
   }, [api, businessId]);
 
-  const businessId = String(business?.id || business?._id || "");
   const template = getBiasharaTemplate(business?.industry_template);
   const [search, setSearch] = useState("");
   const [automationRules, setAutomationRules] = useState([]);
