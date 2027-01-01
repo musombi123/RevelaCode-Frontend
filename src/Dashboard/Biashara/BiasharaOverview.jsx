@@ -131,6 +131,8 @@ export default function BiasharaOverview({
   const [homeSetup, setHomeSetup] = useState({ products: null, staff: null, customers: null, mpesa: null, loading: true });
   const [moneyPeriod, setMoneyPeriod] = useState("today");
   const [showQuickActions, setShowQuickActions] = useState(false);
+  const [inventoryProducts, setInventoryProducts] = useState([]);
+  const [inventoryLoading, setInventoryLoading] = useState(true);
   useEffect(() => {
     let active = true;
     if (!business?.id && !business?._id) return undefined;
@@ -175,6 +177,21 @@ export default function BiasharaOverview({
     });
     return () => { active = false; };
   }, [api, business?.id, business?._id]);
+
+  useEffect(() => {
+    let active = true;
+    if (!businessId) { setInventoryProducts([]); setInventoryLoading(false); return undefined; }
+    setInventoryLoading(true);
+    api.getBiasharaProducts({ limit: 100 }).then((response) => {
+      if (!active) return;
+      setInventoryProducts(unwrapRows(response, "products"));
+    }).catch(() => {
+      if (active) setInventoryProducts([]);
+    }).finally(() => {
+      if (active) setInventoryLoading(false);
+    });
+    return () => { active = false; };
+  }, [api, businessId]);
 
   const businessId = String(business?.id || business?._id || "");
   const template = getBiasharaTemplate(business?.industry_template);
@@ -270,6 +287,46 @@ export default function BiasharaOverview({
   const recentOrders = Array.isArray(dashboard?.recent_orders) ? dashboard.recent_orders :
     Array.isArray(dashboard?.recentOrders) ? dashboard.recentOrders : [];
   const activity = useMemo(() => activityRows(recentSales, recentOrders), [recentSales, recentOrders]);
+  const recentSalesRows = recentSales.slice(0, 3);
+  const weeklySales = [
+    dashboard?.weekly_sales, dashboard?.sales_trend, dashboard?.sales_by_day,
+    dashboard?.daily_sales, dashboard?.data?.weekly_sales, dashboard?.data?.sales_trend,
+  ].find(Array.isArray) || [];
+  const weeklySalesRows = weeklySales.map((item) => ({
+    label: item.label || item.day || item.date_label || item.date || "",
+    value: metricValue(item, ["sales", "amount", "total", "revenue", "value"]),
+  })).filter((item) => item.value !== null);
+  const weeklySalesTotal = weeklySalesRows.length ? weeklySalesRows.reduce((sum, item) => sum + item.value, 0) : null;
+  const debtSource = dashboard?.debt || dashboard?.receivables || dashboard?.outstanding || dashboard?.data?.debt || {};
+  const debtOwed = metricValue(debtSource, ["total", "amount", "outstanding", "balance", "total_due"]) ??
+    metricValue(metrics, ["debt_owed", "outstanding_debt", "receivables", "accounts_receivable"]);
+  const debtCustomers = metricValue(debtSource, ["customers_count", "customer_count", "customers"]);
+  const lowStockRows = (Array.isArray(dashboard?.low_stock_products) ? dashboard.low_stock_products :
+    Array.isArray(dashboard?.lowStockProducts) ? dashboard.lowStockProducts :
+    inventoryProducts.filter((item) => {
+      const quantity = metricValue(item, ["stock_quantity", "quantity_in_stock", "quantity", "stock", "available_quantity"]);
+      const threshold = metricValue(item, ["reorder_level", "reorder_point", "minimum_stock", "min_stock"]);
+      return item.low_stock === true || item.is_low_stock === true || (quantity !== null && threshold !== null && quantity <= threshold);
+    })).slice(0, 2);
+  const topProductsRows = (Array.isArray(dashboard?.top_products) ? dashboard.top_products :
+    Array.isArray(dashboard?.topProducts) ? dashboard.topProducts :
+    Array.isArray(dashboard?.data?.top_products) ? dashboard.data.top_products :
+    inventoryProducts.filter((item) => metricValue(item, ["units_sold", "quantity_sold", "sales_count", "sold_quantity"]) !== null)
+      .sort((a, b) => (metricValue(b, ["revenue", "sales_total", "total_sold"]) ?? metricValue(b, ["units_sold", "quantity_sold", "sales_count", "sold_quantity"]) ?? 0) -
+        (metricValue(a, ["revenue", "sales_total", "total_sold"]) ?? metricValue(a, ["units_sold", "quantity_sold", "sales_count", "sold_quantity"]) ?? 0))).slice(0, 3);
+  const businessIsOpen = business?.is_open === true || String(business?.operating_status || "").toLowerCase() === "open";
+  const todayChange = metricValue(todayData, ["sales_change_percent", "sales_growth_percent", "change_percent"]);
+  const profitChange = metricValue(todayData, ["profit_change_percent", "profit_growth_percent"]);
+  const ordersChange = metricValue(todayData, ["orders_change_percent", "order_growth_percent"]);
+  const chartMax = weeklySalesRows.length ? Math.max(...weeklySalesRows.map((item) => item.value), 1) : 1;
+  const chartPoints = weeklySalesRows.map((item, index) => ({
+    ...item,
+    x: weeklySalesRows.length === 1 ? 50 : 8 + (index * 92) / (weeklySalesRows.length - 1),
+    y: 82 - (item.value / chartMax) * 68,
+  }));
+  const chartLine = chartPoints.map((point, index) => (index ? "L" : "M") + point.x + " " + point.y).join(" ");
+  const chartArea = chartLine ? chartLine + " L 100 88 L 8 88 Z" : "";
+
 
   const activeSync = syncJobs.find((job) => ["running", "queued"].includes(String(job.status || "").toLowerCase()));
   const latestSync = syncJobs[0] || null;
@@ -337,66 +394,66 @@ export default function BiasharaOverview({
 
         {dashboardError ? <div role="alert" className="biashara-overview-error">{dashboardError}</div> : null}
 
-        <div className="biashara-mobile-home">
-          <button type="button" className="biashara-mobile-business-card" onClick={() => onNavigate?.("business-profile")}>
-            <span className="biashara-mobile-business-logo">
-              {business?.logo_url || business?.logo ? <img src={business.logo_url || business.logo} alt="" /> : <Gem size={42} strokeWidth={1.5} />}
-            </span>
-            <span className="biashara-mobile-business-copy">
-              <strong>{businessName}</strong>
-              <small><MapPin size={13} /> {businessLocation || "Business location not added"}</small>
-              <em className={businessVerified ? "is-verified" : "is-pending"}>{businessVerified ? <><BadgeCheck size={13}/> Verified</> : "Verification pending"}</em>
-            </span>
-            <ChevronRight size={23}/>
-          </button>
-
-          <section className="biashara-mobile-welcome">
-            <span>Welcome,</span>
-            <h1>{userName} <span aria-hidden="true">👋</span></h1>
-            <p>Ready to grow your biashara today?</p>
+        <div className="biashara-mobile-home biashara-mobile-intelligence">
+          <section className="biashara-intelligence-business">
+            <div className="biashara-intelligence-business-copy">
+              <span className="biashara-intelligence-active"><i/> {String(business?.status || "").toLowerCase() === "active" ? "Active Business" : businessVerified ? "Verified Business" : "Business Account"}</span>
+              <button type="button" onClick={() => onNavigate?.("business-profile")}><strong>{businessName}</strong><ChevronRight size={19}/></button>
+              <small><MapPin size={13}/> {businessLocation || "Location not added"}{business?.category || business?.business_type ? " · " + (business.category || business.business_type) : ""}</small>
+              <span className="biashara-intelligence-hours">{businessIsOpen ? "Open" : business?.opening_time || business?.business_hours ? "Hours available" : "Business hours not set"}{business?.closing_time ? " · Closing " + business.closing_time : ""}</span>
+            </div>
+            <div className="biashara-intelligence-diamond" aria-hidden="true"><Gem size={76} strokeWidth={1.1}/></div>
           </section>
 
-          <section className="biashara-mobile-today-card">
-            <div className="biashara-mobile-today-top">
-              <span><CalendarDays size={15}/> Today Sales</span>
-              <time><CalendarDays size={14}/>{new Intl.DateTimeFormat("en-KE", { weekday: "short", day: "numeric", month: "short" }).format(new Date())}</time>
-            </div>
-            <strong className="biashara-mobile-today-value">{loadingDashboard ? "…" : todaySales === null ? "—" : money(todaySales, currency)}</strong>
-            <p>{todaySales === null ? "Today's sales data is not available yet." : todaySales === 0 ? "No sales yet. Your day is just getting started." : "Sales recorded today."}</p>
-            <button type="button" onClick={() => onNavigate?.("sales")}><ShoppingCart size={20}/> Start Selling <ArrowRight size={20}/></button>
-            <div className="biashara-mobile-sales-art" aria-hidden="true"><ShoppingCart size={82} strokeWidth={1.1}/><span/><i/><b/></div>
+          <section className="biashara-intelligence-kpis" aria-label="Business performance">
+            <article><span className="biashara-intelligence-kpi-icon sales"><Banknote size={20}/></span><small>Today Sales</small><strong>{loadingDashboard ? "…" : money(todaySales, currency)}</strong><em>{todayChange === null ? "Recorded today" : (todayChange >= 0 ? "↑ +" : "↓ ") + Math.abs(todayChange) + "% vs yesterday"}</em></article>
+            <article><span className="biashara-intelligence-kpi-icon profit"><TrendingUp size={20}/></span><small>Profit</small><strong>{loadingDashboard ? "…" : money(todayProfit, currency)}</strong><em>{profitChange === null ? "Recorded profit" : (profitChange >= 0 ? "↑ +" : "↓ ") + Math.abs(profitChange) + "% vs yesterday"}</em></article>
+            <article><span className="biashara-intelligence-kpi-icon orders"><Receipt size={20}/></span><small>Orders</small><strong>{loadingDashboard ? "…" : number(totalOrders)}</strong><em>{ordersChange === null ? "Recorded orders" : (ordersChange >= 0 ? "↑ +" : "↓ ") + Math.abs(ordersChange) + "% vs yesterday"}</em></article>
           </section>
 
-          <button type="button" className="biashara-mobile-setup-status" onClick={() => onNavigate?.("business-profile")}>
-            <span className="biashara-mobile-setup-check"><CheckCircle2 size={37}/></span>
-            <span className="biashara-mobile-setup-copy"><strong>{homeSetup.loading ? "Checking your setup" : setupCompletion === 100 ? "Setup checklist complete" : "Complete your business setup"}</strong><small>{homeSetup.loading ? "Verifying live business records…" : setupCompletion === 100 ? "Your business is ready to sell." : completedSetupTasks + " of " + requiredSetupTasks.length + " setup steps completed."}</small><i><span style={{ width: setupCompletion + "%" }}/></i></span>
-            <b>{homeSetup.loading ? "…" : setupCompletion + "%"}</b><ChevronRight size={18}/>
-          </button>
-
-          <section className="biashara-mobile-quick-section">
-            <div className="biashara-mobile-section-heading"><h2>Quick Actions</h2><button type="button" onClick={() => setShowQuickActions((value) => !value)}>{showQuickActions ? "Show less" : "See all"} <ChevronRight size={16}/></button></div>
-            <div className="biashara-mobile-quick-grid">
-              {[
-                { label: "Sell", route: "sales", icon: ShoppingCart, tone: "blue" },
-                { label: "Add Product", route: "products", icon: Package, tone: "purple" },
-                { label: "Add Customer", route: "customers", icon: UserPlus, tone: "green" },
-                { label: "Debt Book", route: "finance", icon: BookOpen, tone: "orange" },
-                ...(showQuickActions ? [{ label: "Team", route: "team", icon: Users, tone: "purple" }, { label: "Reports", route: "biashara-analytics", icon: BarChart3, tone: "blue" }] : []),
-              ].filter((item) => item.route !== "team" || template.routes.includes("team")).map((item) => {
-                const Icon = item.icon;
-                return <button type="button" key={item.label} onClick={() => onNavigate?.(item.route)}><span className={"biashara-mobile-quick-icon " + item.tone}><Icon size={29}/></span><strong>{item.label}</strong></button>;
-              })}
-            </div>
+          <section className="biashara-intelligence-chart">
+            <div className="biashara-intelligence-section-head"><div><h2>Sales This Week</h2><small>{weeklySalesTotal === null ? "Weekly sales data unavailable" : money(weeklySalesTotal, currency) + " total"}</small></div><span>This Week <ChevronDown size={14}/></span></div>
+            {chartPoints.length >= 2 ? <div className="biashara-intelligence-chart-plot">
+              <div className="biashara-intelligence-ylabels"><span>{money(chartMax, currency)}</span><span>{money(chartMax / 2, currency)}</span><span>0</span></div>
+              <svg viewBox="0 0 100 92" preserveAspectRatio="none" role="img" aria-label="Sales trend from recorded transactions">
+                <defs><linearGradient id="biashara-sales-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#27c9ff" stopOpacity=".28"/><stop offset="100%" stopColor="#27c9ff" stopOpacity="0"/></linearGradient></defs>
+                <path d={chartArea} fill="url(#biashara-sales-fill)"/><path d={chartLine} fill="none" stroke="#42cfff" strokeWidth="1.25" vectorEffect="non-scaling-stroke"/>
+                {chartPoints.map((point,index)=><circle key={point.label + index} cx={point.x} cy={point.y} r="1.1" fill="#9be9ff" stroke="#1557b9" strokeWidth=".5" vectorEffect="non-scaling-stroke"/>)}
+              </svg>
+              <div className="biashara-intelligence-xlabels">{chartPoints.map((point,index)=><span key={point.label + index}>{point.label}</span>)}</div>
+            </div> : <div className="biashara-intelligence-empty-chart">{weeklySalesRows.length ? "More sales records are needed to show a trend." : "A sales trend will appear when the dashboard provides daily totals."}</div>}
           </section>
 
-          <section className="biashara-mobile-money-section">
-            <div className="biashara-mobile-section-heading"><h2>Money Overview</h2><select value={moneyPeriod} onChange={(event) => setMoneyPeriod(event.target.value)} aria-label="Money overview period"><option value="today">Today</option></select></div>
-            <div className="biashara-mobile-money-grid">
-              <button type="button" onClick={() => onNavigate?.("sales")}><span className="biashara-mobile-money-icon sales"><TrendingUp size={24}/></span><span><small>Sales</small><strong>{loadingDashboard ? "…" : money(moneyPeriod === "today" ? todaySales : totalSales, currency)}</strong><em>Recorded sales</em></span></button>
-              <button type="button" onClick={() => onNavigate?.("finance")}><span className="biashara-mobile-money-icon profit"><Banknote size={24}/></span><span><small>Profit</small><strong>{loadingDashboard ? "…" : money(todayProfit, currency)}</strong><em>Recorded profit</em></span></button>
-              <button type="button" onClick={() => onNavigate?.("finance")}><span className="biashara-mobile-money-icon expenses"><TrendingUp size={24}/></span><span><small>Expenses</small><strong>{loadingDashboard ? "…" : money(todayExpenses, currency)}</strong><em>Recorded expenses</em></span></button>
-              <button type="button" className="mpesa" onClick={() => onNavigate?.("integrations")}><span className="biashara-mobile-money-icon mpesa-icon">M</span><span><small>M-Pesa</small><strong>{loadingDashboard ? "…" : mpesaValue === null ? "View status" : money(mpesaValue, currency)}</strong><em>{homeSetup.mpesa === true ? "Integration ready →" : homeSetup.mpesa === false ? "Connect till →" : "Status unavailable →"}</em></span><b>M-PESA</b></button>
-            </div>
+          <section className="biashara-intelligence-alerts">
+            <article className="biashara-intelligence-low-stock">
+              <div className="biashara-intelligence-section-head"><h2><span>⚠</span> Low Stock Alerts</h2><button type="button" onClick={() => onNavigate?.("products")}>View All <ChevronRight size={14}/></button></div>
+              {inventoryLoading ? <p className="biashara-intelligence-empty">Checking recorded stock levels…</p> : lowStockRows.length ? lowStockRows.map((item,index)=>{
+                const qty=metricValue(item,["stock_quantity","quantity_in_stock","quantity","stock","available_quantity"]);
+                return <div className="biashara-intelligence-stock-row" key={idOf(item)||item.name||index}><span className="biashara-intelligence-stock-icon"><Package size={19}/></span><span><strong>{item.name||item.product_name||"Unnamed product"}</strong><small>{qty===null?"Low stock":number(qty)+" remaining"}</small></span><button type="button" onClick={()=>onNavigate?.("products")}>Restock</button></div>;
+              }) : <p className="biashara-intelligence-empty">No low-stock products reported.</p>}
+            </article>
+            <article className="biashara-intelligence-debt">
+              <span className="biashara-intelligence-debt-icon"><WalletCards size={22}/></span><small>Debt Owed</small><strong>{loadingDashboard?"…":money(debtOwed,currency)}</strong><p>{debtCustomers===null?"Outstanding customer balances": "From "+number(debtCustomers)+" customers"}</p><button type="button" onClick={()=>onNavigate?.("finance")}>View Customers <ChevronRight size={14}/></button></article>
+          </section>
+
+          <section className="biashara-intelligence-list">
+            <div className="biashara-intelligence-section-head"><h2>Recent Sales</h2><button type="button" onClick={()=>onNavigate?.("sales")}>See All <ChevronRight size={14}/></button></div>
+            {loadingDashboard ? <p className="biashara-intelligence-empty">Loading recorded sales…</p> : recentSalesRows.length ? recentSalesRows.map((sale,index)=>{
+              const amount=metricValue(sale,["amount","total","total_amount","grand_total"]);
+              const method=String(sale.payment_method||sale.payment_type||sale.method||"Sale").replace(/_/g," ");
+              const ref=sale.reference||sale.sale_number||sale.sale_id||idOf(sale);
+              const when=sale.created_at||sale.createdAt||sale.sold_at||sale.sale_date;
+              return <div className="biashara-intelligence-sale-row" key={idOf(sale)||index}><span className={"biashara-intelligence-payment "+(/mpesa|m-pesa/i.test(method)?"mpesa":"cash")}>{/mpesa|m-pesa/i.test(method)?"M":"¤"}</span><span><strong>{method}</strong><small>{when?dateTime(when):"Transaction time unavailable"}{ref?" · #"+ref:""}</small></span><b>{amount===null?"—":"+"+money(amount,currency)}</b><em>{sale.status||"Recorded"}</em></div>;
+            }) : <p className="biashara-intelligence-empty">Your recorded sales will appear here.</p>}
+          </section>
+
+          <section className="biashara-intelligence-list biashara-intelligence-products">
+            <div className="biashara-intelligence-section-head"><h2>Top Products</h2><button type="button" onClick={()=>onNavigate?.("products")}>See All <ChevronRight size={14}/></button></div>
+            {inventoryLoading ? <p className="biashara-intelligence-empty">Loading your product records…</p> : topProductsRows.length ? topProductsRows.map((product,index)=>{
+              const sold=metricValue(product,["units_sold","quantity_sold","sales_count","sold_quantity"]);
+              const revenue=metricValue(product,["revenue","sales_total","total_sold","total_revenue"]);
+              return <div className="biashara-intelligence-product-row" key={idOf(product)||product.name||index}><span className="biashara-intelligence-product-image">{product.image_url||product.image? <img src={product.image_url||product.image} alt=""/>:<Package size={22}/>}</span><span><strong>{product.name||product.product_name||"Unnamed product"}</strong><small>{sold===null?"Sales volume unavailable":number(sold)+" sold"}</small></span><b>{revenue===null?"—":money(revenue,currency)}</b></div>;
+            }) : <p className="biashara-intelligence-empty">Top products appear after product sales are recorded.</p>}
           </section>
         </div>
 
