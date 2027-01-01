@@ -386,6 +386,26 @@ export default function CommunityHubDashboard({
                 </div>
               </section>
 
+              <section data-jumuiya-mobile-marketplace="true" className="min-w-0">
+                <SectionHeading title="Marketplace Picks 🏷️" action="View all" onAction={() => onNavigate("community-marketplace")} />
+                {marketplaceLoading ? <div className="grid grid-cols-2 gap-2"><div className="h-32 animate-pulse rounded-xl bg-white/5" /><div className="h-32 animate-pulse rounded-xl bg-white/5" /></div> : marketplaceListings.length ? (
+                  <div className="flex gap-2.5 overflow-x-auto pb-1" style={{ scrollbarWidth: "none" }}>
+                    {marketplaceListings.slice(0, 8).map((listing, index) => {
+                      const image = listing?.image_url || listing?.image || listing?.photo_url || listing?.media?.[0]?.url || "";
+                      const title = listing?.title || listing?.name || "Marketplace listing";
+                      const amount = Number(listing?.price);
+                      const currency = String(listing?.currency || "KES").toUpperCase();
+                      const price = Number.isFinite(amount) ? currency + " " + new Intl.NumberFormat("en-KE", { maximumFractionDigits: 0 }).format(amount) : "Contact seller";
+                      return <button key={listing?.id || listing?._id || title + index} type="button" onClick={() => onNavigate("community-marketplace")} className="min-w-[176px] max-w-[176px] overflow-hidden rounded-2xl border border-white/10 bg-[#0c1d3d] text-left">
+                        {image ? <img src={image} alt="" loading="lazy" className="h-[94px] w-full object-cover" /> : <span className="flex h-[94px] items-center justify-center bg-gradient-to-br from-blue-900 to-violet-900 text-cyan-200"><ShoppingBag size={27} /></span>}
+                        <span className="block truncate px-2.5 pt-2 text-[11px] font-bold text-white">{title}</span>
+                        <span className="block px-2.5 pb-2 text-[12px] font-black text-cyan-300">{price}</span>
+                        {listing?.location ? <span className="block truncate px-2.5 pb-2 text-[10px] text-slate-400">{listing.location}</span> : null}
+                      </button>;
+                    })}
+                  </div>
+                ) : <div className="rounded-xl border border-white/10 bg-[#0c1d3d] px-3 py-4 text-xs text-slate-400">No community marketplace listings are available yet.</div>}
+              </section>
               <section className="rc-community-pulse" aria-label="Community activity summary">
                 <div className="rc-community-pulse-copy">
                   <span className="rc-community-pulse-label"><i /> COMMUNITY PULSE</span>
