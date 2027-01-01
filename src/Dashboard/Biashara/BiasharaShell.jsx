@@ -80,7 +80,7 @@ export default function BiasharaShell({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { user } = useAuth();
   const userName = user?.first_name || user?.firstName || user?.name || user?.full_name || user?.username || "Account";
-  const userInitials = String(userName).trim().split(/\\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase() || "U";
+  const userInitials = String(userName).trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase() || "U";
   const userAvatar = user?.avatar_url || user?.profile_image || user?.photo_url || "";
   const isAndroidApp = import.meta.env.VITE_ANDROID_APP === "true";
   const businessId = String(business?.id || business?._id || "");
