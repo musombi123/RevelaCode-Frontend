@@ -3,7 +3,7 @@ import {
   Activity, ArrowRight, ArrowUpRight, Bell, BookOpen, Box, Building2,
   CalendarDays, CheckCircle2, ChevronRight, Clock3, Globe, Headphones,
   Package, RefreshCw, Search, Settings, ShieldCheck, ShoppingCart,
-  Sparkles, Users, WalletCards, Zap, UserPlus, Receipt, TrendingUp, Banknote, MapPin, Gem, Plus, ChartNoAxesColumnIncreasing, BadgeCheck,
+  Sparkles, Users, WalletCards, Zap, UserPlus, Receipt, TrendingUp, Banknote, MapPin, Gem, Plus, BarChart3, BadgeCheck,
 } from "lucide-react";
 import { useJumuiyaApi } from "@/services/jumuiyaApi.jsx";
 import { getBiasharaTemplate } from "./businessTemplateRegistry.js";
@@ -252,7 +252,7 @@ export default function BiasharaOverview({
     { label: "Add Staff", done: homeSetup.staff !== null && homeSetup.staff > 0, count: homeSetup.staff, route: "team", optional: ["micro", "small"].includes(String(business?.business_scale || business?.scale || "").toLowerCase()) },
     { label: "Set M-Pesa Till", done: homeSetup.mpesa === true, count: null, route: "integrations" },
     { label: "Add First Customer", done: homeSetup.customers !== null && homeSetup.customers > 0, count: homeSetup.customers, route: "customers" },
-    { label: "Record First Sale", done: (Number(dashboard?.metrics?.sales_count ?? dashboard?.sales_count ?? 0) > 0) || recentSales.length > 0, count: null, route: "sales" },
+    { label: "Record First Sale", done: (Number(dashboard?.metrics?.sales_count ?? dashboard?.sales_count ?? 0) > 0) || (Array.isArray(dashboard?.recent_sales) && dashboard.recent_sales.length > 0) || (Array.isArray(dashboard?.recentSales) && dashboard.recentSales.length > 0), count: null, route: "sales" },
   ];
   const requiredSetupTasks = setupTasks.filter((item) => !item.optional);
   const completedSetupTasks = requiredSetupTasks.filter((item) => item.done).length;
@@ -390,7 +390,7 @@ export default function BiasharaOverview({
           </section>
 
           <section className="biashara-mobile-money-section">
-            <div className="biashara-mobile-section-heading"><h2>Money Overview</h2><select value={moneyPeriod} onChange={(event) => setMoneyPeriod(event.target.value)} aria-label="Money overview period"><option value="today">Today</option><option value="week">This week</option><option value="month">This month</option></select></div>
+            <div className="biashara-mobile-section-heading"><h2>Money Overview</h2><select value={moneyPeriod} onChange={(event) => setMoneyPeriod(event.target.value)} aria-label="Money overview period"><option value="today">Today</option></select></div>
             <div className="biashara-mobile-money-grid">
               <button type="button" onClick={() => onNavigate?.("sales")}><span className="biashara-mobile-money-icon sales"><TrendingUp size={24}/></span><span><small>Sales</small><strong>{loadingDashboard ? "…" : money(moneyPeriod === "today" ? todaySales : totalSales, currency)}</strong><em>Recorded sales</em></span></button>
               <button type="button" onClick={() => onNavigate?.("finance")}><span className="biashara-mobile-money-icon profit"><Banknote size={24}/></span><span><small>Profit</small><strong>{loadingDashboard ? "…" : money(todayProfit, currency)}</strong><em>Recorded profit</em></span></button>
