@@ -406,7 +406,7 @@ export default function CommunityHubDashboard({
                   </div>
                 ) : <div className="rounded-xl border border-white/10 bg-[#0c1d3d] px-3 py-4 text-xs text-slate-400">No community marketplace listings are available yet.</div>}
               </section>
-              <section className="rc-community-pulse" aria-label="Community activity summary">
+              <section data-jumuiya-mobile-hide="true" className="rc-community-pulse" aria-label="Community activity summary">
                 <div className="rc-community-pulse-copy">
                   <span className="rc-community-pulse-label"><i /> COMMUNITY PULSE</span>
                   <strong>{shortNumber(posts.length)} recent updates</strong>
@@ -420,7 +420,7 @@ export default function CommunityHubDashboard({
               </section>
 
               {/* Main destinations */}
-              <section aria-label="Community destinations" className="grid grid-cols-3 gap-2 sm:grid-cols-6 sm:gap-2.5">
+              <section data-jumuiya-mobile-hide="true" aria-label="Community destinations" className="grid grid-cols-3 gap-2 sm:grid-cols-6 sm:gap-2.5">
                 <HubButton icon={Users} title="People" subtitle="Connect" color="blue" onClick={() => onNavigate("community-people")} />
                 <HubButton icon={Briefcase} title="Opportunities" subtitle="Find work" color="teal" onClick={() => onSelectIntent("work")} />
                 <HubButton icon={CalendarDays} title="Events" subtitle="Join events" color="coral" onClick={onCreateEvent} />
@@ -430,7 +430,7 @@ export default function CommunityHubDashboard({
               </section>
 
               {/* Featured story and live community activity */}
-              <section className="grid min-w-0 grid-cols-1 gap-3 md:grid-cols-[minmax(0,1.2fr)_minmax(250px,.88fr)]">
+              <section data-jumuiya-mobile-hide="true" className="grid min-w-0 grid-cols-1 gap-3 md:grid-cols-[minmax(0,1.2fr)_minmax(250px,.88fr)]">
                 <article className="min-w-0 overflow-hidden rounded-[20px] border border-[#e4e8f6] bg-white p-3.5 shadow-[0_4px_18px_rgba(25,48,104,.045)] sm:p-4">
                   <SectionHeading title="🌍 World & Community Matters" action="Featured" onAction={() => onNavigate("community-feed")} />
                   <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
