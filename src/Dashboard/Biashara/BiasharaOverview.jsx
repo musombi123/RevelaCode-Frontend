@@ -3,7 +3,7 @@ import {
   Activity, ArrowRight, ArrowUpRight, Bell, BookOpen, Box, Building2,
   CalendarDays, CheckCircle2, ChevronRight, ChevronDown, Clock3, Globe, Headphones,
   Package, RefreshCw, Search, Settings, ShieldCheck, ShoppingCart,
-  Sparkles, Users, WalletCards, Zap, UserPlus, Receipt, TrendingUp, Banknote, MapPin, Gem, Plus, BarChart3, BadgeCheck,
+  Sparkles, Users, WalletCards, Zap, UserPlus, Receipt, TrendingUp, Banknote, MapPin, Gem, Plus, BarChart3, BadgeCheck, Smartphone,
 } from "lucide-react";
 import { useJumuiyaApi } from "@/services/jumuiyaApi.jsx";
 import { getBiasharaTemplate } from "./businessTemplateRegistry.js";
