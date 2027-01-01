@@ -1709,6 +1709,7 @@ function HomeDashboard({
         <div className="rc-home-hero-copy">
           <span className="rc-home-greeting">{t(greetingKey)}</span>
           <h1>{displayName} <span aria-hidden="true">👋</span></h1>
+          <p>{t("Here’s what’s happening across your hubs today.")}</p>
         </div>
         <span className={"rc-home-sync-pill" + (overviewConnectionStatus === "syncing" ? " is-syncing" : "")} role="status">
           <i aria-hidden="true" />{t(({ syncing: "Syncing", synced: "Synced", partial: "Partial", offline: "Offline", guest: "Guest" })[overviewConnectionStatus] || "Syncing")}
