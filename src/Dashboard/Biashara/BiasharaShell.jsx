@@ -11,7 +11,7 @@ import { getBiasharaTemplate } from "./businessTemplateRegistry.js";
 import { useAuth } from "@/context/AuthContext.jsx";
 
 const PRIMARY_NAV = [
-  { key: "overview", label: "Overview", route: "overview", icon: LayoutDashboard },
+  { key: "overview", label: "Business Overview", route: "overview", icon: LayoutDashboard },
   { key: "sales", label: "Sales & Orders", route: "sales", icon: ShoppingCart },
   { key: "products", label: "Stock & Inventory", route: "products", icon: Package },
   { key: "finance", label: "Finance", route: "finance", icon: WalletCards },
