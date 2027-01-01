@@ -5200,3 +5200,178 @@ nav[data-dashboard="home"] .rc-home-nav-item.is-active svg {
     margin-left: auto !important;
   }
 }
+
+
+/* =========================================================
+   REVELACODE HOME — reference-matched desktop composition
+   Keeps the existing shell/sidebar and live data integrations.
+========================================================= */
+@media (min-width: 900px) {
+  #revelacode-dashboard-content.rc-home-dashboard-content {
+    padding: 14px clamp(18px, 2vw, 30px) 24px !important;
+    overflow-y: auto !important;
+  }
+  .rc-home-2027 {
+    grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+    grid-template-rows: auto auto auto auto !important;
+    align-content: start !important;
+    gap: 20px !important;
+    max-width: 1600px !important;
+    padding: 12px clamp(16px, 1.5vw, 24px) 28px !important;
+  }
+  .rc-home-2027 .rc-home-hero {
+    grid-column: 1 / span 4 !important;
+    align-self: center !important;
+    min-height: 132px !important;
+    padding: 8px 0 !important;
+    align-items: flex-start !important;
+    justify-content: center !important;
+    flex-direction: column !important;
+  }
+  .rc-home-2027 .rc-home-hero h1 { font-size: clamp(34px, 3vw, 46px) !important; }
+  .rc-home-2027 .rc-home-hero-copy > p {
+    display: block !important;
+    margin: 8px 0 0 !important;
+    color: var(--rc-home-muted) !important;
+    font-size: 15px !important;
+    line-height: 1.45 !important;
+  }
+  .rc-home-2027 .rc-home-sync-pill {
+    position: absolute !important;
+    top: -2px !important;
+    right: 0 !important;
+  }
+  .rc-home-2027 .rc-home-ai-card {
+    grid-column: 5 / -1 !important;
+    align-self: center !important;
+    padding: 8px 0 !important;
+  }
+  .rc-home-2027 .rc-home-ai-compose {
+    height: 88px !important;
+    padding: 10px 10px 10px 24px !important;
+    border-radius: 24px !important;
+  }
+  .rc-home-2027 .rc-home-ai-input { font-size: 20px !important; }
+  .rc-home-2027 .rc-home-ask-submit { width: 68px !important; height: 68px !important; }
+  .rc-home-2027 .rc-home-ai-suggestions { margin-top: 14px !important; }
+  .rc-home-2027 .rc-home-ai-suggestions button { min-height: 48px !important; }
+  .rc-home-2027 .rc-home-mobile-hub-heading,
+  .rc-home-2027 .rc-home-hubs,
+  .rc-home-2027 .rc-home-overview,
+  .rc-home-2027 .rc-home-quick-actions {
+    grid-column: 1 / -1 !important;
+    grid-row: auto !important;
+  }
+  .rc-home-2027 .rc-home-mobile-hub-heading { margin: 2px 0 -8px !important; }
+  .rc-home-2027 .rc-home-hub-list {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 14px !important;
+  }
+  .rc-home-2027 .rc-home-hub {
+    min-height: 156px !important;
+    padding: 18px !important;
+    border-radius: 22px !important;
+  }
+  .rc-home-2027 .rc-home-hub-icon {
+    width: 60px !important;
+    height: 60px !important;
+    border-radius: 19px !important;
+  }
+  .rc-home-2027 .rc-home-overview { gap: 10px !important; }
+  .rc-home-2027 .rc-home-stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    min-height: 148px !important;
+    padding: 12px 8px !important;
+  }
+  .rc-home-2027 .rc-home-stat {
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    justify-content: flex-start !important;
+    align-content: center !important;
+    align-items: center !important;
+    column-gap: 12px !important;
+    padding: 12px 18px !important;
+    border-bottom: 0 !important;
+    border-right: 1px solid rgba(91,119,185,.25) !important;
+    text-align: left !important;
+  }
+  .rc-home-2027 .rc-home-stat:last-child { border-right: 0 !important; }
+  .rc-home-2027 .rc-home-stat-icon {
+    width: 58px !important; height: 58px !important;
+    margin: 0 8px 0 0 !important;
+  }
+  .rc-home-2027 .rc-home-stat-label { margin: 0 !important; font-size: 15px !important; }
+  .rc-home-2027 .rc-home-stat strong {
+    flex-basis: calc(100% - 82px) !important;
+    margin: -5px 0 0 78px !important;
+    font-size: clamp(18px, 1.7vw, 24px) !important;
+  }
+  .rc-home-2027 .rc-home-quick-grid { grid-template-columns: repeat(4, minmax(0,1fr)) !important; }
+  .rc-home-2027 .rc-home-quick-grid button {
+    min-height: 112px !important;
+    border-radius: 20px !important;
+  }
+}
+@media (max-width: 899px) {
+  .rc-home-2027 .rc-home-hero-copy > p { display: block !important; margin-top: 6px !important; color: var(--rc-home-muted) !important; font-size: 12px !important; }
+  .rc-home-2027 .rc-home-hub-list { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
+}
+@media (max-width: 560px) {
+  .rc-home-2027 .rc-home-hub-list { grid-template-columns: minmax(0,1fr) !important; }
+  .rc-home-2027 .rc-home-stat { flex-direction: column !important; flex-wrap: nowrap !important; align-items: center !important; text-align: center !important; }
+  .rc-home-2027 .rc-home-stat strong { flex-basis: auto !important; margin: 2px 0 0 !important; }
+}
+html[data-theme="light"] .rc-home-2027 {
+  --rc-home-bg: #f5f7ff;
+  --rc-home-panel: #fff;
+  --rc-home-line: rgba(72, 91, 145, .16);
+  --rc-home-muted: #64718d;
+  color: #111b3a !important;
+  background:
+    radial-gradient(ellipse at 10% 0%, rgba(124,58,237,.07), transparent 34%),
+    radial-gradient(ellipse at 92% 8%, rgba(37,99,235,.06), transparent 34%),
+    #f5f7ff !important;
+}
+html[data-theme="light"] .rc-home-2027 .rc-home-greeting,
+html[data-theme="light"] .rc-home-2027 .rc-home-mobile-hub-heading > span,
+html[data-theme="light"] .rc-home-2027 .rc-home-section-heading > div > span { color: #64718d !important; }
+html[data-theme="light"] .rc-home-2027 .rc-home-hero h1,
+html[data-theme="light"] .rc-home-2027 .rc-home-hub-title,
+html[data-theme="light"] .rc-home-2027 .rc-home-stat strong { color: #111b3a !important; }
+html[data-theme="light"] .rc-home-2027 .rc-home-ai-compose {
+  border-color: rgba(139,123,255,.55) !important;
+  background: rgba(255,255,255,.96) !important;
+  box-shadow: 0 8px 24px rgba(56,65,120,.09), 0 0 0 1px rgba(94,79,222,.05) !important;
+}
+html[data-theme="light"] .rc-home-2027 .rc-home-ai-input { color: #111b3a !important; }
+html[data-theme="light"] .rc-home-2027 .rc-home-ai-input::placeholder { color: #78839b !important; }
+html[data-theme="light"] .rc-home-2027 .rc-home-ai-suggestions button {
+  color: #17213e !important;
+  border-color: rgba(72,91,145,.16) !important;
+  background: #fff !important;
+  box-shadow: 0 2px 8px rgba(30,41,80,.06) !important;
+}
+html[data-theme="light"] .rc-home-2027 .rc-home-hub {
+  border-color: rgba(var(--hub-rgb),.22) !important;
+  background: linear-gradient(145deg, rgba(var(--hub-rgb),.10), rgba(255,255,255,.98) 70%) !important;
+  box-shadow: 0 8px 22px rgba(34,47,86,.06) !important;
+}
+html[data-theme="light"] .rc-home-2027 .rc-home-hub-description,
+html[data-theme="light"] .rc-home-2027 .rc-home-stat-label { color: #68738d !important; }
+html[data-theme="light"] .rc-home-2027 .rc-home-stats {
+  border-color: rgba(72,91,145,.15) !important;
+  background: rgba(255,255,255,.96) !important;
+  box-shadow: 0 8px 22px rgba(34,47,86,.06) !important;
+}
+html[data-theme="light"] .rc-home-2027 .rc-home-stat { border-color: rgba(72,91,145,.14) !important; }
+html[data-theme="light"] .rc-home-2027 .rc-home-quick-grid button {
+  color: #17213e !important;
+  border-color: rgba(72,91,145,.15) !important;
+  background: #fff !important;
+  box-shadow: 0 7px 20px rgba(34,47,86,.06) !important;
+}
+html[data-theme="light"] .rc-home-2027 .rc-home-date-chip {
+  color: #17213e !important;
+  border-color: rgba(72,91,145,.15) !important;
+  background: #fff !important;
+}
