@@ -284,3 +284,89 @@
  .biashara-overview-mobile-search input::placeholder { color:#526d93;opacity:1; }
  .biashara-overview-mobile-search button { display:grid;width:36px;height:36px;flex:0 0 auto;place-items:center;border:0;border-radius:50%;color:white;background:linear-gradient(135deg,#218cff,#0565e6); }
 }
+
+
+/* Reference-matched Biashara mobile home. Values remain sourced from live account APIs. */
+@media (max-width:700px) {
+  .biashara-shell-main { background:#020a28; }
+  .biashara-shell-workspace { background:#020a28; }
+  .biashara-overview { min-height:100svh;padding:12px 13px calc(5.1rem + env(safe-area-inset-bottom));color:#f5f8ff;background:radial-gradient(circle at 86% 31%,rgba(0,75,180,.17),transparent 23%),linear-gradient(180deg,#020a28 0%,#031033 100%); }
+  .biashara-overview-inner { max-width:520px;gap:15px; }
+  .biashara-overview-error { border-color:#7f334e;background:#30152d;color:#ffdce7; }
+  .biashara-mobile-home { display:flex;flex-direction:column;gap:16px; }
+  .biashara-mobile-business-card { position:relative;display:flex;min-height:143px;align-items:center;gap:12px;overflow:hidden;border:1px solid #1a3b78;border-radius:21px;padding:14px 13px;color:#fff;background:linear-gradient(115deg,#06153b 0%,#071b4a 58%,#0b2861 100%);text-align:left;box-shadow:0 9px 25px rgba(0,0,0,.22); }
+  .biashara-mobile-business-card::after { position:absolute;right:7px;top:-30px;width:160px;height:160px;border:1px solid rgba(76,151,255,.09);border-radius:50%;box-shadow:0 0 0 18px rgba(76,151,255,.035),0 0 0 39px rgba(76,151,255,.025);content:"";pointer-events:none; }
+  .biashara-mobile-business-logo { position:relative;z-index:1;display:grid;width:96px;height:96px;flex:0 0 96px;place-items:center;overflow:hidden;border:1px solid #244887;border-radius:20px;color:#91c9ff;background:linear-gradient(145deg,#102e69,#06143b);box-shadow:inset 0 0 22px rgba(32,112,255,.14); }
+  .biashara-mobile-business-logo img { width:100%;height:100%;object-fit:cover; }
+  .biashara-mobile-business-copy { position:relative;z-index:1;display:flex;min-width:0;flex:1;flex-direction:column;gap:7px; }
+  .biashara-mobile-business-copy strong { overflow:hidden;color:#f6f8ff;font-size:clamp(17px,5vw,22px);font-weight:900;letter-spacing:-.035em;text-overflow:ellipsis;white-space:nowrap; }
+  .biashara-mobile-business-copy small { display:flex;align-items:center;gap:5px;color:#9eb5dc;font-size:11px; }
+  .biashara-mobile-business-copy em { display:inline-flex;width:max-content;align-items:center;gap:5px;border:1px solid rgba(48,155,255,.26);border-radius:8px;padding:5px 8px;color:#55baff;background:rgba(20,105,205,.2);font-size:10px;font-style:normal;font-weight:800; }
+  .biashara-mobile-business-copy em.is-verified { color:#5db7ff;background:rgba(24,113,221,.24); }
+  .biashara-mobile-business-copy em.is-pending { color:#f5c76d;background:rgba(174,116,20,.16); }
+  .biashara-mobile-business-card > svg { position:relative;z-index:1;flex:0 0 auto;color:#b9d5ff; }
+  .biashara-mobile-welcome { display:flex;flex-direction:column;gap:4px;margin-top:2px; }
+  .biashara-mobile-welcome > span { color:#8fa8d1;font-size:13px; }
+  .biashara-mobile-welcome h1 { margin:0;color:#f6f8ff;font-size:clamp(29px,8vw,37px);font-weight:900;letter-spacing:-.045em;line-height:1.1; }
+  .biashara-mobile-welcome h1 span { display:inline-block;margin-left:4px;font-size:.9em; }
+  .biashara-mobile-welcome p { margin:3px 0 0;color:#91a8d1;font-size:13px; }
+  .biashara-mobile-today-card { position:relative;min-height:294px;overflow:hidden;border:1px solid #204a91;border-radius:23px;padding:19px 17px;background:radial-gradient(circle at 84% 49%,rgba(0,106,255,.23),transparent 38%),linear-gradient(135deg,#061a4d 0%,#071d55 65%,#06133d 100%);box-shadow:0 12px 30px rgba(0,33,110,.22); }
+  .biashara-mobile-today-card::before { position:absolute;right:15px;top:54px;width:185px;height:185px;border:1px solid rgba(52,139,255,.17);border-radius:50%;box-shadow:0 0 0 16px rgba(52,139,255,.035),0 0 0 34px rgba(52,139,255,.025);content:""; }
+  .biashara-mobile-today-top { position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:7px; }
+  .biashara-mobile-today-top > span,.biashara-mobile-today-top time { display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(55,133,236,.22);border-radius:9px;padding:7px 9px;color:#8fc5ff;background:rgba(14,67,145,.28);font-size:10px;font-weight:750; }
+  .biashara-mobile-today-top time { color:#a9c7ed;background:rgba(255,255,255,.045); }
+  .biashara-mobile-today-value { position:relative;z-index:2;display:block;margin-top:22px;color:#f8fbff;font-size:clamp(37px,11vw,53px);font-weight:950;letter-spacing:-.055em;line-height:1; }
+  .biashara-mobile-today-card > p { position:relative;z-index:2;max-width:65%;min-height:34px;margin:10px 0 17px;color:#9bb2dc;font-size:11px;line-height:1.45; }
+  .biashara-mobile-today-card > button { position:relative;z-index:3;display:flex;width:min(65%,300px);min-height:55px;align-items:center;gap:12px;border:1px solid rgba(106,189,255,.26);border-radius:14px;padding:0 15px;color:white;background:linear-gradient(100deg,#1479f5,#0860d6);box-shadow:0 8px 20px rgba(0,93,255,.24);font-size:17px;font-weight:850; }
+  .biashara-mobile-today-card > button svg:last-child { margin-left:auto; }
+  .biashara-mobile-sales-art { position:absolute;right:7px;bottom:37px;display:grid;width:155px;height:150px;place-items:center;color:rgba(87,165,255,.9);filter:drop-shadow(0 0 14px rgba(27,126,255,.3)); }
+  .biashara-mobile-sales-art > span { position:absolute;right:24px;top:28px;width:8px;height:53px;border-radius:3px 3px 0 0;background:linear-gradient(#4bbcff,#1457c7);box-shadow:-22px 16px 0 -1px #347ee5,-43px 29px 0 -2px #2a63c4; }
+  .biashara-mobile-sales-art > i { position:absolute;bottom:13px;left:47px;width:18px;height:18px;border:3px solid #4b9cff;border-radius:50%; }
+  .biashara-mobile-sales-art > b { position:absolute;right:14px;bottom:13px;width:18px;height:18px;border:3px solid #4b9cff;border-radius:50%; }
+  .biashara-mobile-setup-status { display:flex;min-height:102px;align-items:center;gap:10px;border:1px solid #1b3b73;border-radius:18px;padding:12px 12px;color:#fff;background:linear-gradient(110deg,#071735,#0a1d43);text-align:left;box-shadow:0 7px 18px rgba(0,0,0,.17); }
+  .biashara-mobile-setup-check { display:grid;width:54px;height:54px;flex:0 0 54px;place-items:center;border:4px solid #21d6a0;border-radius:50%;color:#37e0b0;box-shadow:0 0 15px rgba(25,220,159,.18); }
+  .biashara-mobile-setup-copy { display:flex;min-width:0;flex:1;flex-direction:column;gap:5px; }
+  .biashara-mobile-setup-copy strong { color:#f1f7ff;font-size:12px;font-weight:850; }
+  .biashara-mobile-setup-copy small { color:#91a9d0;font-size:10px;line-height:1.35; }
+  .biashara-mobile-setup-copy i { display:block;height:7px;overflow:hidden;border-radius:99px;background:#18365d; }
+  .biashara-mobile-setup-copy i span { display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#10b981,#40e7a9); }
+  .biashara-mobile-setup-status > b { flex:0 0 auto;border-radius:9px;padding:7px 8px;color:#2de0a8;background:rgba(12,168,118,.17);font-size:12px; }
+  .biashara-mobile-setup-status > svg:last-child { flex:0 0 auto;color:#91a8ca; }
+  .biashara-mobile-quick-section,.biashara-mobile-money-section { display:flex;flex-direction:column;gap:11px; }
+  .biashara-mobile-section-heading { display:flex;align-items:center;justify-content:space-between;gap:10px; }
+  .biashara-mobile-section-heading h2 { margin:0;color:#f5f8ff;font-size:17px;font-weight:900;letter-spacing:-.025em; }
+  .biashara-mobile-section-heading > button { display:inline-flex;align-items:center;gap:3px;border:0;color:#5ca8ff;background:transparent;font-size:11px;font-weight:800; }
+  .biashara-mobile-quick-grid { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px; }
+  .biashara-mobile-quick-grid > button { display:flex;min-width:0;min-height:125px;align-items:center;justify-content:center;flex-direction:column;gap:10px;border:1px solid #1a376c;border-radius:16px;padding:10px 3px;color:#eaf2ff;background:linear-gradient(145deg,#07183c,#081b42); }
+  .biashara-mobile-quick-grid > button:first-child { border-color:#2877e6;background:linear-gradient(145deg,#0b2e72,#092456);box-shadow:0 0 0 1px rgba(49,132,255,.15),0 8px 18px rgba(0,64,170,.18); }
+  .biashara-mobile-quick-icon { display:grid;width:67px;height:67px;place-items:center;border-radius:17px;color:white;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 6px 13px rgba(0,0,0,.2); }
+  .biashara-mobile-quick-icon.blue { background:linear-gradient(145deg,#178bff,#0755cf); }
+  .biashara-mobile-quick-icon.purple { background:linear-gradient(145deg,#7946ed,#3e22a6); }
+  .biashara-mobile-quick-icon.green { background:linear-gradient(145deg,#18b985,#08754f); }
+  .biashara-mobile-quick-icon.orange { background:linear-gradient(145deg,#ff9b2f,#c95c0a); }
+  .biashara-mobile-quick-grid > button strong { overflow:hidden;max-width:100%;color:#eef4ff;font-size:10px;font-weight:750;text-overflow:ellipsis;white-space:nowrap; }
+  .biashara-mobile-section-heading select { min-height:34px;border:1px solid #1c3a70;border-radius:9px;padding:0 11px;color:#91bdf5;background:#071a42;font-size:11px; }
+  .biashara-mobile-money-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px; }
+  .biashara-mobile-money-grid > button { position:relative;display:flex;min-width:0;min-height:119px;align-items:flex-start;gap:10px;overflow:hidden;border:1px solid #1d3a70;border-radius:17px;padding:14px 11px;color:white;background:linear-gradient(140deg,#081b43,#0b214d);text-align:left; }
+  .biashara-mobile-money-grid > button > span:last-of-type { display:flex;min-width:0;flex:1;flex-direction:column;gap:3px; }
+  .biashara-mobile-money-icon { display:grid;width:49px;height:49px;flex:0 0 49px;place-items:center;border:1px solid rgba(74,150,255,.3);border-radius:14px;color:#7fc0ff;background:linear-gradient(145deg,#0d397d,#0b2556); }
+  .biashara-mobile-money-icon.profit { border-color:rgba(34,210,153,.3);color:#4ce1ae;background:linear-gradient(145deg,#075f4a,#063d39); }
+  .biashara-mobile-money-icon.expenses { border-color:rgba(239,83,120,.28);color:#fb7897;background:linear-gradient(145deg,#58213d,#321c3b); }
+  .biashara-mobile-money-icon.mpesa-icon { border-color:rgba(37,200,121,.35);color:#fff;background:linear-gradient(145deg,#0a9d57,#08733f);font-size:24px;font-weight:950; }
+  .biashara-mobile-money-grid small { color:#8fa8d2;font-size:10px; }
+  .biashara-mobile-money-grid strong { overflow:hidden;color:#f4f8ff;font-size:clamp(15px,4.3vw,20px);font-weight:900;text-overflow:ellipsis;white-space:nowrap; }
+  .biashara-mobile-money-grid em { color:#6cae9c;font-size:9px;font-style:normal; }
+  .biashara-mobile-money-grid > button.mpesa { border-color:#137b58;background:linear-gradient(135deg,#064f3c,#087d4a); }
+  .biashara-mobile-money-grid > button.mpesa > b { position:absolute;right:7px;bottom:8px;color:rgba(255,255,255,.12);font-size:19px;font-weight:950; }
+  .biashara-overview-metrics,.biashara-overview-primary-grid,.biashara-overview-companions-grid,.biashara-overview-lower-grid,.biashara-overview-footer { display:none!important; }
+}
+@media (max-width:390px) {
+  .biashara-mobile-business-logo { width:78px;height:78px;flex-basis:78px; }
+  .biashara-mobile-business-card { min-height:122px; }
+  .biashara-mobile-today-card { min-height:270px;padding:15px 13px; }
+  .biashara-mobile-today-card > button { width:67%;font-size:15px; }
+  .biashara-mobile-sales-art { right:-8px;transform:scale(.85);transform-origin:right bottom; }
+  .biashara-mobile-quick-grid { gap:6px; }
+  .biashara-mobile-quick-icon { width:55px;height:55px; }
+  .biashara-mobile-quick-grid > button { min-height:110px; }
+}
