@@ -4,10 +4,11 @@ import {
   ArrowLeftRight, BarChart3, Bell, Building2, ChevronDown, ClipboardList,
   Globe, Home, LayoutDashboard, Menu, MoreHorizontal, Package,
   RefreshCw, Settings, ShieldCheck, ShoppingCart, Store, Users, WalletCards,
-  X, Zap,
+  X, Zap, Plus,
 } from "lucide-react";
 
 import { getBiasharaTemplate } from "./businessTemplateRegistry.js";
+import { useAuth } from "@/context/AuthContext.jsx";
 
 const PRIMARY_NAV = [
   { key: "overview", label: "Overview", route: "overview", icon: LayoutDashboard },
@@ -36,10 +37,10 @@ const SECONDARY_NAV = [
 
 const MOBILE_NAV = [
   { key: "overview", label: "Home", route: "overview", icon: Home },
-  { key: "sync", label: "Sync", route: "sync", icon: RefreshCw },
-  { key: "insights", label: "Insights", route: "biashara-analytics", icon: BarChart3 },
-  { key: "more", label: "More", route: null, icon: MoreHorizontal },
-  { key: "settings", label: "Me", route: "business-profile", icon: Users },
+  { key: "products", label: "Products", route: "products", icon: Package },
+  { key: "sell", label: "Sell", route: "sales", icon: Plus },
+  { key: "customers", label: "Customers", route: "customers", icon: Users },
+  { key: "reports", label: "Reports", route: "biashara-analytics", icon: BarChart3 },
 ];
 
 function isActive(item, activeSection) {
@@ -77,6 +78,10 @@ export default function BiasharaShell({
   children,
 }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { user } = useAuth();
+  const userName = user?.first_name || user?.firstName || user?.name || user?.full_name || user?.username || "Account";
+  const userInitials = String(userName).trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase() || "U";
+  const userAvatar = user?.avatar_url || user?.profile_image || user?.photo_url || "";
   const isAndroidApp = import.meta.env.VITE_ANDROID_APP === "true";
   const businessId = String(business?.id || business?._id || "");
   const businessName = business?.name || business?.business_name || "Current business";
@@ -154,11 +159,9 @@ export default function BiasharaShell({
 
       <div className="biashara-shell-main">
         <header className="biashara-mobile-header">
-          <button type="button" className="biashara-mobile-menu-button" aria-label="Open navigation" aria-expanded={mobileMenuOpen} onClick={() => setMobileMenuOpen(true)}><Menu size={22} /></button>
-          <div className="biashara-mobile-brand"><img src="/Logo.png" alt="" /><span><strong>RevelaCode</strong><small>{businessName}</small></span></div>
-          <button type="button" className="biashara-mobile-action" onClick={() => onAppHome?.()} aria-label="Return to RevelaCode Home" title="RevelaCode Home"><Home size={20}/></button>
-          <button type="button" className="biashara-mobile-action" onClick={() => navigateTo("notifications")} aria-label="Business alerts"><Bell size={20} /></button>
-          <button type="button" className="biashara-mobile-action" onClick={() => onRefresh?.()} aria-label="Refresh business data"><RefreshCw size={18} /></button>
+          <div className="biashara-mobile-brand"><img src="/Logo.png" alt="" /><span><strong>RevelaCode</strong><small>Jumuiya Biashara</small></span></div>
+          <button type="button" className="biashara-mobile-action biashara-mobile-notifications" onClick={() => navigateTo("notifications")} aria-label="Business alerts"><Bell size={21}/><i aria-hidden="true"/></button>
+          <button type="button" className="biashara-mobile-profile" onClick={() => navigateTo("business-profile")} aria-label={"Account profile: " + userName}>{userAvatar ? <img src={userAvatar} alt=""/> : <span>{userInitials}</span>}</button>
         </header>
 
         <div className="biashara-shell-workspace">
@@ -168,8 +171,8 @@ export default function BiasharaShell({
         <nav className="biashara-mobile-bottom-nav" aria-label="Business mobile navigation">
           {MOBILE_NAV.map((item) => {
             const Icon = item.icon;
-            const active = item.route ? isActive(item, activeSection) : mobileMenuOpen;
-            return <button type="button" key={item.key} className={active ? "is-active" : ""} onClick={() => item.route ? navigateTo(item.route) : setMobileMenuOpen((value) => !value)} aria-current={active && item.route ? "page" : undefined}><Icon size={21} /><span>{item.label}</span></button>;
+            const active = item.route === activeSection || (item.key === "reports" && activeSection === "biashara-intelligence");
+            return <button type="button" key={item.key} className={(active ? "is-active " : "") + (item.key === "sell" ? "is-sell" : "")} onClick={() => navigateTo(item.route)} aria-current={active ? "page" : undefined}><span className="biashara-mobile-nav-icon"><Icon size={item.key === "sell" ? 27 : 21}/></span><span>{item.label}</span></button>;
           })}
         </nav>
       </div>
