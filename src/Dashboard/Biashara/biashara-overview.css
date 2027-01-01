@@ -484,3 +484,12 @@
   .biashara-intelligence-stock-row button { padding:5px; }
   .biashara-intelligence-shortcuts { min-height:65px; }
 }
+
+
+/* Mobile intelligence screen must never leak into the desktop overview shell. */
+.biashara-mobile-home.biashara-mobile-intelligence,
+.biashara-intelligence-shortcuts { display:none; }
+@media (max-width:700px) {
+  .biashara-mobile-home.biashara-mobile-intelligence { display:flex; }
+  .biashara-intelligence-shortcuts { display:grid; }
+}
