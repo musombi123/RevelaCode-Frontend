@@ -301,7 +301,7 @@ export default function BiasharaOverview({
   const debtOwed = metricValue(debtSource, ["total", "amount", "outstanding", "balance", "total_due"]) ??
     metricValue(metrics, ["debt_owed", "outstanding_debt", "receivables", "accounts_receivable"]);
   const debtCustomers = metricValue(debtSource, ["customers_count", "customer_count", "customers"]);
-  const hasStockAlertData = Array.isArray(dashboard?.low_stock_products) || Array.isArray(dashboard?.lowStockProducts) || inventoryProducts.some((item) => metricValue(item, ["stock_quantity", "quantity_in_stock", "quantity", "stock", "available_quantity"]) !== null);
+  const hasStockAlertData = Array.isArray(dashboard?.low_stock_products) || Array.isArray(dashboard?.lowStockProducts) || metricValue(metrics, ["low_stock", "low_stock_count"]) !== null || inventoryProducts.some((item) => metricValue(item, ["stock_quantity", "quantity_in_stock", "quantity", "stock", "available_quantity"]) !== null && metricValue(item, ["reorder_level", "reorder_point", "minimum_stock", "min_stock"]) !== null);
   const lowStockRows = (Array.isArray(dashboard?.low_stock_products) ? dashboard.low_stock_products :
     Array.isArray(dashboard?.lowStockProducts) ? dashboard.lowStockProducts :
     inventoryProducts.filter((item) => {
